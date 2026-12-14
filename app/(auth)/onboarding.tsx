@@ -1,6 +1,8 @@
+import { Check } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
+import { AppText } from '@/src/components/AppText';
 import { Button } from '@/src/components/Button';
 import { Card } from '@/src/components/Card';
 import { Input } from '@/src/components/Input';
@@ -157,14 +159,19 @@ export default function OnboardingScreen() {
   };
 
   return (
-    <Screen keyboardAvoiding>
-      <View className="mb-4">
-        <Text className="text-2xl font-bold text-slate-900 dark:text-slate-50">
+    <Screen keyboardAvoiding contentClassName="pb-10">
+      <View className="mb-5">
+        <View className="mb-2 self-start rounded-full bg-lime-accent/15 px-3 py-1">
+          <AppText weight="bold" className="text-[11px] text-lime-accent">
+            PASO INICIAL
+          </AppText>
+        </View>
+        <AppText weight="extrabold" className="text-3xl text-white">
           Configura tus metas
-        </Text>
-        <Text className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+        </AppText>
+        <AppText className="mt-1 text-sm text-text-secondary">
           Calcularemos tus calorías y macros diarios recomendados. Siempre podrás ajustarlos.
-        </Text>
+        </AppText>
       </View>
 
       <Card className="mb-4 gap-4">
@@ -175,11 +182,11 @@ export default function OnboardingScreen() {
           onChangeText={setFullName}
         />
 
-        <View className="gap-1.5">
-          <Text className="text-sm font-medium text-slate-700 dark:text-slate-300">
+        <View className="gap-2">
+          <AppText weight="medium" className="text-xs text-text-secondary">
             Sexo biológico (para fórmula basal)
-          </Text>
-          <View className="flex-row gap-2">
+          </AppText>
+          <View className="flex-row gap-2.5">
             {(
               [
                 { value: 'male', label: 'Masculino' },
@@ -191,21 +198,18 @@ export default function OnboardingScreen() {
                 <Pressable
                   key={opt.value}
                   onPress={() => setSex(opt.value)}
-                  className={`flex-1 items-center rounded-xl border py-3 ${
+                  className={`flex-1 items-center rounded-full border py-3 ${
                     active
-                      ? 'border-emerald-600 bg-emerald-50 dark:border-emerald-500 dark:bg-emerald-950/50'
-                      : 'border-slate-300 bg-white dark:border-slate-700 dark:bg-slate-900'
+                      ? 'border-lime-accent bg-lime-accent'
+                      : 'border-border-subtle bg-surface-elevated'
                   }`}
                 >
-                  <Text
-                    className={`font-semibold ${
-                      active
-                        ? 'text-emerald-700 dark:text-emerald-300'
-                        : 'text-slate-700 dark:text-slate-300'
-                    }`}
+                  <AppText
+                    weight="bold"
+                    className={`text-sm ${active ? 'text-obsidian' : 'text-white'}`}
                   >
                     {opt.label}
-                  </Text>
+                  </AppText>
                 </Pressable>
               );
             })}
@@ -217,6 +221,7 @@ export default function OnboardingScreen() {
             containerClassName="flex-1"
             label="Edad"
             keyboardType="numeric"
+            tabular
             value={ageInput}
             onChangeText={setAgeInput}
           />
@@ -224,6 +229,7 @@ export default function OnboardingScreen() {
             containerClassName="flex-1"
             label="Peso (kg)"
             keyboardType="decimal-pad"
+            tabular
             value={weightInput}
             onChangeText={setWeightInput}
           />
@@ -231,15 +237,16 @@ export default function OnboardingScreen() {
             containerClassName="flex-1"
             label="Altura (cm)"
             keyboardType="numeric"
+            tabular
             value={heightInput}
             onChangeText={setHeightInput}
           />
         </View>
 
-        <View className="gap-1.5">
-          <Text className="text-sm font-medium text-slate-700 dark:text-slate-300">
+        <View className="gap-2">
+          <AppText weight="medium" className="text-xs text-text-secondary">
             Nivel de actividad
-          </Text>
+          </AppText>
           <View className="gap-2">
             {ACTIVITY_OPTIONS.map((level) => {
               const active = activityLevel === level;
@@ -247,31 +254,35 @@ export default function OnboardingScreen() {
                 <Pressable
                   key={level}
                   onPress={() => setActivityLevel(level)}
-                  className={`rounded-xl border px-3.5 py-2.5 ${
+                  className={`flex-row items-center justify-between rounded-2xl border px-4 py-3 ${
                     active
-                      ? 'border-emerald-600 bg-emerald-50 dark:border-emerald-500 dark:bg-emerald-950/50'
-                      : 'border-slate-300 bg-white dark:border-slate-700 dark:bg-slate-900'
+                      ? 'border-lime-accent bg-lime-accent/15'
+                      : 'border-border-subtle bg-surface-elevated'
                   }`}
                 >
-                  <Text
-                    className={`text-sm font-medium ${
-                      active
-                        ? 'text-emerald-800 dark:text-emerald-200'
-                        : 'text-slate-700 dark:text-slate-300'
+                  <AppText
+                    weight={active ? 'bold' : 'medium'}
+                    className={`flex-1 pr-2 text-sm ${
+                      active ? 'text-lime-accent' : 'text-white'
                     }`}
                   >
                     {ACTIVITY_LABELS[level]}
-                  </Text>
+                  </AppText>
+                  {active ? (
+                    <View className="h-5 w-5 items-center justify-center rounded-full bg-lime-accent">
+                      <Check size={12} color="#0D0E10" strokeWidth={3} />
+                    </View>
+                  ) : null}
                 </Pressable>
               );
             })}
           </View>
         </View>
 
-        <View className="gap-1.5">
-          <Text className="text-sm font-medium text-slate-700 dark:text-slate-300">
+        <View className="gap-2">
+          <AppText weight="medium" className="text-xs text-text-secondary">
             Objetivo principal
-          </Text>
+          </AppText>
           <View className="flex-row gap-2">
             {GOAL_OPTIONS.map((goal) => {
               const active = goalType === goal;
@@ -279,21 +290,20 @@ export default function OnboardingScreen() {
                 <Pressable
                   key={goal}
                   onPress={() => setGoalType(goal)}
-                  className={`flex-1 items-center rounded-xl border px-2 py-2.5 ${
+                  className={`flex-1 items-center justify-center rounded-2xl border px-2 py-3 ${
                     active
-                      ? 'border-emerald-600 bg-emerald-50 dark:border-emerald-500 dark:bg-emerald-950/50'
-                      : 'border-slate-300 bg-white dark:border-slate-700 dark:bg-slate-900'
+                      ? 'border-lime-accent bg-lime-accent'
+                      : 'border-border-subtle bg-surface-elevated'
                   }`}
                 >
-                  <Text
-                    className={`text-center text-xs font-semibold ${
-                      active
-                        ? 'text-emerald-700 dark:text-emerald-300'
-                        : 'text-slate-700 dark:text-slate-300'
+                  <AppText
+                    weight="bold"
+                    className={`text-center text-xs ${
+                      active ? 'text-obsidian' : 'text-white'
                     }`}
                   >
                     {GOAL_LABELS[goal]}
-                  </Text>
+                  </AppText>
                 </Pressable>
               );
             })}
@@ -301,21 +311,24 @@ export default function OnboardingScreen() {
         </View>
       </Card>
 
-      <Card className="mb-4 gap-3">
+      <Card className="mb-5 gap-3.5">
         <View className="flex-row items-center justify-between">
-          <View>
-            <Text className="text-base font-bold text-slate-900 dark:text-slate-50">
+          <View className="flex-1 pr-2">
+            <AppText weight="bold" className="text-base text-white">
               Tus metas diarias
-            </Text>
-            <Text className="text-xs text-slate-500 dark:text-slate-400">
+            </AppText>
+            <AppText tabular className="mt-0.5 text-xs text-text-secondary">
               TDEE estimado: {autoTargets.tdee} kcal · Editable a mano
-            </Text>
+            </AppText>
           </View>
           {Object.keys(manualOverrides).length > 0 ? (
-            <Pressable onPress={() => setManualOverrides({})}>
-              <Text className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+            <Pressable
+              onPress={() => setManualOverrides({})}
+              className="rounded-full bg-lime-accent/15 px-3 py-1"
+            >
+              <AppText weight="bold" className="text-xs text-lime-accent">
                 Recalcular
-              </Text>
+              </AppText>
             </Pressable>
           ) : null}
         </View>
@@ -325,6 +338,7 @@ export default function OnboardingScreen() {
             containerClassName="flex-1"
             label="Calorías (kcal)"
             keyboardType="numeric"
+            tabular
             value={kcalValue}
             onChangeText={(v) => setManualOverrides((prev) => ({ ...prev, kcal: v }))}
           />
@@ -332,6 +346,7 @@ export default function OnboardingScreen() {
             containerClassName="flex-1"
             label="Agua (ml)"
             keyboardType="numeric"
+            tabular
             value={waterValue}
             onChangeText={(v) => setManualOverrides((prev) => ({ ...prev, water: v }))}
           />
@@ -342,6 +357,7 @@ export default function OnboardingScreen() {
             containerClassName="flex-1"
             label="Proteína (g)"
             keyboardType="numeric"
+            tabular
             value={proteinValue}
             onChangeText={(v) => setManualOverrides((prev) => ({ ...prev, protein: v }))}
           />
@@ -349,6 +365,7 @@ export default function OnboardingScreen() {
             containerClassName="flex-1"
             label="Carbs (g)"
             keyboardType="numeric"
+            tabular
             value={carbsValue}
             onChangeText={(v) => setManualOverrides((prev) => ({ ...prev, carbs: v }))}
           />
@@ -356,6 +373,7 @@ export default function OnboardingScreen() {
             containerClassName="flex-1"
             label="Grasas (g)"
             keyboardType="numeric"
+            tabular
             value={fatValue}
             onChangeText={(v) => setManualOverrides((prev) => ({ ...prev, fat: v }))}
           />
@@ -363,19 +381,19 @@ export default function OnboardingScreen() {
       </Card>
 
       {errorMsg ? (
-        <View className="mb-3 rounded-xl bg-rose-50 p-3 dark:bg-rose-950/50">
-          <Text className="text-xs font-medium text-rose-700 dark:text-rose-300">
+        <View className="mb-4 rounded-2xl border border-rose-500/30 bg-rose-500/10 p-3">
+          <AppText weight="medium" className="text-xs text-rose-400">
             {errorMsg}
-          </Text>
+          </AppText>
         </View>
       ) : null}
 
       <Button title="Guardar y empezar" onPress={handleSave} loading={saving} />
 
       <Pressable onPress={signOut} className="mt-4 items-center py-2">
-        <Text className="text-xs font-medium text-slate-500 dark:text-slate-400">
+        <AppText weight="medium" className="text-xs text-text-secondary">
           Cerrar sesión
-        </Text>
+        </AppText>
       </Pressable>
     </Screen>
   );

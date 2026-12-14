@@ -1,9 +1,12 @@
-import { Scale, TrendingUp } from 'lucide-react-native';
+import { Award, Flame, Scale, TrendingUp } from 'lucide-react-native';
 import React from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
+import { AppText } from '@/src/components/AppText';
 import { Card } from '@/src/components/Card';
+import { DotCalendar } from '@/src/components/DotCalendar';
 import { Screen } from '@/src/components/Screen';
+import { WeeklyBars } from '@/src/components/WeeklyBars';
 import { useAuth } from '@/src/features/auth/AuthProvider';
 import { ACTIVITY_LABELS, GOAL_LABELS } from '@/src/features/goals/calculator';
 
@@ -12,63 +15,117 @@ export default function ProgressScreen() {
 
   return (
     <Screen>
-      <View className="mb-4">
-        <Text className="text-2xl font-bold text-slate-900 dark:text-slate-50">
+      <View className="mb-5">
+        <AppText weight="extrabold" className="text-3xl text-white">
           Progreso
-        </Text>
-        <Text className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+        </AppText>
+        <AppText className="mt-1 text-sm text-text-secondary">
           Evolución de peso y adherencia a tus metas
-        </Text>
+        </AppText>
       </View>
 
-      <Card className="mb-4 gap-3">
-        <View className="flex-row items-center gap-3">
-          <View className="h-10 w-10 items-center justify-center rounded-xl bg-emerald-100 dark:bg-emerald-950">
-            <TrendingUp size={20} color="#10b981" />
+      {/* 2-Column Bento Row (Img 2) */}
+      <View className="mb-4 flex-row gap-3">
+        <Card className="flex-1 justify-between">
+          <View className="mb-4 flex-row items-center justify-between">
+            <View className="h-9 w-9 items-center justify-center rounded-full bg-lime-accent/15">
+              <TrendingUp size={18} color="#D2FF57" />
+            </View>
+            <View className="rounded-full bg-surface-elevated px-2.5 py-1">
+              <AppText weight="semibold" className="text-[10px] text-text-secondary">
+                {profile?.activity_level
+                  ? ACTIVITY_LABELS[profile.activity_level].split(' ')[0]
+                  : 'Moderado'}
+              </AppText>
+            </View>
           </View>
-          <View className="flex-1">
-            <Text className="text-xs text-slate-500 dark:text-slate-400">
+          <View>
+            <AppText weight="bold" className="text-lg text-white">
+              {profile?.goal_type ? GOAL_LABELS[profile.goal_type] : 'Mantener peso'}
+            </AppText>
+            <AppText className="mt-1 text-xs text-text-secondary">
               Objetivo actual
-            </Text>
-            <Text className="text-base font-bold text-slate-900 dark:text-slate-50">
-              {profile?.goal_type ? GOAL_LABELS[profile.goal_type] : 'Sin definir'}
-            </Text>
+            </AppText>
           </View>
-        </View>
+        </Card>
 
-        <View className="flex-row flex-wrap gap-2 pt-1">
-          <View className="rounded-xl bg-slate-100 px-3 py-2 dark:bg-slate-800">
-            <Text className="text-[11px] text-slate-500 dark:text-slate-400">
-              Meta diaria
-            </Text>
-            <Text className="text-sm font-bold text-slate-900 dark:text-slate-50">
-              {profile?.kcal_target ?? 2000} kcal
-            </Text>
+        <Card className="flex-1 justify-between">
+          <View className="mb-4 flex-row items-center justify-between">
+            <View className="h-9 w-9 items-center justify-center rounded-full bg-surface-elevated">
+              <Flame size={18} color="#D2FF57" />
+            </View>
+            <View className="rounded-full bg-lime-accent/15 px-2.5 py-1">
+              <AppText weight="semibold" className="text-[10px] text-lime-accent">
+                Diario
+              </AppText>
+            </View>
           </View>
-          <View className="rounded-xl bg-slate-100 px-3 py-2 dark:bg-slate-800">
-            <Text className="text-[11px] text-slate-500 dark:text-slate-400">
-              Actividad
-            </Text>
-            <Text className="text-sm font-bold text-slate-900 dark:text-slate-50">
-              {profile?.activity_level
-                ? ACTIVITY_LABELS[profile.activity_level].split(' ')[0]
-                : 'Moderado'}
-            </Text>
+          <View>
+            <AppText weight="extrabold" tabular className="text-3xl text-white">
+              {profile?.kcal_target ?? 2000}
+              <AppText weight="medium" className="text-sm text-text-secondary">
+                {' '}
+                kcal
+              </AppText>
+            </AppText>
+            <AppText className="mt-1 text-xs text-text-secondary">
+              Meta diaria
+            </AppText>
+          </View>
+        </Card>
+      </View>
+
+      {/* Dot-matrix Consistency Calendar (Img 2) */}
+      <Card className="mb-4 gap-4">
+        <View className="flex-row items-center justify-between">
+          <View>
+            <AppText weight="bold" className="text-base text-white">
+              Constancia mensual
+            </AppText>
+            <AppText className="mt-0.5 text-xs text-text-secondary">
+              Días registrados en los últimos 3 meses
+            </AppText>
+          </View>
+          <View className="rounded-full bg-surface-elevated px-3 py-1">
+            <AppText weight="semibold" className="text-[11px] text-lime-accent">
+              Vista previa
+            </AppText>
           </View>
         </View>
+        <DotCalendar />
       </Card>
 
-      <Card className="items-center py-8">
-        <View className="mb-3 h-12 w-12 items-center justify-center rounded-2xl bg-sky-100 dark:bg-sky-950">
-          <Scale size={24} color="#0ea5e9" />
+      {/* Weekly Bars Card (Img 3) */}
+      <Card className="mb-4 gap-4">
+        <View className="flex-row items-center justify-between">
+          <View>
+            <AppText weight="bold" className="text-base text-white">
+              Resumen semanal
+            </AppText>
+            <AppText className="mt-0.5 text-xs text-text-secondary">
+              Adherencia calórica · Lun a Dom
+            </AppText>
+          </View>
+          <View className="h-9 w-9 items-center justify-center rounded-full bg-surface-elevated">
+            <Scale size={18} color="#38BDF8" />
+          </View>
         </View>
-        <Text className="text-base font-bold text-slate-900 dark:text-slate-50">
-          Gráficos de peso y adherencia
-        </Text>
-        <Text className="mt-1.5 px-4 text-center text-xs leading-5 text-slate-500 dark:text-slate-400">
-          Tu peso inicial ya quedó guardado en tu perfil. En el Sprint 4 verás aquí el
-          registro diario de peso y las gráficas de 7 y 30 días.
-        </Text>
+
+        <WeeklyBars />
+
+        <View className="mt-1 flex-row items-center gap-3 rounded-2xl border border-border-subtle bg-surface-elevated p-3.5">
+          <View className="h-10 w-10 items-center justify-center rounded-full bg-amber-500/15">
+            <Award size={20} color="#FBBF24" />
+          </View>
+          <View className="flex-1">
+            <AppText weight="bold" className="text-sm text-white">
+              ¡Vas por buen camino!
+            </AppText>
+            <AppText className="mt-0.5 text-xs leading-4 text-text-secondary">
+              El registro diario de peso y las gráficas reales de 7 y 30 días llegarán en el Sprint 4.
+            </AppText>
+          </View>
+        </View>
       </Card>
     </Screen>
   );

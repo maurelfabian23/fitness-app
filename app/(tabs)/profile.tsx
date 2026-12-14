@@ -1,43 +1,44 @@
-import { Bell, Moon, RefreshCw, Sun } from 'lucide-react-native';
-import React, { useEffect, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Bell, RefreshCw } from 'lucide-react-native';
+import React, { useState } from 'react';
+import { Pressable, View } from 'react-native';
 
+import { AppText } from '@/src/components/AppText';
 import { Button } from '@/src/components/Button';
 import { Card } from '@/src/components/Card';
 import { Input } from '@/src/components/Input';
 import { Screen } from '@/src/components/Screen';
 import { SectionHeader } from '@/src/components/SectionHeader';
 import { useAuth } from '@/src/features/auth/AuthProvider';
-import { calculateNutritionTargets } from '@/src/features/goals/calculator';
-import { type ThemeMode, useAppTheme } from '@/src/theme/ThemeProvider';
+import { calculateNutritionTargets, GOAL_LABELS } from '@/src/features/goals/calculator';
 
-const THEME_OPTIONS: { mode: ThemeMode; label: string }[] = [
-  { mode: 'system', label: 'Sistema' },
-  { mode: 'light', label: 'Claro' },
-  { mode: 'dark', label: 'Oscuro' },
-];
+function getInitials(name?: string | null): string {
+  if (!name?.trim()) return 'FA';
+  const parts = name.trim().split(/\s+/);
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+}
+
+interface TargetsDraft {
+  kcal?: string;
+  protein?: string;
+  carbs?: string;
+  fat?: string;
+  water?: string;
+}
 
 export default function ProfileScreen() {
   const { user, profile, updateProfile, signOut } = useAuth();
-  const { themeMode, setThemeMode, resolvedScheme } = useAppTheme();
 
-  const [kcal, setKcal] = useState(String(profile?.kcal_target ?? 2000));
-  const [protein, setProtein] = useState(String(profile?.protein_target_g ?? 150));
-  const [carbs, setCarbs] = useState(String(profile?.carbs_target_g ?? 200));
-  const [fat, setFat] = useState(String(profile?.fat_target_g ?? 65));
-  const [water, setWater] = useState(String(profile?.water_target_ml ?? 2500));
+  const [draft, setDraft] = useState<TargetsDraft>({});
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!profile) return;
-    setKcal(String(profile.kcal_target ?? 2000));
-    setProtein(String(profile.protein_target_g ?? 150));
-    setCarbs(String(profile.carbs_target_g ?? 200));
-    setFat(String(profile.fat_target_g ?? 65));
-    setWater(String(profile.water_target_ml ?? 2500));
-  }, [profile]);
+  const kcal = draft.kcal ?? String(profile?.kcal_target ?? 2000);
+  const protein = draft.protein ?? String(profile?.protein_target_g ?? 150);
+  const carbs = draft.carbs ?? String(profile?.carbs_target_g ?? 200);
+  const fat = draft.fat ?? String(profile?.fat_target_g ?? 65);
+  const water = draft.water ?? String(profile?.water_target_ml ?? 2500);
 
   const handleRecalculate = () => {
     setFeedback(null);
@@ -56,12 +57,16 @@ export default function ProfileScreen() {
       goalType: profile?.goal_type ?? 'maintain',
     });
 
-    setKcal(String(recalculated.kcalTarget));
-    setProtein(String(recalculated.proteinTargetG));
-    setCarbs(String(recalculated.carbsTargetG));
-    setFat(String(recalculated.fatTargetG));
-    setWater(String(recalculated.waterTargetMl));
-    setFeedback('Valores recalculados (usa 75 kg base si aún no registras otro peso). Pulsa Guardar para aplicar.');
+    setDraft({
+      kcal: String(recalculated.kcalTarget),
+      protein: String(recalculated.proteinTargetG),
+      carbs: String(recalculated.carbsTargetG),
+      fat: String(recalculated.fatTargetG),
+      water: String(recalculated.waterTargetMl),
+    });
+    setFeedback(
+      'Valores recalculados (usa 75 kg base si aún no registras otro peso). Pulsa Guardar para aplicar.'
+    );
   };
 
   const handleSaveTargets = async () => {
@@ -82,6 +87,7 @@ export default function ProfileScreen() {
         fat_target_g: Math.max(0, Math.round(Number(fat) || 0)),
         water_target_ml: Math.max(500, Math.round(Number(water) || 2500)),
       });
+      setDraft({});
       setFeedback('Metas actualizadas correctamente.');
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Error al guardar metas.');
@@ -90,47 +96,84 @@ export default function ProfileScreen() {
     }
   };
 
+  const goalShort = profile?.goal_type
+    ? GOAL_LABELS[profile.goal_type].split(' ')[0]
+    : 'Mantener';
+
   return (
     <Screen keyboardAvoiding>
-      <View className="mb-4">
-        <Text className="text-2xl font-bold text-slate-900 dark:text-slate-50">
-          Perfil y Ajustes
-        </Text>
-        <Text className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
-          {profile?.full_name || 'Usuario'} · {user?.email}
-        </Text>
-      </View>
+      {/* Athlete-style Header (Img 1) */}
+      <Card className="mb-6">
+        <View className="flex-row items-center gap-4">
+          <View className="h-16 w-16 items-center justify-center rounded-full border-2 border-lime-accent bg-surface-elevated">
+            <AppText weight="extrabold" className="text-xl text-lime-accent">
+              {getInitials(profile?.full_name)}
+            </AppText>
+          </View>
+          <View className="flex-1">
+            <AppText weight="extrabold" className="text-xl text-white">
+              {profile?.full_name || 'Usuario'}
+            </AppText>
+            <AppText className="mt-0.5 text-xs text-text-secondary">
+              {user?.email}
+            </AppText>
+          </View>
+        </View>
+
+        <View className="mt-5 flex-row border-t border-border-subtle pt-4">
+          <View className="flex-1 items-center border-r border-border-subtle">
+            <AppText className="text-[11px] text-text-secondary">Objetivo</AppText>
+            <AppText weight="bold" className="mt-0.5 text-sm text-white">
+              {goalShort}
+            </AppText>
+          </View>
+          <View className="flex-1 items-center border-r border-border-subtle">
+            <AppText className="text-[11px] text-text-secondary">Calorías</AppText>
+            <AppText weight="bold" tabular className="mt-0.5 text-sm text-lime-accent">
+              {profile?.kcal_target ?? 2000}
+            </AppText>
+          </View>
+          <View className="flex-1 items-center">
+            <AppText className="text-[11px] text-text-secondary">Agua</AppText>
+            <AppText weight="bold" tabular className="mt-0.5 text-sm text-white">
+              {((profile?.water_target_ml ?? 2500) / 1000).toFixed(1)} L
+            </AppText>
+          </View>
+        </View>
+      </Card>
 
       <SectionHeader
         title="Metas nutricionales"
         rightSlot={
           <Pressable
             onPress={handleRecalculate}
-            className="flex-row items-center gap-1 rounded-lg bg-emerald-50 px-2.5 py-1.5 dark:bg-emerald-950/60"
+            className="flex-row items-center gap-1.5 rounded-full border border-lime-accent/30 bg-lime-accent/15 px-3.5 py-1.5"
           >
-            <RefreshCw size={13} color="#10b981" />
-            <Text className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+            <RefreshCw size={13} color="#D2FF57" />
+            <AppText weight="bold" className="text-xs text-lime-accent">
               Recalcular
-            </Text>
+            </AppText>
           </Pressable>
         }
       />
 
-      <Card className="mb-5 gap-3">
+      <Card className="mb-6 gap-3.5">
         <View className="flex-row gap-3">
           <Input
             containerClassName="flex-1"
             label="Calorías (kcal)"
             keyboardType="numeric"
+            tabular
             value={kcal}
-            onChangeText={setKcal}
+            onChangeText={(v) => setDraft((prev) => ({ ...prev, kcal: v }))}
           />
           <Input
             containerClassName="flex-1"
             label="Agua (ml)"
             keyboardType="numeric"
+            tabular
             value={water}
-            onChangeText={setWater}
+            onChangeText={(v) => setDraft((prev) => ({ ...prev, water: v }))}
           />
         </View>
 
@@ -139,92 +182,58 @@ export default function ProfileScreen() {
             containerClassName="flex-1"
             label="Proteína (g)"
             keyboardType="numeric"
+            tabular
             value={protein}
-            onChangeText={setProtein}
+            onChangeText={(v) => setDraft((prev) => ({ ...prev, protein: v }))}
           />
           <Input
             containerClassName="flex-1"
             label="Carbs (g)"
             keyboardType="numeric"
+            tabular
             value={carbs}
-            onChangeText={setCarbs}
+            onChangeText={(v) => setDraft((prev) => ({ ...prev, carbs: v }))}
           />
           <Input
             containerClassName="flex-1"
             label="Grasas (g)"
             keyboardType="numeric"
+            tabular
             value={fat}
-            onChangeText={setFat}
+            onChangeText={(v) => setDraft((prev) => ({ ...prev, fat: v }))}
           />
         </View>
 
         {errorMsg ? (
-          <Text className="text-xs font-medium text-rose-600 dark:text-rose-400">
-            {errorMsg}
-          </Text>
+          <View className="rounded-2xl border border-rose-500/30 bg-rose-500/10 p-3">
+            <AppText weight="medium" className="text-xs text-rose-400">
+              {errorMsg}
+            </AppText>
+          </View>
         ) : null}
         {feedback ? (
-          <Text className="text-xs font-medium text-emerald-600 dark:text-emerald-400">
-            {feedback}
-          </Text>
+          <View className="rounded-2xl border border-lime-accent/30 bg-lime-accent/10 p-3">
+            <AppText weight="medium" className="text-xs text-lime-accent">
+              {feedback}
+            </AppText>
+          </View>
         ) : null}
 
         <Button title="Guardar metas" onPress={handleSaveTargets} loading={saving} />
       </Card>
 
-      <SectionHeader title="Apariencia" subtitle="Elige cómo se ve la aplicación" />
-      <Card className="mb-5 gap-3">
-        <View className="flex-row items-center gap-2">
-          {resolvedScheme === 'dark' ? (
-            <Moon size={18} color="#34d399" />
-          ) : (
-            <Sun size={18} color="#059669" />
-          )}
-          <Text className="text-sm font-medium text-slate-800 dark:text-slate-200">
-            Tema actual: {resolvedScheme === 'dark' ? 'Oscuro' : 'Claro'}
-          </Text>
-        </View>
-
-        <View className="flex-row gap-2">
-          {THEME_OPTIONS.map((opt) => {
-            const active = themeMode === opt.mode;
-            return (
-              <Pressable
-                key={opt.mode}
-                onPress={() => setThemeMode(opt.mode)}
-                className={`flex-1 items-center rounded-xl border py-2.5 ${
-                  active
-                    ? 'border-emerald-600 bg-emerald-50 dark:border-emerald-500 dark:bg-emerald-950/50'
-                    : 'border-slate-300 bg-white dark:border-slate-700 dark:bg-slate-900'
-                }`}
-              >
-                <Text
-                  className={`text-sm font-semibold ${
-                    active
-                      ? 'text-emerald-700 dark:text-emerald-300'
-                      : 'text-slate-700 dark:text-slate-300'
-                  }`}
-                >
-                  {opt.label}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
-      </Card>
-
       <SectionHeader title="Recordatorios" />
-      <Card className="mb-6 flex-row items-center gap-3">
-        <View className="h-10 w-10 items-center justify-center rounded-xl bg-amber-100 dark:bg-amber-950">
-          <Bell size={20} color="#f59e0b" />
+      <Card className="mb-6 flex-row items-center gap-3.5">
+        <View className="h-11 w-11 items-center justify-center rounded-full bg-amber-500/15">
+          <Bell size={20} color="#FBBF24" />
         </View>
         <View className="flex-1">
-          <Text className="text-sm font-semibold text-slate-900 dark:text-slate-50">
+          <AppText weight="bold" className="text-sm text-white">
             Comidas, agua y pesaje
-          </Text>
-          <Text className="text-xs text-slate-500 dark:text-slate-400">
+          </AppText>
+          <AppText className="mt-0.5 text-xs text-text-secondary">
             Configuración de alertas locales disponible en el Sprint 4.
-          </Text>
+          </AppText>
         </View>
       </Card>
 

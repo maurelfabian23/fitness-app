@@ -7,6 +7,7 @@ interface ScreenProps {
   scrollable?: boolean;
   keyboardAvoiding?: boolean;
   className?: string;
+  contentClassName?: string;
 }
 
 export function Screen({
@@ -14,25 +15,25 @@ export function Screen({
   scrollable = true,
   keyboardAvoiding = false,
   className = '',
+  contentClassName = '',
 }: ScreenProps) {
   const content = scrollable ? (
     <ScrollView
       className="flex-1"
-      contentContainerClassName={`px-4 pb-8 pt-3 ${className}`}
+      contentContainerClassName={`px-5 pb-28 pt-3 ${className} ${contentClassName}`}
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}
     >
       {children}
     </ScrollView>
   ) : (
-    <View className={`flex-1 px-4 pb-4 pt-3 ${className}`}>{children}</View>
+    <View className={`flex-1 px-5 pb-6 pt-3 ${className} ${contentClassName}`}>
+      {children}
+    </View>
   );
 
   return (
-    <SafeAreaView
-      edges={['top', 'left', 'right']}
-      className="flex-1 bg-slate-50 dark:bg-slate-950"
-    >
+    <SafeAreaView edges={['top', 'left', 'right']} className="flex-1 bg-obsidian">
       {keyboardAvoiding ? (
         <KeyboardAvoidingView
           className="flex-1"

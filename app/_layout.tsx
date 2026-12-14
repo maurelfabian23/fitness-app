@@ -3,22 +3,24 @@ import 'react-native-url-polyfill/auto';
 import 'react-native-reanimated';
 
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
+import { useFonts } from 'expo-font';
 import {
   DarkTheme,
-  DefaultTheme,
   Stack,
   ThemeProvider as NavigationThemeProvider,
+  type Theme,
   useRouter,
   useSegments,
 } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect } from 'react';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 
+import { AppText } from '@/src/components/AppText';
 import { AuthProvider, useAuth } from '@/src/features/auth/AuthProvider';
 import { asyncStoragePersister, queryClient } from '@/src/lib/queryClient';
-import { ThemeProvider as AppThemeProvider, useAppTheme } from '@/src/theme/ThemeProvider';
+import { ThemeProvider as AppThemeProvider } from '@/src/theme/ThemeProvider';
 
 export { ErrorBoundary } from 'expo-router';
 
@@ -30,20 +32,42 @@ SplashScreen.preventAutoHideAsync().catch(() => {
   // Ignore if splash screen was already hidden
 });
 
+const APP_DARK_THEME: Theme = {
+  ...DarkTheme,
+  colors: {
+    ...DarkTheme.colors,
+    primary: '#D2FF57',
+    background: '#0D0E10',
+    card: '#191A1F',
+    text: '#FFFFFF',
+    border: '#2A2C34',
+    notification: '#D2FF57',
+  },
+};
+
 function RootNavigator() {
   const { session, profile, loading } = useAuth();
-  const { resolvedScheme } = useAppTheme();
   const segments = useSegments();
   const router = useRouter();
 
-  useEffect(() => {
-    if (!loading) {
-      SplashScreen.hideAsync().catch(() => {});
-    }
-  }, [loading]);
+  const [fontsLoaded, fontError] = useFonts({
+    'PlusJakartaSans-Regular': require('../assets/fonts/PlusJakartaSans-Regular.ttf'),
+    'PlusJakartaSans-Medium': require('../assets/fonts/PlusJakartaSans-Medium.ttf'),
+    'PlusJakartaSans-SemiBold': require('../assets/fonts/PlusJakartaSans-SemiBold.ttf'),
+    'PlusJakartaSans-Bold': require('../assets/fonts/PlusJakartaSans-Bold.ttf'),
+    'PlusJakartaSans-ExtraBold': require('../assets/fonts/PlusJakartaSans-ExtraBold.ttf'),
+  });
+
+  const ready = !loading && (fontsLoaded || Boolean(fontError));
 
   useEffect(() => {
-    if (loading) return;
+    if (ready) {
+      SplashScreen.hideAsync().catch(() => {});
+    }
+  }, [ready]);
+
+  useEffect(() => {
+    if (!ready) return;
 
     const segmentList = segments as string[];
     const inAuthGroup = segmentList[0] === '(auth)';
@@ -66,25 +90,30 @@ function RootNavigator() {
     if (inAuthGroup) {
       router.replace('/(tabs)');
     }
-  }, [loading, session, profile?.onboarding_completed, segments, router]);
+  }, [ready, session, profile?.onboarding_completed, segments, router]);
 
-  if (loading) {
+  if (!ready) {
     return (
-      <View className="flex-1 items-center justify-center bg-slate-50 dark:bg-slate-950">
-        <ActivityIndicator size="large" color="#10b981" />
-        <Text className="mt-3 text-sm font-medium text-slate-600 dark:text-slate-300">
-          Cargando tu espacio fitness...
-        </Text>
+      <View className="flex-1 items-center justify-center bg-obsidian">
+        <ActivityIndicator size="large" color="#D2FF57" />
+        {(fontsLoaded || Boolean(fontError)) ? (
+          <AppText weight="medium" className="mt-3 text-sm text-text-secondary">
+            Cargando tu espacio fitness...
+          </AppText>
+        ) : null}
       </View>
     );
   }
 
   return (
-    <NavigationThemeProvider
-      value={resolvedScheme === 'dark' ? DarkTheme : DefaultTheme}
-    >
-      <StatusBar style={resolvedScheme === 'dark' ? 'light' : 'dark'} />
-      <Stack screenOptions={{ headerShown: false }}>
+    <NavigationThemeProvider value={APP_DARK_THEME}>
+      <StatusBar style="light" />
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: '#0D0E10' },
+        }}
+      >
         <Stack.Screen name="(auth)" />
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="+not-found" />

@@ -1,5 +1,7 @@
 import React from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+
+import { AppText } from '@/src/components/AppText';
 
 interface SectionHeaderProps {
   title: string;
@@ -9,15 +11,13 @@ interface SectionHeaderProps {
 
 export function SectionHeader({ title, subtitle, rightSlot }: SectionHeaderProps) {
   return (
-    <View className="mb-2 flex-row items-center justify-between">
+    <View className="mb-3 flex-row items-center justify-between">
       <View className="flex-1 pr-2">
-        <Text className="text-lg font-bold text-slate-900 dark:text-slate-50">
+        <AppText weight="bold" className="text-lg text-white">
           {title}
-        </Text>
+        </AppText>
         {subtitle ? (
-          <Text className="text-xs text-slate-500 dark:text-slate-400">
-            {subtitle}
-          </Text>
+          <AppText className="mt-0.5 text-xs text-text-secondary">{subtitle}</AppText>
         ) : null}
       </View>
       {rightSlot}

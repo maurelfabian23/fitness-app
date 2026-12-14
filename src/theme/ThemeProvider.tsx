@@ -1,12 +1,8 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useColorScheme } from 'nativewind';
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { useColorScheme as useRNColorScheme } from 'react-native';
+import React, { createContext, useCallback, useContext, useEffect } from 'react';
 
-export type ThemeMode = 'system' | 'light' | 'dark';
-export type ResolvedScheme = 'light' | 'dark';
-
-const THEME_STORAGE_KEY = 'fitness_app_theme';
+export type ThemeMode = 'dark';
+export type ResolvedScheme = 'dark';
 
 interface ThemeContextValue {
   themeMode: ThemeMode;
@@ -17,52 +13,20 @@ interface ThemeContextValue {
 const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const systemScheme = useRNColorScheme();
-  const { colorScheme, setColorScheme } = useColorScheme();
-  const [themeMode, setThemeModeState] = useState<ThemeMode>('system');
+  const { setColorScheme } = useColorScheme();
 
   useEffect(() => {
-    let mounted = true;
-    AsyncStorage.getItem(THEME_STORAGE_KEY)
-      .then((saved) => {
-        if (!mounted) return;
-        if (saved === 'light' || saved === 'dark' || saved === 'system') {
-          setThemeModeState(saved);
-          setColorScheme(saved);
-        }
-      })
-      .catch(() => {
-        // Fallback to system theme if storage read fails
-      });
-    return () => {
-      mounted = false;
-    };
+    setColorScheme('dark');
   }, [setColorScheme]);
 
-  const setThemeMode = useCallback(
-    async (mode: ThemeMode) => {
-      setThemeModeState(mode);
-      setColorScheme(mode);
-      try {
-        await AsyncStorage.setItem(THEME_STORAGE_KEY, mode);
-      } catch {
-        // Ignore storage write errors
-      }
-    },
-    [setColorScheme]
-  );
-
-  const resolvedScheme: ResolvedScheme =
-    themeMode === 'system'
-      ? systemScheme === 'dark'
-        ? 'dark'
-        : 'light'
-      : colorScheme === 'dark' || themeMode === 'dark'
-        ? 'dark'
-        : 'light';
+  const setThemeMode = useCallback(async (_mode: ThemeMode) => {
+    setColorScheme('dark');
+  }, [setColorScheme]);
 
   return (
-    <ThemeContext.Provider value={{ themeMode, resolvedScheme, setThemeMode }}>
+    <ThemeContext.Provider
+      value={{ themeMode: 'dark', resolvedScheme: 'dark', setThemeMode }}
+    >
       {children}
     </ThemeContext.Provider>
   );

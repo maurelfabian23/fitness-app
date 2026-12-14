@@ -1,7 +1,8 @@
 import { ClipboardList, Utensils } from 'lucide-react-native';
 import React, { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
+import { AppText } from '@/src/components/AppText';
 import { Card } from '@/src/components/Card';
 import { Screen } from '@/src/components/Screen';
 
@@ -12,16 +13,17 @@ export default function PlansScreen() {
 
   return (
     <Screen>
-      <View className="mb-4">
-        <Text className="text-2xl font-bold text-slate-900 dark:text-slate-50">
+      <View className="mb-5">
+        <AppText weight="extrabold" className="text-3xl text-white">
           Planes y Platos
-        </Text>
-        <Text className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+        </AppText>
+        <AppText className="mt-1 text-sm text-text-secondary">
           Organiza tus plantillas de dieta y comidas frecuentes
-        </Text>
+        </AppText>
       </View>
 
-      <View className="mb-5 flex-row rounded-xl bg-slate-200 p-1 dark:bg-slate-800">
+      {/* Pill Segmented Control (Img 1) */}
+      <View className="mb-5 flex-row gap-2.5">
         {(
           [
             { key: 'plans', label: 'Planes de Dieta' },
@@ -33,42 +35,48 @@ export default function PlansScreen() {
             <Pressable
               key={tab.key}
               onPress={() => setActiveTab(tab.key)}
-              className={`flex-1 items-center rounded-lg py-2 ${
-                active ? 'bg-white dark:bg-slate-900' : ''
+              className={`flex-1 items-center rounded-full border py-3 ${
+                active
+                  ? 'border-lime-accent bg-lime-accent'
+                  : 'border-border-subtle bg-surface'
               }`}
             >
-              <Text
-                className={`text-sm font-semibold ${
-                  active
-                    ? 'text-slate-900 dark:text-slate-50'
-                    : 'text-slate-600 dark:text-slate-400'
+              <AppText
+                weight="bold"
+                className={`text-sm ${
+                  active ? 'text-obsidian' : 'text-text-secondary'
                 }`}
               >
                 {tab.label}
-              </Text>
+              </AppText>
             </Pressable>
           );
         })}
       </View>
 
-      <Card className="items-center py-8">
-        <View className="mb-3 h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 dark:bg-emerald-950">
+      <Card className="items-center py-10">
+        <View className="mb-4 h-14 w-14 items-center justify-center rounded-full bg-lime-accent/15">
           {activeTab === 'plans' ? (
-            <ClipboardList size={24} color="#10b981" />
+            <ClipboardList size={26} color="#D2FF57" />
           ) : (
-            <Utensils size={24} color="#10b981" />
+            <Utensils size={26} color="#D2FF57" />
           )}
         </View>
-        <Text className="text-base font-bold text-slate-900 dark:text-slate-50">
+        <AppText weight="bold" className="text-center text-lg text-white">
           {activeTab === 'plans'
             ? 'Aún no tienes planes de dieta'
             : 'Aún no tienes platos frecuentes'}
-        </Text>
-        <Text className="mt-1.5 px-4 text-center text-xs leading-5 text-slate-500 dark:text-slate-400">
+        </AppText>
+        <AppText className="mt-2 px-4 text-center text-xs leading-5 text-text-secondary">
           {activeTab === 'plans'
             ? 'En el Sprint 3 podrás crear plantillas de menú diario y aplicarlas a Hoy con un solo toque.'
             : 'En el Sprint 3 podrás guardar combinaciones frecuentes de alimentos para cargarlas más rápido.'}
-        </Text>
+        </AppText>
+        <View className="mt-5 rounded-full border border-border-subtle bg-surface-elevated px-4 py-1.5">
+          <AppText weight="semibold" className="text-xs text-lime-accent">
+            Próximamente · Sprint 3
+          </AppText>
+        </View>
       </Card>
     </Screen>
   );

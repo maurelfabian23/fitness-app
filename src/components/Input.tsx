@@ -1,11 +1,14 @@
-import React from 'react';
-import { Text, TextInput, View, type TextInputProps } from 'react-native';
+import React, { useState } from 'react';
+import { View, type TextInputProps } from 'react-native';
+
+import { AppText, AppTextInput } from '@/src/components/AppText';
 
 interface InputProps extends TextInputProps {
   label?: string;
   error?: string;
   helperText?: string;
   containerClassName?: string;
+  tabular?: boolean;
 }
 
 export function Input({
@@ -14,28 +17,44 @@ export function Input({
   helperText,
   containerClassName = '',
   className = '',
+  tabular = false,
+  onFocus,
+  onBlur,
   ...props
 }: InputProps) {
+  const [focused, setFocused] = useState(false);
+
+  const borderClass = error
+    ? 'border-rose-500'
+    : focused
+      ? 'border-lime-accent'
+      : 'border-border-subtle';
+
   return (
     <View className={`gap-1.5 ${containerClassName}`}>
       {label ? (
-        <Text className="text-sm font-medium text-slate-700 dark:text-slate-300">
+        <AppText weight="medium" className="text-xs text-text-secondary">
           {label}
-        </Text>
+        </AppText>
       ) : null}
-      <TextInput
-        placeholderTextColor="#94a3b8"
-        className={`h-12 rounded-xl border bg-white px-3.5 text-base text-slate-900 dark:bg-slate-900 dark:text-slate-100 ${
-          error
-            ? 'border-rose-500 dark:border-rose-400'
-            : 'border-slate-300 dark:border-slate-700'
-        } ${className}`}
+      <AppTextInput
+        tabular={tabular}
+        placeholderTextColor="#636770"
+        onFocus={(e) => {
+          setFocused(true);
+          onFocus?.(e);
+        }}
+        onBlur={(e) => {
+          setFocused(false);
+          onBlur?.(e);
+        }}
+        className={`h-[52px] rounded-2xl border bg-surface-elevated px-4 text-base text-white ${borderClass} ${className}`}
         {...props}
       />
       {error ? (
-        <Text className="text-xs text-rose-600 dark:text-rose-400">{error}</Text>
+        <AppText className="text-xs text-rose-400">{error}</AppText>
       ) : helperText ? (
-        <Text className="text-xs text-slate-500 dark:text-slate-400">{helperText}</Text>
+        <AppText className="text-xs text-text-muted">{helperText}</AppText>
       ) : null}
     </View>
   );

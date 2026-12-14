@@ -1,15 +1,29 @@
 import React from 'react';
 import { View, type ViewProps } from 'react-native';
 
+type CardVariant = 'default' | 'elevated' | 'accent';
+
 interface CardProps extends ViewProps {
   children: React.ReactNode;
+  variant?: CardVariant;
   className?: string;
 }
 
-export function Card({ children, className = '', ...props }: CardProps) {
+const VARIANT_CLASSES: Record<CardVariant, string> = {
+  default: 'border border-border-subtle bg-surface',
+  elevated: 'border border-border-subtle bg-surface-elevated',
+  accent: 'border border-lime-accent/30 bg-lime-accent/10',
+};
+
+export function Card({
+  children,
+  variant = 'default',
+  className = '',
+  ...props
+}: CardProps) {
   return (
     <View
-      className={`rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 ${className}`}
+      className={`rounded-3xl p-5 ${VARIANT_CLASSES[variant]} ${className}`}
       {...props}
     >
       {children}

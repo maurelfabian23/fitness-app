@@ -1,8 +1,9 @@
 import { Link } from 'expo-router';
 import { Flame } from 'lucide-react-native';
 import React, { useState } from 'react';
-import { Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
+import { AppText } from '@/src/components/AppText';
 import { Button } from '@/src/components/Button';
 import { Card } from '@/src/components/Card';
 import { Input } from '@/src/components/Input';
@@ -37,17 +38,17 @@ export default function LoginScreen() {
   };
 
   return (
-    <Screen keyboardAvoiding className="flex-grow justify-center">
-      <View className="mb-6 items-center">
-        <View className="mb-3 h-14 w-14 items-center justify-center rounded-2xl bg-emerald-600 dark:bg-emerald-500">
-          <Flame size={28} color="#ffffff" />
+    <Screen keyboardAvoiding contentClassName="flex-grow justify-center pb-8">
+      <View className="mb-8 items-center">
+        <View className="mb-4 h-16 w-16 items-center justify-center rounded-full bg-lime-accent">
+          <Flame size={30} color="#0D0E10" />
         </View>
-        <Text className="text-2xl font-bold text-slate-900 dark:text-slate-50">
+        <AppText weight="extrabold" className="text-3xl text-white">
           Bienvenido de nuevo
-        </Text>
-        <Text className="mt-1 text-center text-sm text-slate-500 dark:text-slate-400">
+        </AppText>
+        <AppText className="mt-1.5 text-center text-sm text-text-secondary">
           Controla tus dietas, macros y metas diarias
-        </Text>
+        </AppText>
       </View>
 
       {!isConfigured ? <SetupBanner /> : null}
@@ -72,24 +73,31 @@ export default function LoginScreen() {
         />
 
         {errorMsg ? (
-          <View className="rounded-xl bg-rose-50 p-3 dark:bg-rose-950/50">
-            <Text className="text-xs font-medium text-rose-700 dark:text-rose-300">
+          <View className="rounded-2xl border border-rose-500/30 bg-rose-500/10 p-3">
+            <AppText weight="medium" className="text-xs text-rose-400">
               {errorMsg}
-            </Text>
+            </AppText>
           </View>
         ) : null}
 
-        <Button title="Iniciar sesión" onPress={handleLogin} loading={submitting} />
+        <Button
+          title="Iniciar sesión"
+          onPress={handleLogin}
+          loading={submitting}
+          className="mt-1"
+        />
       </Card>
 
-      <View className="mt-5 flex-row items-center justify-center gap-1">
-        <Text className="text-sm text-slate-600 dark:text-slate-400">
+      <View className="mt-6 flex-row items-center justify-center gap-1.5">
+        <AppText className="text-sm text-text-secondary">
           ¿Aún no tienes cuenta?
-        </Text>
+        </AppText>
         <Link href="/(auth)/register" asChild>
-          <Text className="text-sm font-semibold text-emerald-600 dark:text-emerald-400">
-            Crear cuenta
-          </Text>
+          <Pressable>
+            <AppText weight="bold" className="text-sm text-lime-accent">
+              Crear cuenta
+            </AppText>
+          </Pressable>
         </Link>
       </View>
     </Screen>

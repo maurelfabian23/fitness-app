@@ -1,5 +1,7 @@
 import React from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+
+import { AppText } from '@/src/components/AppText';
 
 interface ProgressBarProps {
   label: string;
@@ -7,6 +9,7 @@ interface ProgressBarProps {
   target: number;
   unit?: string;
   barColorClassName?: string;
+  barColor?: string;
 }
 
 export function ProgressBar({
@@ -14,25 +17,32 @@ export function ProgressBar({
   current,
   target,
   unit = 'g',
-  barColorClassName = 'bg-emerald-500',
+  barColorClassName = 'bg-lime-accent',
+  barColor,
 }: ProgressBarProps) {
   const safeTarget = target > 0 ? target : 1;
   const pct = Math.min(100, Math.max(0, Math.round((current / safeTarget) * 100)));
 
   return (
-    <View className="gap-1">
+    <View className="gap-1.5">
       <View className="flex-row items-center justify-between">
-        <Text className="text-xs font-medium text-slate-600 dark:text-slate-300">
+        <AppText weight="medium" className="text-xs text-text-secondary">
           {label}
-        </Text>
-        <Text className="text-xs font-semibold text-slate-800 dark:text-slate-100">
-          {Math.round(current)} / {Math.round(target)} {unit}
-        </Text>
+        </AppText>
+        <AppText weight="semibold" tabular className="text-xs text-white">
+          {Math.round(current)}{' '}
+          <AppText weight="regular" tabular className="text-xs text-text-secondary">
+            / {Math.round(target)} {unit}
+          </AppText>
+        </AppText>
       </View>
-      <View className="h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+      <View className="h-2.5 w-full overflow-hidden rounded-full bg-surface-elevated">
         <View
-          className={`h-full rounded-full ${barColorClassName}`}
-          style={{ width: `${pct}%` }}
+          className={`h-full rounded-full ${barColor ? '' : barColorClassName}`}
+          style={{
+            width: `${pct}%`,
+            ...(barColor ? { backgroundColor: barColor } : {}),
+          }}
         />
       </View>
     </View>

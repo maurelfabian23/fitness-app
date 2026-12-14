@@ -1,5 +1,7 @@
 import React from 'react';
-import { ActivityIndicator, Pressable, Text, type PressableProps } from 'react-native';
+import { ActivityIndicator, Pressable, type PressableProps } from 'react-native';
+
+import { AppText } from '@/src/components/AppText';
 
 type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'danger';
 
@@ -11,18 +13,17 @@ interface ButtonProps extends Omit<PressableProps, 'children'> {
 }
 
 const VARIANT_CONTAINER: Record<ButtonVariant, string> = {
-  primary: 'bg-emerald-600 active:bg-emerald-700 dark:bg-emerald-500 dark:active:bg-emerald-600',
-  secondary: 'bg-slate-200 active:bg-slate-300 dark:bg-slate-800 dark:active:bg-slate-700',
-  outline:
-    'border border-slate-300 bg-transparent active:bg-slate-100 dark:border-slate-700 dark:active:bg-slate-800',
-  danger: 'bg-rose-600 active:bg-rose-700 dark:bg-rose-500 dark:active:bg-rose-600',
+  primary: 'bg-lime-accent active:bg-lime-pressed',
+  secondary: 'bg-surface-elevated active:bg-border-subtle',
+  outline: 'border border-border-subtle bg-transparent active:bg-surface-elevated',
+  danger: 'border border-rose-500/40 bg-rose-500/15 active:bg-rose-500/25',
 };
 
 const VARIANT_TEXT: Record<ButtonVariant, string> = {
-  primary: 'text-white',
-  secondary: 'text-slate-900 dark:text-slate-100',
-  outline: 'text-slate-900 dark:text-slate-100',
-  danger: 'text-white',
+  primary: 'text-obsidian',
+  secondary: 'text-white',
+  outline: 'text-white',
+  danger: 'text-rose-400',
 };
 
 export function Button({
@@ -38,18 +39,18 @@ export function Button({
   return (
     <Pressable
       disabled={isDisabled}
-      className={`h-12 flex-row items-center justify-center rounded-xl px-4 ${VARIANT_CONTAINER[variant]} ${isDisabled ? 'opacity-50' : ''} ${className}`}
+      className={`h-14 flex-row items-center justify-center rounded-full px-6 ${VARIANT_CONTAINER[variant]} ${isDisabled ? 'opacity-50' : ''} ${className}`}
       {...props}
     >
       {loading ? (
         <ActivityIndicator
           size="small"
-          color={variant === 'primary' || variant === 'danger' ? '#ffffff' : '#10b981'}
+          color={variant === 'primary' ? '#0D0E10' : '#D2FF57'}
         />
       ) : (
-        <Text className={`text-base font-semibold ${VARIANT_TEXT[variant]}`}>
+        <AppText weight="bold" className={`text-base ${VARIANT_TEXT[variant]}`}>
           {title}
-        </Text>
+        </AppText>
       )}
     </Pressable>
   );
