@@ -3,13 +3,13 @@
 Mobile fitness app (Spanish UI) starting with a **hybrid diet & goals module** (flexible macro logging + reusable diet plans, hydration, weight tracking, reminders), structured to plug in a **workouts module** in Phase 2.
 
 ## Current Status
-- **Completed (v1 Diet & Goals MVP — Sprints 1–4):** Auth + Onboarding (Mifflin-St Jeor), Dark Bento redesign, Supabase schema + RLS + seed (`iakjyuwzxeuywyedruuo`), live Hoy dashboard + food catalog/Open Food Facts/copy yesterday, custom meals + diet plans + apply plan to Hoy, weight trend charts + adherence calendar/weekly bars, and local reminders (`expo-notifications`).
+- **Completed (v1 Diet & Goals MVP — Sprints 1–4 + AI Photo Scanner):** Auth + Onboarding (Mifflin-St Jeor), Dark Bento redesign, Supabase schema + RLS + seed (`iakjyuwzxeuywyedruuo`), live Hoy dashboard + food catalog/Open Food Facts/copy yesterday, custom meals + diet plans + apply plan to Hoy, weight trend charts + adherence calendar/weekly bars, local reminders (`expo-notifications`), and AI meal photo scanner (`scan-food-photo` Edge Function -> Gemini 3.5 Flash-Lite).
 - **Next:** v1.1 (Development Build, barcode scanner, Google Sign-In) or Phase 2 (Workouts module in `src/features/workouts/`).
 
 ## Stack & Commands
 - **Runtime:** Expo SDK 58 (`expo ~58.1.3`), React Native `0.88.2`, React `19.3`, TypeScript `~6.0`, Expo Router `~58.1`.
 - **UI:** NativeWind v4 (`tailwindcss ^3.4`), `lucide-react-native`, `react-native-svg`.
-- **Data:** Supabase (`@supabase/supabase-js`, Postgres 17 + Auth + RLS) + TanStack Query v5 persisted via `AsyncStorage`.
+- **Data & AI:** Supabase (`@supabase/supabase-js`, Postgres 17 + Auth + RLS + Edge Functions) + TanStack Query v5 persisted via `AsyncStorage` + `expo-image-picker` / `expo-image-manipulator` -> Gemini 3.5 Flash-Lite (`scan-food-photo`).
 
 ```bash
 npx expo install <pkg>   # Always use for Expo/native modules
@@ -23,14 +23,14 @@ npx expo-doctor          # Validate SDK & config after dep changes
 - `app/` — Expo Router routes **only** (thin screens):
   - `(auth)/`: `login`, `register`, `onboarding`
   - `(tabs)/`: `index` (Hoy), `plans` (Planes), `progress` (Progreso), `profile` (Perfil) + central Acid Lime Quick-Add FAB
-  - `food/`: `add` (catalog, custom meals, Open Food Facts search, custom food creation)
+  - `food/`: `add` (catalog, custom meals, Open Food Facts search, custom food creation), `scan` (AI photo scanner -> daily log / custom meal / diet plan)
   - `plans/[id]`, `meals/[id]` (diet plan & custom meal editors)
   - `reminders` (local reminders CRUD + `expo-notifications` scheduling)
 - `src/features/` — Domain modules (`auth`, `diet`, `goals`, `reminders`, `workouts` placeholder). Business logic, Supabase queries, and hooks live here.
 - `src/components/` — Reusable Dark Bento UI kit (`AppText`, `Screen`, `Card`, `Button`, `Input`, `ProgressBar`, `ActivityRings`, `DotCalendar`, `WeeklyBars`, `WeightChart`, `SectionHeader`, `SetupBanner`).
 - `src/lib/` — Singletons & API clients (`supabase.ts`, `queryClient.ts`, `openFoodFacts.ts`, `notifications.ts`).
 - `src/types/database.ts` — TypeScript types mirroring Postgres tables.
-- `supabase/` — `migrations/` and idempotent `seed.sql` (10 RLS-protected tables: `profiles`, `foods`, `custom_meals`, `custom_meal_items`, `diet_plans`, `diet_plan_items`, `daily_logs`, `daily_log_items`, `weight_logs`, `reminders`).
+- `supabase/` — `migrations/`, idempotent `seed.sql` (10 RLS-protected tables: `profiles`, `foods`, `custom_meals`, `custom_meal_items`, `diet_plans`, `diet_plan_items`, `daily_logs`, `daily_log_items`, `weight_logs`, `reminders`), and `functions/scan-food-photo` (JWT-verified Edge Function calling Gemini 3.5 Flash-Lite with `GEMINI_API_KEY` server secret).
 
 ## Non-Negotiable Guardrails
 - **Design lock:** Dark-only (`obsidian #0D0E10`, `surface #191A1F`, `lime-accent #D2FF57`). Always use `AppText` / `AppTextInput` (`Plus Jakarta Sans`) with `weight="..."` — **never** raw `Text`/`TextInput` or `fontWeight`. Use `tabular` for all numeric values.

@@ -1,6 +1,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import {
   ArrowLeft,
+  Camera,
   Check,
   Plus,
   Sparkles,
@@ -328,6 +329,26 @@ export default function DietPlanDetailScreen() {
           <SectionHeader
             title="Comidas del plan"
             subtitle="Agrega alimentos o platos frecuentes a cada horario"
+            rightSlot={
+              <ScalePressable
+                onPress={() =>
+                  router.push({
+                    pathname: '/food/scan',
+                    params: {
+                      date: todayISO,
+                      initialMode: 'plan',
+                      planId,
+                    },
+                  })
+                }
+                className="flex-row items-center gap-1.5 rounded-full border border-lime-accent/40 bg-surface px-3 py-1.5 active:bg-surface-elevated"
+              >
+                <Camera size={14} color="#D2FF57" />
+                <AppText weight="semibold" className="text-xs text-lime-accent">
+                  Escanear IA
+                </AppText>
+              </ScalePressable>
+            }
           />
 
           <View className="gap-3">

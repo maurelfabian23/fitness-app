@@ -1,5 +1,6 @@
 import { useRouter } from 'expo-router';
 import {
+  Camera,
   Check,
   ChevronRight,
   ClipboardList,
@@ -193,16 +194,35 @@ export default function PlansScreen() {
             </AppText>
           </View>
 
-          <ScalePressable
-            accessibilityRole="button"
-            onPress={openCreateModal}
-            className="h-11 flex-row items-center gap-1.5 rounded-full bg-lime-accent px-4 active:bg-lime-pressed"
-          >
-            <Plus size={18} color="#0D0E10" strokeWidth={2.5} />
-            <AppText weight="bold" className="text-xs text-obsidian">
-              {activeTab === 'plans' ? 'Nuevo plan' : 'Nuevo plato'}
-            </AppText>
-          </ScalePressable>
+          <View className="flex-row items-center gap-2">
+            <ScalePressable
+              accessibilityRole="button"
+              accessibilityLabel="Escanear con IA"
+              onPress={() =>
+                router.push({
+                  pathname: '/food/scan',
+                  params: {
+                    date: todayISO,
+                    initialMode: activeTab === 'plans' ? 'plan' : 'meal',
+                  },
+                })
+              }
+              className="h-11 w-11 items-center justify-center rounded-full border border-lime-accent/40 bg-surface active:bg-surface-elevated"
+            >
+              <Camera size={18} color="#D2FF57" />
+            </ScalePressable>
+
+            <ScalePressable
+              accessibilityRole="button"
+              onPress={openCreateModal}
+              className="h-11 flex-row items-center gap-1.5 rounded-full bg-lime-accent px-4 active:bg-lime-pressed"
+            >
+              <Plus size={18} color="#0D0E10" strokeWidth={2.5} />
+              <AppText weight="bold" className="text-xs text-obsidian">
+                {activeTab === 'plans' ? 'Nuevo plan' : 'Nuevo plato'}
+              </AppText>
+            </ScalePressable>
+          </View>
         </View>
       </BentoReveal>
 

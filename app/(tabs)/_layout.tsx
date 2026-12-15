@@ -1,5 +1,6 @@
 import { Tabs, useRouter } from 'expo-router';
 import {
+  Camera,
   ClipboardList,
   Droplets,
   Flame,
@@ -37,7 +38,7 @@ import {
 } from '@/src/lib/motion';
 
 interface QuickActionItem {
-  key: 'meal' | 'water' | 'weight';
+  key: 'scan' | 'meal' | 'water' | 'weight';
   title: string;
   subtitle: string;
   badge: string;
@@ -327,7 +328,8 @@ function QuickAddFloatingMenu({
   const item0 = useSharedValue(0);
   const item1 = useSharedValue(0);
   const item2 = useSharedValue(0);
-  const itemProgresses = [item0, item1, item2];
+  const item3 = useSharedValue(0);
+  const itemProgresses = [item0, item1, item2, item3];
 
   useEffect(() => {
     if (visible) {
@@ -337,6 +339,7 @@ function QuickAddFloatingMenu({
         item0.set(1);
         item1.set(1);
         item2.set(1);
+        item3.set(1);
         return;
       }
 
@@ -345,6 +348,7 @@ function QuickAddFloatingMenu({
       item0.set(0);
       item1.set(0);
       item2.set(0);
+      item3.set(0);
 
       backdropOpacity.set(
         withTiming(1, {
@@ -355,9 +359,10 @@ function QuickAddFloatingMenu({
       fabProgress.set(withSpring(1, SPRING_ORGANIC));
 
       // Bloom upward from the "+" button: bottom item first, top item last
-      item2.set(withDelay(0, withSpring(1, SPRING_ORGANIC)));
-      item1.set(withDelay(45, withSpring(1, SPRING_ORGANIC)));
-      item0.set(withDelay(90, withSpring(1, SPRING_ORGANIC)));
+      item3.set(withDelay(0, withSpring(1, SPRING_ORGANIC)));
+      item2.set(withDelay(35, withSpring(1, SPRING_ORGANIC)));
+      item1.set(withDelay(70, withSpring(1, SPRING_ORGANIC)));
+      item0.set(withDelay(105, withSpring(1, SPRING_ORGANIC)));
       return;
     }
 
@@ -368,7 +373,8 @@ function QuickAddFloatingMenu({
       fabProgress.set(0);
       item0.set(0);
       item1.set(0);
-      item2.set(
+      item2.set(0);
+      item3.set(
         withTiming(0, { duration: 0 }, (finished) => {
           if (finished) {
             runOnJS(setRendered)(false);
@@ -390,9 +396,10 @@ function QuickAddFloatingMenu({
         easing: EASE_OUT_ORGANIC,
       })
     );
-    item0.set(withTiming(0, { duration: 120, easing: EASE_OUT_ORGANIC }));
-    item1.set(withTiming(0, { duration: 140, easing: EASE_OUT_ORGANIC }));
-    item2.set(
+    item0.set(withTiming(0, { duration: 100, easing: EASE_OUT_ORGANIC }));
+    item1.set(withTiming(0, { duration: 120, easing: EASE_OUT_ORGANIC }));
+    item2.set(withTiming(0, { duration: 140, easing: EASE_OUT_ORGANIC }));
+    item3.set(
       withTiming(
         0,
         { duration: MOTION_DURATIONS.fast, easing: EASE_OUT_ORGANIC },
@@ -403,7 +410,7 @@ function QuickAddFloatingMenu({
         }
       )
     );
-  }, [backdropOpacity, fabProgress, item0, item1, item2, reducedMotion, rendered, visible]);
+  }, [backdropOpacity, fabProgress, item0, item1, item2, item3, reducedMotion, rendered, visible]);
 
   const backdropStyle = useAnimatedStyle(() => ({
     opacity: backdropOpacity.value,
@@ -483,6 +490,13 @@ export default function TabLayout() {
 
   const quickActions: QuickActionItem[] = [
     {
+      key: 'scan',
+      title: 'Escanear comida con IA',
+      subtitle: 'Calcula calorías y macros desde una foto',
+      badge: 'IA',
+      icon: <Camera size={20} color="#D2FF57" />,
+    },
+    {
       key: 'meal',
       title: 'Registrar comida',
       subtitle: 'Desayuno, almuerzo, cena o snack',
@@ -507,6 +521,14 @@ export default function TabLayout() {
 
   const handleQuickAction = (key: QuickActionItem['key']) => {
     setQuickAddVisible(false);
+    if (key === 'scan') {
+      hapticLight();
+      router.push({
+        pathname: '/food/scan',
+        params: { date: todayISO, initialMode: 'daily' },
+      });
+      return;
+    }
     if (key === 'meal') {
       hapticLight();
       router.push({ pathname: '/food/add', params: { date: todayISO } });

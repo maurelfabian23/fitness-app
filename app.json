@@ -47,6 +47,13 @@
           "resizeMode": "contain",
           "backgroundColor": "#0D0E10"
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Permite usar la cámara para escanear tus comidas con IA.",
+          "photosPermission": "Permite acceder a tus fotos para analizar comidas con IA."
+        }
       ]
     ],
     "experiments": {

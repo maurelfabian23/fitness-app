@@ -1,6 +1,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import {
   ArrowLeft,
+  Camera,
   Globe,
   Plus,
   Search,
@@ -249,6 +250,36 @@ export default function AddFoodScreen() {
         </View>
         <View className="h-11 w-11" />
       </View>
+
+      {/* AI Photo Scanner Shortcut */}
+      <ScalePressable
+        onPress={() =>
+          router.push({
+            pathname: '/food/scan',
+            params: { date: logDate, mealType, initialMode: 'daily' },
+          })
+        }
+        className="mb-4 flex-row items-center justify-between rounded-3xl border border-lime-accent/30 bg-surface p-4 active:bg-surface-elevated"
+      >
+        <View className="flex-1 flex-row items-center gap-3 pr-2">
+          <View className="h-10 w-10 items-center justify-center rounded-2xl bg-lime-accent/15">
+            <Camera size={20} color="#D2FF57" />
+          </View>
+          <View className="flex-1">
+            <AppText weight="bold" className="text-sm text-white">
+              Escanear plato con IA
+            </AppText>
+            <AppText className="mt-0.5 text-xs text-text-secondary">
+              Detecta calorías y macros desde una foto
+            </AppText>
+          </View>
+        </View>
+        <View className="rounded-full bg-lime-accent px-3 py-1">
+          <AppText weight="bold" className="text-[11px] text-obsidian">
+            Foto IA
+          </AppText>
+        </View>
+      </ScalePressable>
 
       {/* Meal Type Selector */}
       <View className="mb-4 flex-row flex-wrap gap-2">

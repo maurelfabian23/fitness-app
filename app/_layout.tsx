@@ -25,7 +25,7 @@ import { ThemeProvider as AppThemeProvider } from '@/src/theme/ThemeProvider';
 export { ErrorBoundary } from 'expo-router';
 
 export const unstable_settings = {
-  initialRouteName: '(tabs)',
+  anchor: '(tabs)',
 };
 
 SplashScreen.preventAutoHideAsync().catch(() => {
@@ -120,6 +120,14 @@ function RootNavigator() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen
           name="food/add"
+          options={{
+            presentation: 'modal',
+            animation: 'fade',
+            animationDuration: 220,
+          }}
+        />
+        <Stack.Screen
+          name="food/scan"
           options={{
             presentation: 'modal',
             animation: 'fade',
