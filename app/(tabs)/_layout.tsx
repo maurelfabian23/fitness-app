@@ -10,19 +10,20 @@ import {
   Utensils,
   X,
 } from 'lucide-react-native';
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Modal, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/src/components/AppText';
+import { useUpdateWater } from '@/src/features/diet/hooks';
+import { toLocalISODate } from '@/src/features/diet/nutrition';
 
 interface QuickActionItem {
-  key: string;
+  key: 'meal' | 'water' | 'weight';
   title: string;
   subtitle: string;
   badge: string;
   icon: React.ReactNode;
-  route: '/(tabs)' | '/(tabs)/progress';
 }
 
 type TabBarProps = Parameters<
@@ -123,35 +124,52 @@ function CustomTabBar({
 
 export default function TabLayout() {
   const [quickAddVisible, setQuickAddVisible] = useState(false);
+  const quickWeightSeqRef = useRef(0);
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const todayISO = toLocalISODate();
+  const updateWaterMutation = useUpdateWater(todayISO);
 
   const quickActions: QuickActionItem[] = [
     {
       key: 'meal',
       title: 'Registrar comida',
       subtitle: 'Desayuno, almuerzo, cena o snack',
-      badge: 'Sprint 2',
+      badge: 'Ahora',
       icon: <Utensils size={20} color="#D2FF57" />,
-      route: '/(tabs)',
     },
     {
       key: 'water',
       title: 'Añadir agua (+250 ml)',
       subtitle: 'Suma hidratación a tu objetivo diario',
-      badge: 'Sprint 2',
+      badge: '+250 ml',
       icon: <Droplets size={20} color="#60A5FA" />,
-      route: '/(tabs)',
     },
     {
       key: 'weight',
       title: 'Registrar peso',
       subtitle: 'Actualiza tu evolución corporal',
-      badge: 'Sprint 4',
+      badge: 'Ahora',
       icon: <Scale size={20} color="#38BDF8" />,
-      route: '/(tabs)/progress',
     },
   ];
+
+  const handleQuickAction = (key: QuickActionItem['key']) => {
+    setQuickAddVisible(false);
+    if (key === 'meal') {
+      router.push({ pathname: '/food/add', params: { date: todayISO } });
+      return;
+    }
+    if (key === 'water') {
+      updateWaterMutation.mutate(250);
+      return;
+    }
+    quickWeightSeqRef.current += 1;
+    router.push({
+      pathname: '/(tabs)/progress',
+      params: { openWeight: String(quickWeightSeqRef.current) },
+    });
+  };
 
   return (
     <>
@@ -235,10 +253,7 @@ export default function TabLayout() {
               {quickActions.map((action) => (
                 <Pressable
                   key={action.key}
-                  onPress={() => {
-                    setQuickAddVisible(false);
-                    router.push(action.route);
-                  }}
+                  onPress={() => handleQuickAction(action.key)}
                   className="flex-row items-center justify-between rounded-2xl border border-border-subtle bg-surface-elevated p-4 active:bg-border-subtle"
                 >
                   <View className="flex-row items-center gap-3.5">

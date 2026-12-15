@@ -1,4 +1,5 @@
-import { Bell, RefreshCw } from 'lucide-react-native';
+import { useRouter } from 'expo-router';
+import { Bell, ChevronRight, RefreshCw } from 'lucide-react-native';
 import React, { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
@@ -10,6 +11,8 @@ import { Screen } from '@/src/components/Screen';
 import { SectionHeader } from '@/src/components/SectionHeader';
 import { useAuth } from '@/src/features/auth/AuthProvider';
 import { calculateNutritionTargets, GOAL_LABELS } from '@/src/features/goals/calculator';
+import { useWeightLogs } from '@/src/features/goals/progressHooks';
+import { useReminders } from '@/src/features/reminders/hooks';
 
 function getInitials(name?: string | null): string {
   if (!name?.trim()) return 'FA';
@@ -28,6 +31,16 @@ interface TargetsDraft {
 
 export default function ProfileScreen() {
   const { user, profile, updateProfile, signOut } = useAuth();
+  const router = useRouter();
+  const remindersQuery = useReminders();
+  const weightLogsQuery = useWeightLogs();
+
+  const activeRemindersCount = (remindersQuery.data ?? []).filter(
+    (r) => r.is_enabled
+  ).length;
+  const latestWeightKg = weightLogsQuery.data?.[0]?.weight_kg
+    ? Number(weightLogsQuery.data[0].weight_kg)
+    : null;
 
   const [draft, setDraft] = useState<TargetsDraft>({});
   const [saving, setSaving] = useState(false);
@@ -48,10 +61,11 @@ export default function ProfileScreen() {
       : new Date().getFullYear() - 28;
     const age = Math.min(100, Math.max(14, new Date().getFullYear() - birthYear));
 
+    const baseWeightKg = latestWeightKg ?? 75;
     const recalculated = calculateNutritionTargets({
       sex: profile?.sex ?? 'male',
       age,
-      weightKg: 75,
+      weightKg: baseWeightKg,
       heightCm: Number(profile?.height_cm ?? 175),
       activityLevel: profile?.activity_level ?? 'moderate',
       goalType: profile?.goal_type ?? 'maintain',
@@ -65,7 +79,9 @@ export default function ProfileScreen() {
       water: String(recalculated.waterTargetMl),
     });
     setFeedback(
-      'Valores recalculados (usa 75 kg base si aún no registras otro peso). Pulsa Guardar para aplicar.'
+      latestWeightKg
+        ? `Recalculado con tu último peso (${latestWeightKg.toFixed(1)} kg). Pulsa Guardar para aplicar.`
+        : 'Valores recalculados (usa 75 kg base si aún no registras otro peso). Pulsa Guardar para aplicar.'
     );
   };
 
@@ -223,19 +239,30 @@ export default function ProfileScreen() {
       </Card>
 
       <SectionHeader title="Recordatorios" />
-      <Card className="mb-6 flex-row items-center gap-3.5">
-        <View className="h-11 w-11 items-center justify-center rounded-full bg-amber-500/15">
-          <Bell size={20} color="#FBBF24" />
-        </View>
-        <View className="flex-1">
-          <AppText weight="bold" className="text-sm text-white">
-            Comidas, agua y pesaje
-          </AppText>
-          <AppText className="mt-0.5 text-xs text-text-secondary">
-            Configuración de alertas locales disponible en el Sprint 4.
-          </AppText>
-        </View>
-      </Card>
+      <Pressable onPress={() => router.push('/reminders')}>
+        <Card className="mb-6 flex-row items-center gap-3.5 active:bg-surface-elevated">
+          <View className="h-11 w-11 items-center justify-center rounded-full bg-amber-500/15">
+            <Bell size={20} color="#FBBF24" />
+          </View>
+          <View className="flex-1">
+            <AppText weight="bold" className="text-sm text-white">
+              Comidas, agua y pesaje
+            </AppText>
+            <AppText tabular className="mt-0.5 text-xs text-text-secondary">
+              {activeRemindersCount === 0
+                ? 'Configura alertas locales diarias'
+                : `${activeRemindersCount} ${
+                    activeRemindersCount === 1
+                      ? 'recordatorio activo'
+                      : 'recordatorios activos'
+                  }`}
+            </AppText>
+          </View>
+          <View className="h-9 w-9 items-center justify-center rounded-full bg-surface-elevated">
+            <ChevronRight size={17} color="#FFFFFF" />
+          </View>
+        </Card>
+      </Pressable>
 
       <Button title="Cerrar sesión" variant="outline" onPress={signOut} />
     </Screen>

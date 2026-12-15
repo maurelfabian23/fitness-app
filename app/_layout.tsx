@@ -116,6 +116,10 @@ function RootNavigator() {
       >
         <Stack.Screen name="(auth)" />
         <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="food/add" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="plans/[id]" />
+        <Stack.Screen name="meals/[id]" />
+        <Stack.Screen name="reminders" />
         <Stack.Screen name="+not-found" />
       </Stack>
     </NavigationThemeProvider>

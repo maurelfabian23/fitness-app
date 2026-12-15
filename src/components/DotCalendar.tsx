@@ -27,7 +27,8 @@ export function DotCalendar({ months = DEFAULT_MONTHS }: DotCalendarProps) {
         const total = month.totalDays ?? 28;
         const activeSet = new Set(month.activeDays ?? []);
         const highlightSet = new Set(month.highlightDays ?? []);
-        const rows = [0, 1, 2, 3];
+        const rowCount = Math.ceil(total / 7);
+        const rows = Array.from({ length: rowCount }, (_, i) => i);
         const cols = [0, 1, 2, 3, 4, 5, 6];
 
         return (

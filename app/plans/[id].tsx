@@ -1,0 +1,659 @@
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import {
+  ArrowLeft,
+  Check,
+  Plus,
+  Sparkles,
+  Trash2,
+  X,
+} from 'lucide-react-native';
+import React, { useMemo, useState } from 'react';
+import { ActivityIndicator, Modal, Pressable, ScrollView, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { AppText } from '@/src/components/AppText';
+import { Button } from '@/src/components/Button';
+import { Card } from '@/src/components/Card';
+import { Input } from '@/src/components/Input';
+import { Screen } from '@/src/components/Screen';
+import { SectionHeader } from '@/src/components/SectionHeader';
+import { useFoods } from '@/src/features/diet/hooks';
+import { scaleFoodMacros, toLocalISODate } from '@/src/features/diet/nutrition';
+import type { CustomMealWithDetails } from '@/src/features/diet/plansApi';
+import {
+  useAddDietPlanItem,
+  useApplyDietPlan,
+  useCustomMeals,
+  useDeleteDietPlan,
+  useDeleteDietPlanItem,
+  useDietPlan,
+  useUpdateDietPlan,
+} from '@/src/features/diet/plansHooks';
+import { scaleCustomMealTotals } from '@/src/features/diet/plansMath';
+import { MEAL_TYPE_LABELS, MEAL_TYPE_ORDER } from '@/src/features/diet/types';
+import type { Food, MealType } from '@/src/types/database';
+
+type PickerSource = 'foods' | 'meals';
+
+export default function DietPlanDetailScreen() {
+  const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const params = useLocalSearchParams<{ id?: string }>();
+  const planId = typeof params.id === 'string' ? params.id : '';
+  const todayISO = toLocalISODate();
+
+  const planQuery = useDietPlan(planId);
+  const updatePlanMutation = useUpdateDietPlan(planId);
+  const deletePlanMutation = useDeleteDietPlan();
+  const addPlanItemMutation = useAddDietPlanItem(planId);
+  const deletePlanItemMutation = useDeleteDietPlanItem(planId);
+  const applyPlanMutation = useApplyDietPlan(todayISO);
+
+  const [draftName, setDraftName] = useState<string | null>(null);
+  const [draftDescription, setDraftDescription] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  // Add item modal state
+  const [pickerVisible, setPickerVisible] = useState(false);
+  const [pickerMealType, setPickerMealType] = useState<MealType>('breakfast');
+  const [pickerSource, setPickerSource] = useState<PickerSource>('foods');
+  const [foodSearch, setFoodSearch] = useState('');
+  const [selectedFood, setSelectedFood] = useState<Food | null>(null);
+  const [selectedMeal, setSelectedMeal] = useState<CustomMealWithDetails | null>(null);
+  const [amountInput, setAmountInput] = useState('100');
+  const [pickerError, setPickerError] = useState<string | null>(null);
+
+  const foodsQuery = useFoods(foodSearch);
+  const customMealsQuery = useCustomMeals();
+
+  const plan = planQuery.data;
+  const name = draftName ?? plan?.name ?? '';
+  const description = draftDescription ?? plan?.description ?? '';
+
+  const parsedAmount = Number(amountInput.replace(',', '.')) || 0;
+
+  const pickerPreview = useMemo(() => {
+    if (selectedFood) return scaleFoodMacros(selectedFood, parsedAmount);
+    if (selectedMeal) return scaleCustomMealTotals(selectedMeal.totals, parsedAmount);
+    return null;
+  }, [selectedFood, selectedMeal, parsedAmount]);
+
+  const openPicker = (mealType: MealType) => {
+    setPickerMealType(mealType);
+    setPickerSource('foods');
+    setFoodSearch('');
+    setSelectedFood(null);
+    setSelectedMeal(null);
+    setAmountInput('100');
+    setPickerError(null);
+    setPickerVisible(true);
+  };
+
+  const handleSaveDetails = async () => {
+    setFeedback(null);
+    setErrorMsg(null);
+    if (!name.trim()) {
+      setErrorMsg('El nombre del plan es obligatorio.');
+      return;
+    }
+
+    try {
+      await updatePlanMutation.mutateAsync({
+        name,
+        description: description.trim() || null,
+      });
+      setDraftName(null);
+      setDraftDescription(null);
+      setFeedback('Plan guardado.');
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'No se pudo guardar.');
+    }
+  };
+
+  const handleToggleActive = async () => {
+    if (!planQuery.data) return;
+    setFeedback(null);
+    setErrorMsg(null);
+    try {
+      await updatePlanMutation.mutateAsync({
+        is_active: !planQuery.data.is_active,
+      });
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'No se pudo actualizar.');
+    }
+  };
+
+  const handleApplyToday = async () => {
+    setFeedback(null);
+    setErrorMsg(null);
+    try {
+      const count = await applyPlanMutation.mutateAsync(planId);
+      setFeedback(
+        `Aplicado a Hoy (${count} elementos agregados como pendientes por marcar).`
+      );
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'No se pudo aplicar.');
+    }
+  };
+
+  const handleDeletePlan = async () => {
+    try {
+      await deletePlanMutation.mutateAsync(planId);
+      router.back();
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'No se pudo eliminar.');
+    }
+  };
+
+  const handleConfirmAddItem = async () => {
+    setPickerError(null);
+    if (!Number.isFinite(parsedAmount) || parsedAmount <= 0) {
+      setPickerError('Ingresa una cantidad mayor a 0.');
+      return;
+    }
+
+    try {
+      if (selectedFood) {
+        await addPlanItemMutation.mutateAsync({
+          meal_type: pickerMealType,
+          food_id: selectedFood.id,
+          quantity_g: parsedAmount,
+        });
+      } else if (selectedMeal) {
+        await addPlanItemMutation.mutateAsync({
+          meal_type: pickerMealType,
+          custom_meal_id: selectedMeal.id,
+          quantity_g: parsedAmount,
+        });
+      }
+      setPickerVisible(false);
+    } catch (err) {
+      setPickerError(
+        err instanceof Error ? err.message : 'No se pudo agregar al plan.'
+      );
+    }
+  };
+
+  return (
+    <Screen keyboardAvoiding contentClassName="pb-12">
+      <View className="mb-5 flex-row items-center justify-between">
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Volver"
+          onPress={() => router.back()}
+          className="h-11 w-11 items-center justify-center rounded-full border border-border-subtle bg-surface"
+        >
+          <ArrowLeft size={20} color="#FFFFFF" />
+        </Pressable>
+        <AppText weight="bold" className="text-lg text-white">
+          Editar plan de dieta
+        </AppText>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Eliminar plan"
+          disabled={deletePlanMutation.isPending}
+          onPress={handleDeletePlan}
+          className="h-11 w-11 items-center justify-center rounded-full border border-rose-500/30 bg-rose-500/10"
+        >
+          <Trash2 size={18} color="#FB7185" />
+        </Pressable>
+      </View>
+
+      {planQuery.isLoading ? (
+        <View className="items-center py-12">
+          <ActivityIndicator size="small" color="#D2FF57" />
+        </View>
+      ) : !plan ? (
+        <Card className="items-center py-8">
+          <AppText weight="bold" className="text-base text-white">
+            Plan no encontrado
+          </AppText>
+        </Card>
+      ) : (
+        <>
+          {/* Totals Bento Card */}
+          <Card variant="accent" className="mb-5">
+            <View className="flex-row items-center justify-between">
+              <AppText weight="semibold" className="text-xs text-lime-accent">
+                Totales diarios del plan
+              </AppText>
+              <Pressable
+                onPress={handleToggleActive}
+                className={`flex-row items-center gap-1 rounded-full px-3 py-1 ${
+                  plan.is_active
+                    ? 'bg-lime-accent'
+                    : 'border border-border-subtle bg-surface'
+                }`}
+              >
+                {plan.is_active ? <Check size={12} color="#0D0E10" strokeWidth={3} /> : null}
+                <AppText
+                  weight="bold"
+                  className={`text-[11px] ${
+                    plan.is_active ? 'text-obsidian' : 'text-text-secondary'
+                  }`}
+                >
+                  {plan.is_active ? 'Activo' : 'Marcar activo'}
+                </AppText>
+              </Pressable>
+            </View>
+
+            <View className="mt-3 flex-row justify-between">
+              <View>
+                <AppText weight="extrabold" tabular className="text-2xl text-white">
+                  {Math.round(plan.totals.kcal)}
+                </AppText>
+                <AppText className="text-[11px] text-text-secondary">kcal</AppText>
+              </View>
+              <View className="items-end">
+                <AppText weight="bold" tabular className="text-lg text-sky-400">
+                  {plan.totals.protein_g}g
+                </AppText>
+                <AppText className="text-[11px] text-text-secondary">Proteína</AppText>
+              </View>
+              <View className="items-end">
+                <AppText weight="bold" tabular className="text-lg text-amber-400">
+                  {plan.totals.carbs_g}g
+                </AppText>
+                <AppText className="text-[11px] text-text-secondary">Carbs</AppText>
+              </View>
+              <View className="items-end">
+                <AppText weight="bold" tabular className="text-lg text-rose-400">
+                  {plan.totals.fat_g}g
+                </AppText>
+                <AppText className="text-[11px] text-text-secondary">Grasas</AppText>
+              </View>
+            </View>
+          </Card>
+
+          {/* Details & Apply Card */}
+          <Card className="mb-6 gap-3.5">
+            <Input
+              label="Nombre del plan"
+              value={name}
+              onChangeText={setDraftName}
+              placeholder="Ej. Volumen limpio 2800 kcal"
+            />
+            <Input
+              label="Descripción (opcional)"
+              value={description}
+              onChangeText={setDraftDescription}
+              placeholder="Notas rápidas"
+            />
+            {errorMsg ? (
+              <AppText className="text-xs text-rose-400">{errorMsg}</AppText>
+            ) : null}
+            {feedback ? (
+              <AppText className="text-xs text-lime-accent">{feedback}</AppText>
+            ) : null}
+
+            <View className="flex-row gap-2.5">
+              <Button
+                className="flex-1"
+                variant="secondary"
+                title="Guardar"
+                onPress={handleSaveDetails}
+                loading={updatePlanMutation.isPending}
+              />
+              <Pressable
+                disabled={applyPlanMutation.isPending || plan.items.length === 0}
+                onPress={handleApplyToday}
+                className={`flex-1 flex-row items-center justify-center gap-1.5 rounded-full px-4 ${
+                  plan.items.length === 0
+                    ? 'bg-surface-elevated opacity-45'
+                    : 'bg-lime-accent active:bg-lime-pressed'
+                }`}
+              >
+                <Sparkles
+                  size={16}
+                  color={plan.items.length === 0 ? '#8E929B' : '#0D0E10'}
+                />
+                <AppText
+                  weight="bold"
+                  className={`text-sm ${
+                    plan.items.length === 0 ? 'text-text-secondary' : 'text-obsidian'
+                  }`}
+                >
+                  Aplicar a hoy
+                </AppText>
+              </Pressable>
+            </View>
+          </Card>
+
+          <SectionHeader
+            title="Comidas del plan"
+            subtitle="Agrega alimentos o platos frecuentes a cada horario"
+          />
+
+          <View className="gap-3">
+            {MEAL_TYPE_ORDER.map((mealType) => {
+              const items = plan.items.filter((it) => it.meal_type === mealType);
+              const mealKcal = Math.round(plan.totals.byMealKcal[mealType] ?? 0);
+
+              return (
+                <Card key={mealType} className="gap-3">
+                  <View className="flex-row items-center justify-between">
+                    <View>
+                      <AppText weight="bold" className="text-base text-white">
+                        {MEAL_TYPE_LABELS[mealType]}
+                      </AppText>
+                      <AppText tabular className="mt-0.5 text-xs text-text-secondary">
+                        {items.length === 0
+                          ? 'Sin elementos asignados'
+                          : `${items.length} ${items.length === 1 ? 'elemento' : 'elementos'}`}
+                      </AppText>
+                    </View>
+
+                    <View className="flex-row items-center gap-2.5">
+                      <View className="rounded-full bg-surface-elevated px-3 py-1">
+                        <AppText
+                          weight="semibold"
+                          tabular
+                          className={`text-xs ${
+                            mealKcal > 0 ? 'text-white' : 'text-text-secondary'
+                          }`}
+                        >
+                          {mealKcal} kcal
+                        </AppText>
+                      </View>
+                      <Pressable
+                        accessibilityRole="button"
+                        onPress={() => openPicker(mealType)}
+                        className="h-9 w-9 items-center justify-center rounded-full bg-lime-accent/15 active:bg-lime-accent/30"
+                      >
+                        <Plus size={17} color="#D2FF57" />
+                      </Pressable>
+                    </View>
+                  </View>
+
+                  {items.length > 0 ? (
+                    <View className="gap-2 border-t border-border-subtle pt-3">
+                      {items.map((item) => {
+                        const title =
+                          item.food?.name ?? item.custom_meal?.name ?? 'Elemento';
+                        const macros = item.food
+                          ? scaleFoodMacros(item.food, item.quantity_g)
+                          : item.custom_meal
+                            ? scaleCustomMealTotals(
+                                item.custom_meal.totals,
+                                item.quantity_g
+                              )
+                            : null;
+                        const qtyLabel = item.food
+                          ? `${Math.round(item.quantity_g)}g`
+                          : `${item.quantity_g}x plato`;
+
+                        return (
+                          <View
+                            key={item.id}
+                            className="flex-row items-center justify-between gap-2.5 rounded-2xl bg-surface-elevated px-3 py-2.5"
+                          >
+                            <View className="flex-1">
+                              <AppText
+                                weight="semibold"
+                                numberOfLines={1}
+                                className="text-sm text-white"
+                              >
+                                {title}
+                              </AppText>
+                              <AppText tabular className="mt-0.5 text-[11px] text-text-secondary">
+                                {qtyLabel}
+                                {macros
+                                  ? ` · ${Math.round(macros.kcal)} kcal · P ${macros.protein_g}g`
+                                  : ''}
+                              </AppText>
+                            </View>
+                            <Pressable
+                              disabled={deletePlanItemMutation.isPending}
+                              onPress={() => deletePlanItemMutation.mutate(item.id)}
+                              className="h-8 w-8 items-center justify-center rounded-full bg-surface active:bg-rose-500/20"
+                            >
+                              <Trash2 size={14} color="#FB7185" />
+                            </Pressable>
+                          </View>
+                        );
+                      })}
+                    </View>
+                  ) : null}
+                </Card>
+              );
+            })}
+          </View>
+        </>
+      )}
+
+      {/* Add Food / Custom Meal Modal */}
+      <Modal
+        visible={pickerVisible}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setPickerVisible(false)}
+      >
+        <View className="flex-1 justify-end bg-black/75">
+          <Pressable className="flex-1" onPress={() => setPickerVisible(false)} />
+          <View
+            style={{ paddingBottom: Math.max(insets.bottom, 20), maxHeight: '85%' }}
+            className="rounded-t-[32px] border-t border-border-subtle bg-surface px-5 pt-5"
+          >
+            <View className="mb-4 h-1 w-10 self-center rounded-full bg-border-subtle" />
+            <View className="mb-4 flex-row items-start justify-between gap-3">
+              <View className="flex-1">
+                <AppText weight="bold" className="text-lg text-white">
+                  {selectedFood?.name ??
+                    selectedMeal?.name ??
+                    `Agregar a ${MEAL_TYPE_LABELS[pickerMealType].split(' / ')[0]}`}
+                </AppText>
+                <AppText className="mt-0.5 text-xs text-text-secondary">
+                  Alimentos del catálogo o platos frecuentes
+                </AppText>
+              </View>
+              <Pressable
+                onPress={() => setPickerVisible(false)}
+                className="h-9 w-9 items-center justify-center rounded-full bg-surface-elevated"
+              >
+                <X size={18} color="#FFFFFF" />
+              </Pressable>
+            </View>
+
+            {!selectedFood && !selectedMeal ? (
+              <>
+                <View className="mb-3 flex-row gap-2">
+                  {(
+                    [
+                      { key: 'foods', label: 'Alimentos' },
+                      { key: 'meals', label: 'Platos frecuentes' },
+                    ] as const
+                  ).map((tab) => {
+                    const active = pickerSource === tab.key;
+                    return (
+                      <Pressable
+                        key={tab.key}
+                        onPress={() => setPickerSource(tab.key)}
+                        className={`flex-1 items-center rounded-full border py-2 ${
+                          active
+                            ? 'border-lime-accent bg-lime-accent'
+                            : 'border-border-subtle bg-surface-elevated'
+                        }`}
+                      >
+                        <AppText
+                          weight="bold"
+                          className={`text-xs ${
+                            active ? 'text-obsidian' : 'text-text-secondary'
+                          }`}
+                        >
+                          {tab.label}
+                        </AppText>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+
+                {pickerSource === 'foods' ? (
+                  <>
+                    <Input
+                      placeholder="Buscar alimento..."
+                      value={foodSearch}
+                      onChangeText={setFoodSearch}
+                      containerClassName="mb-3"
+                    />
+                    <ScrollView className="max-h-80" showsVerticalScrollIndicator={false}>
+                      <View className="gap-2 pb-4">
+                        {foodsQuery.isLoading ? (
+                          <ActivityIndicator size="small" color="#D2FF57" />
+                        ) : (
+                          foodsQuery.data?.map((food) => (
+                            <Pressable
+                              key={food.id}
+                              onPress={() => {
+                                setSelectedFood(food);
+                                setAmountInput(
+                                  String(Math.round(food.serving_size_g || 100))
+                                );
+                              }}
+                              className="rounded-2xl border border-border-subtle bg-surface-elevated p-3.5 active:bg-border-subtle"
+                            >
+                              <AppText weight="semibold" className="text-sm text-white">
+                                {food.name}
+                              </AppText>
+                              <AppText tabular className="mt-0.5 text-xs text-text-secondary">
+                                {food.serving_label} · {Math.round(food.kcal)} kcal · P{' '}
+                                {food.protein_g}g
+                              </AppText>
+                            </Pressable>
+                          ))
+                        )}
+                      </View>
+                    </ScrollView>
+                  </>
+                ) : (
+                  <ScrollView className="max-h-80" showsVerticalScrollIndicator={false}>
+                    <View className="gap-2 pb-4">
+                      {customMealsQuery.isLoading ? (
+                        <ActivityIndicator size="small" color="#D2FF57" />
+                      ) : (customMealsQuery.data?.length ?? 0) === 0 ? (
+                        <AppText className="py-6 text-center text-xs text-text-secondary">
+                          Aún no tienes platos frecuentes con ingredientes.
+                        </AppText>
+                      ) : (
+                        customMealsQuery.data
+                          ?.filter((m) => m.items.length > 0)
+                          .map((meal) => (
+                            <Pressable
+                              key={meal.id}
+                              onPress={() => {
+                                setSelectedMeal(meal);
+                                setAmountInput('1');
+                              }}
+                              className="rounded-2xl border border-border-subtle bg-surface-elevated p-3.5 active:bg-border-subtle"
+                            >
+                              <AppText weight="semibold" className="text-sm text-white">
+                                {meal.name}
+                              </AppText>
+                              <AppText tabular className="mt-0.5 text-xs text-text-secondary">
+                                1x · {Math.round(meal.totals.kcal)} kcal · P{' '}
+                                {meal.totals.protein_g}g
+                              </AppText>
+                            </Pressable>
+                          ))
+                      )}
+                    </View>
+                  </ScrollView>
+                )}
+              </>
+            ) : (
+              <View className="gap-3">
+                <Input
+                  label={selectedFood ? 'Cantidad (g)' : 'Porciones'}
+                  keyboardType="decimal-pad"
+                  tabular
+                  value={amountInput}
+                  onChangeText={setAmountInput}
+                />
+
+                {selectedMeal ? (
+                  <View className="flex-row gap-2">
+                    {['0.5', '1', '1.5', '2'].map((preset) => {
+                      const active = amountInput.replace(',', '.') === preset;
+                      return (
+                        <Pressable
+                          key={preset}
+                          onPress={() => setAmountInput(preset)}
+                          className={`rounded-full border px-3.5 py-1.5 ${
+                            active
+                              ? 'border-lime-accent bg-lime-accent/15'
+                              : 'border-border-subtle bg-surface-elevated'
+                          }`}
+                        >
+                          <AppText
+                            weight="semibold"
+                            tabular
+                            className={`text-xs ${
+                              active ? 'text-lime-accent' : 'text-text-secondary'
+                            }`}
+                          >
+                            {preset}x
+                          </AppText>
+                        </Pressable>
+                      );
+                    })}
+                  </View>
+                ) : null}
+
+                {pickerPreview ? (
+                  <View className="flex-row justify-between rounded-2xl border border-border-subtle bg-surface-elevated p-4">
+                    <View className="items-center">
+                      <AppText weight="extrabold" tabular className="text-lg text-lime-accent">
+                        {Math.round(pickerPreview.kcal)}
+                      </AppText>
+                      <AppText className="text-[11px] text-text-secondary">kcal</AppText>
+                    </View>
+                    <View className="items-center">
+                      <AppText weight="bold" tabular className="text-lg text-white">
+                        {pickerPreview.protein_g}g
+                      </AppText>
+                      <AppText className="text-[11px] text-sky-400">Proteína</AppText>
+                    </View>
+                    <View className="items-center">
+                      <AppText weight="bold" tabular className="text-lg text-white">
+                        {pickerPreview.carbs_g}g
+                      </AppText>
+                      <AppText className="text-[11px] text-amber-400">Carbs</AppText>
+                    </View>
+                    <View className="items-center">
+                      <AppText weight="bold" tabular className="text-lg text-white">
+                        {pickerPreview.fat_g}g
+                      </AppText>
+                      <AppText className="text-[11px] text-rose-400">Grasas</AppText>
+                    </View>
+                  </View>
+                ) : null}
+
+                {pickerError ? (
+                  <AppText className="text-xs text-rose-400">{pickerError}</AppText>
+                ) : null}
+
+                <View className="flex-row gap-2.5 pt-2">
+                  <Button
+                    className="flex-1"
+                    variant="secondary"
+                    title="Cambiar"
+                    onPress={() => {
+                      setSelectedFood(null);
+                      setSelectedMeal(null);
+                    }}
+                  />
+                  <Button
+                    className="flex-1"
+                    title="Agregar al plan"
+                    onPress={handleConfirmAddItem}
+                    loading={addPlanItemMutation.isPending}
+                  />
+                </View>
+              </View>
+            )}
+          </View>
+        </View>
+      </Modal>
+    </Screen>
+  );
+}

@@ -37,7 +37,7 @@ const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [loading, setLoading] = useState<boolean>(isSupabaseConfigured);
 
   const fetchProfile = useCallback(async (userId: string): Promise<Profile | null> => {
     const { data, error } = await supabase
@@ -57,7 +57,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!isSupabaseConfigured) {
-      setLoading(false);
       return;
     }
 
@@ -157,7 +156,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const refreshProfile = useCallback(async () => {
     if (!isSupabaseConfigured || !session?.user) return null;
     return fetchProfile(session.user.id);
-  }, [fetchProfile, session?.user]);
+  }, [fetchProfile, session]);
 
   const updateProfile = useCallback(
     async (patch: ProfileUpdatePatch): Promise<Profile> => {
@@ -176,7 +175,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setProfile(updated);
       return updated;
     },
-    [session?.user]
+    [session]
   );
 
   return (

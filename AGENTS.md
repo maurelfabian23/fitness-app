@@ -3,8 +3,8 @@
 Mobile fitness app (Spanish UI) starting with a **hybrid diet & goals module** (flexible macro logging + reusable diet plans, hydration, weight tracking, reminders), structured to plug in a **workouts module** in Phase 2.
 
 ## Current Status
-- **Completed:** Sprint 1 (Auth, Onboarding + Mifflin-St Jeor calculator, Dark Bento redesign, Supabase schema + RLS + 15 seed foods connected to project `iakjyuwzxeuywyedruuo`).
-- **Next:** Sprint 2 (Daily food logging, hydration controls, custom foods, Open Food Facts search, copy yesterday).
+- **Completed (v1 Diet & Goals MVP — Sprints 1–4):** Auth + Onboarding (Mifflin-St Jeor), Dark Bento redesign, Supabase schema + RLS + seed (`iakjyuwzxeuywyedruuo`), live Hoy dashboard + food catalog/Open Food Facts/copy yesterday, custom meals + diet plans + apply plan to Hoy, weight trend charts + adherence calendar/weekly bars, and local reminders (`expo-notifications`).
+- **Next:** v1.1 (Development Build, barcode scanner, Google Sign-In) or Phase 2 (Workouts module in `src/features/workouts/`).
 
 ## Stack & Commands
 - **Runtime:** Expo SDK 58 (`expo ~58.1.3`), React Native `0.88.2`, React `19.3`, TypeScript `~6.0`, Expo Router `~58.1`.
@@ -23,9 +23,12 @@ npx expo-doctor          # Validate SDK & config after dep changes
 - `app/` — Expo Router routes **only** (thin screens):
   - `(auth)/`: `login`, `register`, `onboarding`
   - `(tabs)/`: `index` (Hoy), `plans` (Planes), `progress` (Progreso), `profile` (Perfil) + central Acid Lime Quick-Add FAB
+  - `food/`: `add` (catalog, custom meals, Open Food Facts search, custom food creation)
+  - `plans/[id]`, `meals/[id]` (diet plan & custom meal editors)
+  - `reminders` (local reminders CRUD + `expo-notifications` scheduling)
 - `src/features/` — Domain modules (`auth`, `diet`, `goals`, `reminders`, `workouts` placeholder). Business logic, Supabase queries, and hooks live here.
-- `src/components/` — Reusable Dark Bento UI kit (`AppText`, `Screen`, `Card`, `Button`, `Input`, `ProgressBar`, `ActivityRings`, `DotCalendar`, `WeeklyBars`, `SectionHeader`, `SetupBanner`).
-- `src/lib/` — Singletons (`supabase.ts`, `queryClient.ts`).
+- `src/components/` — Reusable Dark Bento UI kit (`AppText`, `Screen`, `Card`, `Button`, `Input`, `ProgressBar`, `ActivityRings`, `DotCalendar`, `WeeklyBars`, `WeightChart`, `SectionHeader`, `SetupBanner`).
+- `src/lib/` — Singletons & API clients (`supabase.ts`, `queryClient.ts`, `openFoodFacts.ts`, `notifications.ts`).
 - `src/types/database.ts` — TypeScript types mirroring Postgres tables.
 - `supabase/` — `migrations/` and idempotent `seed.sql` (10 RLS-protected tables: `profiles`, `foods`, `custom_meals`, `custom_meal_items`, `diet_plans`, `diet_plan_items`, `daily_logs`, `daily_log_items`, `weight_logs`, `reminders`).
 
