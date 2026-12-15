@@ -111,11 +111,17 @@ jobs:
         run: |
           APP_VERSION=$(node -p "require('./app.json').expo.version")
           mkdir -p dist-apk
+          RELEASE_DIR="android/app/build/outputs/apk/release"
           SIGNED_APK="${{ steps.sign_app.outputs.signedReleaseFile }}"
           if [ -n "$SIGNED_APK" ] && [ -f "$SIGNED_APK" ]; then
             cp "$SIGNED_APK" "dist-apk/fitness-app-${APP_VERSION}-android.apk"
+          elif [ -n "$SIGNED_APK" ] && [ -f "${RELEASE_DIR}/${SIGNED_APK}" ]; then
+            cp "${RELEASE_DIR}/${SIGNED_APK}" "dist-apk/fitness-app-${APP_VERSION}-android.apk"
+          elif compgen -G "${RELEASE_DIR}/*-signed.apk" > /dev/null; then
+            SIGNED_MATCH=$(ls "${RELEASE_DIR}"/*-signed.apk | head -n 1)
+            cp "$SIGNED_MATCH" "dist-apk/fitness-app-${APP_VERSION}-android.apk"
           else
-            cp "android/app/build/outputs/apk/release/app-release.apk" "dist-apk/fitness-app-${APP_VERSION}-android.apk"
+            cp "${RELEASE_DIR}/app-release.apk" "dist-apk/fitness-app-${APP_VERSION}-android.apk"
           fi
           ls -lh dist-apk
 

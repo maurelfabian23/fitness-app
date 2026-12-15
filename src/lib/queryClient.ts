@@ -1,6 +1,9 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createAsyncStoragePersister } from '@tanstack/query-async-storage-persister';
 import { QueryClient } from '@tanstack/react-query';
+import { Platform } from 'react-native';
+
+const isServer = Platform.OS === 'web' && typeof window === 'undefined';
 
 export const queryClient = new QueryClient({
   defaultOptions: {
@@ -13,6 +16,6 @@ export const queryClient = new QueryClient({
 });
 
 export const asyncStoragePersister = createAsyncStoragePersister({
-  storage: AsyncStorage,
+  storage: isServer ? undefined : AsyncStorage,
   key: 'FITNESS_APP_QUERY_CACHE',
 });
