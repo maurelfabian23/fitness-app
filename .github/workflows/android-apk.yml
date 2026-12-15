@@ -96,33 +96,41 @@ jobs:
             echo "has_keystore=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Firmar APK Release
-        id: sign_app
-        if: steps.check_signing.outputs.has_keystore == 'true'
-        uses: r0adkll/sign-android-release@v1
-        with:
-          releaseDirectory: android/app/build/outputs/apk/release
-          signingKeyBase64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          alias: ${{ secrets.ANDROID_KEY_ALIAS }}
-          keyStorePassword: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          keyPassword: ${{ secrets.ANDROID_KEY_PASSWORD }}
-
-      - name: Preparar APK final
+      - name: Firmar y preparar APK final
+        env:
+          HAS_KEYSTORE: ${{ steps.check_signing.outputs.has_keystore }}
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
+          set -euo pipefail
+          trap 'rm -f release.keystore aligned.apk' EXIT
+
           APP_VERSION=$(node -p "require('./app.json').expo.version")
           mkdir -p dist-apk
-          RELEASE_DIR="android/app/build/outputs/apk/release"
-          SIGNED_APK="${{ steps.sign_app.outputs.signedReleaseFile }}"
-          if [ -n "$SIGNED_APK" ] && [ -f "$SIGNED_APK" ]; then
-            cp "$SIGNED_APK" "dist-apk/fitness-app-${APP_VERSION}-android.apk"
-          elif [ -n "$SIGNED_APK" ] && [ -f "${RELEASE_DIR}/${SIGNED_APK}" ]; then
-            cp "${RELEASE_DIR}/${SIGNED_APK}" "dist-apk/fitness-app-${APP_VERSION}-android.apk"
-          elif compgen -G "${RELEASE_DIR}/*-signed.apk" > /dev/null; then
-            SIGNED_MATCH=$(ls "${RELEASE_DIR}"/*-signed.apk | head -n 1)
-            cp "$SIGNED_MATCH" "dist-apk/fitness-app-${APP_VERSION}-android.apk"
+          INPUT_APK="android/app/build/outputs/apk/release/app-release.apk"
+          OUTPUT_APK="dist-apk/fitness-app-${APP_VERSION}-android.apk"
+
+          if [ "$HAS_KEYSTORE" = "true" ]; then
+            SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+            BUILD_TOOLS_DIR=$(ls -1d "$SDK_DIR/build-tools/"* | sort -V | tail -n 1)
+            echo "Usando Android build-tools: $BUILD_TOOLS_DIR"
+
+            printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > release.keystore
+            "$BUILD_TOOLS_DIR/zipalign" -f -p 4 "$INPUT_APK" aligned.apk
+            "$BUILD_TOOLS_DIR/apksigner" sign \
+              --ks release.keystore \
+              --ks-key-alias "$ANDROID_KEY_ALIAS" \
+              --ks-pass env:ANDROID_KEYSTORE_PASSWORD \
+              --key-pass env:ANDROID_KEY_PASSWORD \
+              --out "$OUTPUT_APK" \
+              aligned.apk
+            "$BUILD_TOOLS_DIR/apksigner" verify "$OUTPUT_APK"
           else
-            cp "${RELEASE_DIR}/app-release.apk" "dist-apk/fitness-app-${APP_VERSION}-android.apk"
+            cp "$INPUT_APK" "$OUTPUT_APK"
           fi
+
           ls -lh dist-apk
 
       - name: Subir APK como Artifact
