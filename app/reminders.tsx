@@ -12,13 +12,14 @@ import {
   X,
 } from 'lucide-react-native';
 import React, { useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, Switch, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ActivityIndicator, Pressable, Switch, View } from 'react-native';
 
 import { AppText } from '@/src/components/AppText';
+import { BentoModal } from '@/src/components/BentoModal';
 import { Button } from '@/src/components/Button';
 import { Card } from '@/src/components/Card';
 import { Input } from '@/src/components/Input';
+import { ScalePressable } from '@/src/components/Motion';
 import { Screen } from '@/src/components/Screen';
 import {
   useCreateReminder,
@@ -27,6 +28,7 @@ import {
   useToggleReminder,
 } from '@/src/features/reminders/hooks';
 import { REMINDER_TYPE_LABELS } from '@/src/features/reminders/types';
+import { hapticSuccess } from '@/src/lib/haptics';
 import type { ReminderType } from '@/src/types/database';
 
 const TYPE_OPTIONS: { type: ReminderType; defaultTitle: string }[] = [
@@ -63,7 +65,6 @@ function renderTypeIcon(type: ReminderType) {
 
 export default function RemindersScreen() {
   const router = useRouter();
-  const insets = useSafeAreaInsets();
 
   const remindersQuery = useReminders();
   const createMutation = useCreateReminder();
@@ -110,6 +111,7 @@ export default function RemindersScreen() {
         time_local: timeLocal,
         days_of_week: days,
       });
+      hapticSuccess();
       setModalVisible(false);
     } catch (err) {
       setFormError(
@@ -126,16 +128,16 @@ export default function RemindersScreen() {
   };
 
   return (
-    <Screen contentClassName="pb-12">
+    <Screen animateEntrance contentClassName="pb-12">
       <View className="mb-5 flex-row items-center justify-between gap-3">
-        <Pressable
+        <ScalePressable
           accessibilityRole="button"
           accessibilityLabel="Volver"
           onPress={() => router.back()}
           className="h-11 w-11 items-center justify-center rounded-full border border-border-subtle bg-surface"
         >
           <ArrowLeft size={20} color="#FFFFFF" />
-        </Pressable>
+        </ScalePressable>
         <View className="flex-1">
           <AppText weight="extrabold" className="text-xl text-white">
             Recordatorios
@@ -144,7 +146,7 @@ export default function RemindersScreen() {
             Alertas locales de comidas, agua y pesaje
           </AppText>
         </View>
-        <Pressable
+        <ScalePressable
           accessibilityRole="button"
           onPress={openNewModal}
           className="h-11 flex-row items-center gap-1.5 rounded-full bg-lime-accent px-4 active:bg-lime-pressed"
@@ -153,7 +155,7 @@ export default function RemindersScreen() {
           <AppText weight="bold" className="text-xs text-obsidian">
             Nuevo
           </AppText>
-        </Pressable>
+        </ScalePressable>
       </View>
 
       <Card className="mb-5 flex-row items-start gap-3">
@@ -246,146 +248,139 @@ export default function RemindersScreen() {
       )}
 
       {/* Create Reminder Modal */}
-      <Modal
+      <BentoModal
         visible={modalVisible}
-        transparent
-        animationType="slide"
-        onRequestClose={() => setModalVisible(false)}
+        onClose={() => setModalVisible(false)}
       >
-        <View className="flex-1 justify-end bg-black/75">
-          <Pressable className="flex-1" onPress={() => setModalVisible(false)} />
-          <View
-            style={{ paddingBottom: Math.max(insets.bottom, 20) }}
-            className="rounded-t-[32px] border-t border-border-subtle bg-surface px-5 pt-5"
+        <View className="mb-4 flex-row items-center justify-between">
+          <AppText weight="bold" className="text-xl text-white">
+            Nuevo recordatorio
+          </AppText>
+          <ScalePressable
+            onPress={() => setModalVisible(false)}
+            className="h-9 w-9 items-center justify-center rounded-full bg-surface-elevated"
           >
-            <View className="mb-4 h-1 w-10 self-center rounded-full bg-border-subtle" />
-            <View className="mb-4 flex-row items-center justify-between">
-              <AppText weight="bold" className="text-xl text-white">
-                Nuevo recordatorio
-              </AppText>
-              <Pressable
-                onPress={() => setModalVisible(false)}
-                className="h-9 w-9 items-center justify-center rounded-full bg-surface-elevated"
-              >
-                <X size={18} color="#FFFFFF" />
-              </Pressable>
-            </View>
+            <X size={18} color="#FFFFFF" />
+          </ScalePressable>
+        </View>
 
-            <View className="gap-4">
-              <View className="flex-row flex-wrap gap-2">
-                {TYPE_OPTIONS.map((opt) => {
-                  const active = type === opt.type;
-                  return (
-                    <Pressable
-                      key={opt.type}
-                      onPress={() => handleSelectType(opt.type, opt.defaultTitle)}
-                      className={`rounded-full border px-3.5 py-2 ${
-                        active
-                          ? 'border-lime-accent bg-lime-accent/15'
-                          : 'border-border-subtle bg-surface-elevated'
+        <View className="gap-4">
+          <View className="flex-row flex-wrap gap-2">
+            {TYPE_OPTIONS.map((opt) => {
+              const active = type === opt.type;
+              return (
+                <ScalePressable
+                  key={opt.type}
+                  haptic="selection"
+                  onPress={() => handleSelectType(opt.type, opt.defaultTitle)}
+                  className={`rounded-full border px-3.5 py-2 ${
+                    active
+                      ? 'border-lime-accent bg-lime-accent/15'
+                      : 'border-border-subtle bg-surface-elevated'
+                  }`}
+                >
+                  <AppText
+                    weight={active ? 'bold' : 'medium'}
+                    className={`text-xs ${
+                      active ? 'text-lime-accent' : 'text-text-secondary'
+                    }`}
+                  >
+                    {REMINDER_TYPE_LABELS[opt.type]}
+                  </AppText>
+                </ScalePressable>
+              );
+            })}
+          </View>
+
+          <Input
+            label="Título"
+            value={title}
+            onChangeText={setTitle}
+            placeholder="Ej. Tomar 500 ml de agua"
+          />
+
+          <View className="gap-2">
+            <Input
+              label="Hora (HH:mm, formato 24h)"
+              tabular
+              value={timeLocal}
+              onChangeText={setTimeLocal}
+              placeholder="13:00"
+              maxLength={5}
+            />
+            <View className="flex-row gap-2">
+              {TIME_PRESETS.map((preset) => {
+                const active = timeLocal === preset;
+                return (
+                  <ScalePressable
+                    key={preset}
+                    haptic="selection"
+                    onPress={() => setTimeLocal(preset)}
+                    className={`rounded-full border px-3 py-1.5 ${
+                      active
+                        ? 'border-lime-accent bg-lime-accent/15'
+                        : 'border-border-subtle bg-surface-elevated'
+                    }`}
+                  >
+                    <AppText
+                      weight="semibold"
+                      tabular
+                      className={`text-xs ${
+                        active ? 'text-lime-accent' : 'text-text-secondary'
                       }`}
                     >
-                      <AppText
-                        weight={active ? 'bold' : 'medium'}
-                        className={`text-xs ${
-                          active ? 'text-lime-accent' : 'text-text-secondary'
-                        }`}
-                      >
-                        {REMINDER_TYPE_LABELS[opt.type]}
-                      </AppText>
-                    </Pressable>
-                  );
-                })}
-              </View>
-
-              <Input
-                label="Título"
-                value={title}
-                onChangeText={setTitle}
-                placeholder="Ej. Tomar 500 ml de agua"
-              />
-
-              <View className="gap-2">
-                <Input
-                  label="Hora (HH:mm, formato 24h)"
-                  tabular
-                  value={timeLocal}
-                  onChangeText={setTimeLocal}
-                  placeholder="13:00"
-                  maxLength={5}
-                />
-                <View className="flex-row gap-2">
-                  {TIME_PRESETS.map((preset) => {
-                    const active = timeLocal === preset;
-                    return (
-                      <Pressable
-                        key={preset}
-                        onPress={() => setTimeLocal(preset)}
-                        className={`rounded-full border px-3 py-1.5 ${
-                          active
-                            ? 'border-lime-accent bg-lime-accent/15'
-                            : 'border-border-subtle bg-surface-elevated'
-                        }`}
-                      >
-                        <AppText
-                          weight="semibold"
-                          tabular
-                          className={`text-xs ${
-                            active ? 'text-lime-accent' : 'text-text-secondary'
-                          }`}
-                        >
-                          {preset}
-                        </AppText>
-                      </Pressable>
-                    );
-                  })}
-                </View>
-              </View>
-
-              <View className="gap-2">
-                <AppText weight="medium" className="text-xs text-text-secondary">
-                  Días activos
-                </AppText>
-                <View className="flex-row justify-between gap-1.5">
-                  {WEEKDAYS.map((day) => {
-                    const active = days.includes(day.iso);
-                    return (
-                      <Pressable
-                        key={day.iso}
-                        onPress={() => toggleDay(day.iso)}
-                        className={`h-10 flex-1 items-center justify-center rounded-full border ${
-                          active
-                            ? 'border-lime-accent bg-lime-accent'
-                            : 'border-border-subtle bg-surface-elevated'
-                        }`}
-                      >
-                        <AppText
-                          weight="bold"
-                          className={`text-xs ${
-                            active ? 'text-obsidian' : 'text-text-secondary'
-                          }`}
-                        >
-                          {day.short}
-                        </AppText>
-                      </Pressable>
-                    );
-                  })}
-                </View>
-              </View>
-
-              {formError ? (
-                <AppText className="text-xs text-rose-400">{formError}</AppText>
-              ) : null}
-
-              <Button
-                title="Guardar recordatorio"
-                onPress={handleCreate}
-                loading={createMutation.isPending}
-              />
+                      {preset}
+                    </AppText>
+                  </ScalePressable>
+                );
+              })}
             </View>
           </View>
+
+          <View className="gap-2">
+            <AppText weight="medium" className="text-xs text-text-secondary">
+              Días activos
+            </AppText>
+            <View className="flex-row justify-between gap-1.5">
+              {WEEKDAYS.map((day) => {
+                const active = days.includes(day.iso);
+                return (
+                  <ScalePressable
+                    key={day.iso}
+                    containerClassName="flex-1"
+                    haptic="selection"
+                    onPress={() => toggleDay(day.iso)}
+                    className={`h-10 items-center justify-center rounded-full border ${
+                      active
+                        ? 'border-lime-accent bg-lime-accent'
+                        : 'border-border-subtle bg-surface-elevated'
+                    }`}
+                  >
+                    <AppText
+                      weight="bold"
+                      className={`text-xs ${
+                        active ? 'text-obsidian' : 'text-text-secondary'
+                      }`}
+                    >
+                      {day.short}
+                    </AppText>
+                  </ScalePressable>
+                );
+              })}
+            </View>
+          </View>
+
+          {formError ? (
+            <AppText className="text-xs text-rose-400">{formError}</AppText>
+          ) : null}
+
+          <Button
+            title="Guardar recordatorio"
+            onPress={handleCreate}
+            loading={createMutation.isPending}
+          />
         </View>
-      </Modal>
+      </BentoModal>
     </Screen>
   );
 }

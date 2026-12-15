@@ -15,14 +15,15 @@ import {
   X,
 } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, ScrollView, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 
 import { ActivityRings } from '@/src/components/ActivityRings';
 import { AppText } from '@/src/components/AppText';
+import { BentoModal } from '@/src/components/BentoModal';
 import { Button } from '@/src/components/Button';
 import { Card } from '@/src/components/Card';
 import { Input } from '@/src/components/Input';
+import { BentoReveal, ScalePressable } from '@/src/components/Motion';
 import { ProgressBar } from '@/src/components/ProgressBar';
 import { Screen } from '@/src/components/Screen';
 import { SectionHeader } from '@/src/components/SectionHeader';
@@ -44,6 +45,7 @@ import {
 } from '@/src/features/diet/nutrition';
 import { useApplyDietPlan, useDietPlans } from '@/src/features/diet/plansHooks';
 import { MEAL_TYPE_LABELS, MEAL_TYPE_ORDER } from '@/src/features/diet/types';
+import { hapticLight, hapticSelection, hapticSuccess } from '@/src/lib/haptics';
 import type { DailyLogItem } from '@/src/types/database';
 
 function formatDateSpanish(isoDate: string): string {
@@ -84,7 +86,6 @@ function getInitials(name?: string | null): string {
 export default function TodayScreen() {
   const { profile } = useAuth();
   const router = useRouter();
-  const insets = useSafeAreaInsets();
 
   const todayISO = toLocalISODate();
   const [selectedDate, setSelectedDate] = useState(todayISO);
@@ -158,6 +159,7 @@ export default function TodayScreen() {
         item: editingItem,
         newQuantityG: parsedEditQty,
       });
+      hapticSuccess();
       setEditingItem(null);
     } catch (err) {
       setEditError(
@@ -170,6 +172,7 @@ export default function TodayScreen() {
     if (!editingItem) return;
     try {
       await deleteItemMutation.mutateAsync(editingItem.id);
+      hapticLight();
       setEditingItem(null);
     } catch (err) {
       setEditError(
@@ -182,6 +185,7 @@ export default function TodayScreen() {
     setBannerMsg(null);
     try {
       const count = await copyYesterdayMutation.mutateAsync();
+      hapticSuccess();
       setBannerMsg({
         type: 'success',
         text: `Se copiaron ${count} ${count === 1 ? 'alimento' : 'alimentos'} del día anterior.`,
@@ -201,6 +205,7 @@ export default function TodayScreen() {
     setBannerMsg(null);
     try {
       const count = await applyPlanMutation.mutateAsync(planId);
+      hapticSuccess();
       setApplyModalVisible(false);
       setBannerMsg({
         type: 'success',
@@ -221,82 +226,90 @@ export default function TodayScreen() {
   return (
     <Screen>
       {/* Header */}
-      <View className="mb-4 flex-row items-center justify-between">
-        <View className="flex-row items-center gap-3.5">
-          <Pressable
-            onPress={() => router.push('/(tabs)/profile')}
-            className="h-12 w-12 items-center justify-center rounded-full border border-border-subtle bg-surface-elevated"
-          >
-            <AppText weight="bold" className="text-sm text-lime-accent">
-              {initials}
-            </AppText>
-          </Pressable>
-          <View>
-            <AppText weight="bold" className="text-xl text-white">
-              Hola{firstName ? `, ${firstName}` : ''}
-            </AppText>
-            <AppText className="mt-0.5 text-xs text-text-secondary">
-              {formatDateSpanish(selectedDate)}
-            </AppText>
+      <BentoReveal index={0}>
+        <View className="mb-4 flex-row items-center justify-between">
+          <View className="flex-row items-center gap-3.5">
+            <ScalePressable
+              onPress={() => router.push('/(tabs)/profile')}
+              className="h-12 w-12 items-center justify-center rounded-full border border-border-subtle bg-surface-elevated"
+            >
+              <AppText weight="bold" className="text-sm text-lime-accent">
+                {initials}
+              </AppText>
+            </ScalePressable>
+            <View>
+              <AppText weight="bold" className="text-xl text-white">
+                Hola{firstName ? `, ${firstName}` : ''}
+              </AppText>
+              <AppText className="mt-0.5 text-xs text-text-secondary">
+                {formatDateSpanish(selectedDate)}
+              </AppText>
+            </View>
           </View>
-        </View>
 
-        <Pressable
-          onPress={() => router.push('/(tabs)/progress')}
-          className="h-11 w-11 items-center justify-center rounded-full border border-border-subtle bg-surface"
-        >
-          <Trophy size={19} color="#D2FF57" />
-        </Pressable>
-      </View>
+          <ScalePressable
+            onPress={() => router.push('/(tabs)/progress')}
+            className="h-11 w-11 items-center justify-center rounded-full border border-border-subtle bg-surface"
+          >
+            <Trophy size={19} color="#D2FF57" />
+          </ScalePressable>
+        </View>
+      </BentoReveal>
 
       {/* Date Navigation Bar */}
-      <View className="mb-5 flex-row items-center justify-between rounded-2xl border border-border-subtle bg-surface px-2.5 py-2">
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Día anterior"
-          onPress={() => {
-            setBannerMsg(null);
-            setSelectedDate((prev) => shiftISODate(prev, -1));
-          }}
-          className="h-9 w-9 items-center justify-center rounded-full bg-surface-elevated active:bg-border-subtle"
-        >
-          <ChevronLeft size={18} color="#FFFFFF" />
-        </Pressable>
+      <BentoReveal index={1}>
+        <View className="mb-5 flex-row items-center justify-between rounded-2xl border border-border-subtle bg-surface px-2.5 py-2">
+          <ScalePressable
+            accessibilityRole="button"
+            accessibilityLabel="Día anterior"
+            haptic="selection"
+            onPress={() => {
+              setBannerMsg(null);
+              setSelectedDate((prev) => shiftISODate(prev, -1));
+            }}
+            className="h-9 w-9 items-center justify-center rounded-full bg-surface-elevated active:bg-border-subtle"
+          >
+            <ChevronLeft size={18} color="#FFFFFF" />
+          </ScalePressable>
 
-        <View className="flex-row items-center gap-2">
-          <AppText weight="semibold" tabular className="text-xs text-white">
-            {isToday ? 'Hoy' : selectedDate}
-          </AppText>
-          {!isToday ? (
-            <Pressable
-              onPress={() => {
-                setBannerMsg(null);
-                setSelectedDate(todayISO);
-              }}
-              className="rounded-full bg-lime-accent/15 px-2.5 py-0.5"
-            >
-              <AppText weight="bold" className="text-[11px] text-lime-accent">
-                Volver a hoy
-              </AppText>
-            </Pressable>
-          ) : null}
+          <View className="flex-row items-center gap-2">
+            <AppText weight="semibold" tabular className="text-xs text-white">
+              {isToday ? 'Hoy' : selectedDate}
+            </AppText>
+            {!isToday ? (
+              <ScalePressable
+                haptic="selection"
+                onPress={() => {
+                  setBannerMsg(null);
+                  setSelectedDate(todayISO);
+                }}
+                className="rounded-full bg-lime-accent/15 px-2.5 py-0.5"
+              >
+                <AppText weight="bold" className="text-[11px] text-lime-accent">
+                  Volver a hoy
+                </AppText>
+              </ScalePressable>
+            ) : null}
+          </View>
+
+          <ScalePressable
+            accessibilityRole="button"
+            accessibilityLabel="Día siguiente"
+            haptic="selection"
+            onPress={() => {
+              setBannerMsg(null);
+              setSelectedDate((prev) => shiftISODate(prev, 1));
+            }}
+            className="h-9 w-9 items-center justify-center rounded-full bg-surface-elevated active:bg-border-subtle"
+          >
+            <ChevronRight size={18} color="#FFFFFF" />
+          </ScalePressable>
         </View>
-
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Día siguiente"
-          onPress={() => {
-            setBannerMsg(null);
-            setSelectedDate((prev) => shiftISODate(prev, 1));
-          }}
-          className="h-9 w-9 items-center justify-center rounded-full bg-surface-elevated active:bg-border-subtle"
-        >
-          <ChevronRight size={18} color="#FFFFFF" />
-        </Pressable>
-      </View>
+      </BentoReveal>
 
       {/* Daily Activity Card */}
-      <Card className="mb-4">
+      <BentoReveal index={2}>
+        <Card className="mb-4">
         <View className="mb-3 flex-row items-center justify-between">
           <AppText weight="bold" className="text-base text-white">
             Actividad diaria
@@ -368,8 +381,10 @@ export default function TodayScreen() {
           />
         </View>
       </Card>
+      </BentoReveal>
 
       {/* 2-Column Bento Row */}
+      <BentoReveal index={3}>
       <View className="mb-4 flex-row gap-3">
         <Card className="flex-1 justify-between">
           <View className="mb-4 flex-row items-center justify-between">
@@ -414,7 +429,7 @@ export default function TodayScreen() {
               <Droplets size={18} color="#60A5FA" />
             </View>
             {waterCurrent > 0 ? (
-              <Pressable
+              <ScalePressable
                 accessibilityRole="button"
                 accessibilityLabel="Restar 250 ml de agua"
                 disabled={updateWaterMutation.isPending}
@@ -422,7 +437,7 @@ export default function TodayScreen() {
                 className="h-7 w-7 items-center justify-center rounded-full bg-surface-elevated active:bg-border-subtle"
               >
                 <Minus size={13} color="#8E929B" />
-              </Pressable>
+              </ScalePressable>
             ) : null}
           </View>
 
@@ -439,32 +454,44 @@ export default function TodayScreen() {
             </AppText>
 
             <View className="mt-3 flex-row gap-1.5">
-              <Pressable
+              <ScalePressable
+                containerClassName="flex-1"
+                haptic="none"
                 accessibilityRole="button"
                 disabled={updateWaterMutation.isPending}
-                onPress={() => updateWaterMutation.mutate(250)}
-                className="flex-1 items-center rounded-full bg-blue-500/20 py-1.5 active:bg-blue-500/35"
+                onPress={() => {
+                  hapticSuccess();
+                  updateWaterMutation.mutate(250);
+                }}
+                className="items-center rounded-full bg-blue-500/20 py-1.5 active:bg-blue-500/35"
               >
                 <AppText weight="bold" tabular className="text-[11px] text-blue-300">
                   +250
                 </AppText>
-              </Pressable>
-              <Pressable
+              </ScalePressable>
+              <ScalePressable
+                containerClassName="flex-1"
+                haptic="none"
                 accessibilityRole="button"
                 disabled={updateWaterMutation.isPending}
-                onPress={() => updateWaterMutation.mutate(500)}
-                className="flex-1 items-center rounded-full bg-lime-accent/15 py-1.5 active:bg-lime-accent/30"
+                onPress={() => {
+                  hapticSuccess();
+                  updateWaterMutation.mutate(500);
+                }}
+                className="items-center rounded-full bg-lime-accent/15 py-1.5 active:bg-lime-accent/30"
               >
                 <AppText weight="bold" tabular className="text-[11px] text-lime-accent">
                   +500
                 </AppText>
-              </Pressable>
+              </ScalePressable>
             </View>
           </View>
         </Card>
       </View>
+      </BentoReveal>
 
       {/* Macros Card */}
+      <BentoReveal index={4}>
       <Card className="mb-6 gap-3.5">
         <View className="flex-row items-center justify-between">
           <AppText weight="bold" className="text-base text-white">
@@ -493,14 +520,16 @@ export default function TodayScreen() {
           barColor="#FB7185"
         />
       </Card>
+      </BentoReveal>
 
       {/* Meals Section */}
+      <BentoReveal index={5}>
       <SectionHeader
         title="Comidas del día"
         subtitle="Toca para editar o marcar"
         rightSlot={
           <View className="flex-row items-center gap-2">
-            <Pressable
+            <ScalePressable
               accessibilityRole="button"
               onPress={() => setApplyModalVisible(true)}
               className="flex-row items-center gap-1 rounded-full border border-lime-accent/40 bg-lime-accent/15 px-3 py-1.5 active:bg-lime-accent/25"
@@ -509,8 +538,8 @@ export default function TodayScreen() {
               <AppText weight="semibold" className="text-xs text-lime-accent">
                 Plan
               </AppText>
-            </Pressable>
-            <Pressable
+            </ScalePressable>
+            <ScalePressable
               accessibilityRole="button"
               disabled={copyYesterdayMutation.isPending}
               onPress={handleCopyYesterday}
@@ -524,7 +553,7 @@ export default function TodayScreen() {
               <AppText weight="semibold" className="text-xs text-lime-accent">
                 Ayer
               </AppText>
-            </Pressable>
+            </ScalePressable>
           </View>
         }
       />
@@ -583,7 +612,7 @@ export default function TodayScreen() {
                       {mealKcal} kcal
                     </AppText>
                   </View>
-                  <Pressable
+                  <ScalePressable
                     accessibilityRole="button"
                     accessibilityLabel={`Agregar a ${MEAL_TYPE_LABELS[mealType]}`}
                     onPress={() =>
@@ -595,7 +624,7 @@ export default function TodayScreen() {
                     className="h-9 w-9 items-center justify-center rounded-full bg-lime-accent/15 active:bg-lime-accent/30"
                   >
                     <Plus size={17} color="#D2FF57" />
-                  </Pressable>
+                  </ScalePressable>
                 </View>
               </View>
 
@@ -609,12 +638,13 @@ export default function TodayScreen() {
                       <Pressable
                         accessibilityRole="checkbox"
                         accessibilityState={{ checked: item.is_completed }}
-                        onPress={() =>
+                        onPress={() => {
+                          hapticSelection();
                           toggleItemMutation.mutate({
                             itemId: item.id,
                             isCompleted: !item.is_completed,
-                          })
-                        }
+                          });
+                        }}
                         className={`h-6 w-6 items-center justify-center rounded-full border ${
                           item.is_completed
                             ? 'border-lime-accent bg-lime-accent'
@@ -666,208 +696,181 @@ export default function TodayScreen() {
           );
         })}
       </View>
+      </BentoReveal>
 
       {/* Edit Quantity / Delete Bottom Sheet */}
-      <Modal
+      <BentoModal
         visible={Boolean(editingItem)}
-        transparent
-        animationType="slide"
-        onRequestClose={() => setEditingItem(null)}
+        onClose={() => setEditingItem(null)}
       >
-        <View className="flex-1 justify-end bg-black/75">
-          <Pressable
-            className="flex-1"
+        <View className="mb-4 flex-row items-start justify-between gap-3">
+          <View className="flex-1">
+            <AppText weight="bold" className="text-lg text-white">
+              {editingItem?.name_snapshot}
+            </AppText>
+            <AppText className="mt-0.5 text-xs text-text-secondary">
+              Editar cantidad registrada
+            </AppText>
+          </View>
+          <ScalePressable
             onPress={() => setEditingItem(null)}
-          />
-          <View
-            style={{ paddingBottom: Math.max(insets.bottom, 20) }}
-            className="rounded-t-[32px] border-t border-border-subtle bg-surface px-5 pt-5"
+            className="h-9 w-9 items-center justify-center rounded-full bg-surface-elevated"
           >
-            <View className="mb-4 h-1 w-10 self-center rounded-full bg-border-subtle" />
+            <X size={18} color="#FFFFFF" />
+          </ScalePressable>
+        </View>
 
-            <View className="mb-4 flex-row items-start justify-between gap-3">
-              <View className="flex-1">
-                <AppText weight="bold" className="text-lg text-white">
-                  {editingItem?.name_snapshot}
-                </AppText>
-                <AppText className="mt-0.5 text-xs text-text-secondary">
-                  Editar cantidad registrada
-                </AppText>
-              </View>
-              <Pressable
-                onPress={() => setEditingItem(null)}
-                className="h-9 w-9 items-center justify-center rounded-full bg-surface-elevated"
-              >
-                <X size={18} color="#FFFFFF" />
-              </Pressable>
+        <Input
+          label="Cantidad (g)"
+          keyboardType="decimal-pad"
+          tabular
+          value={editQtyInput}
+          onChangeText={setEditQtyInput}
+        />
+
+        {editPreview ? (
+          <View className="mt-4 flex-row justify-between rounded-2xl border border-border-subtle bg-surface-elevated p-4">
+            <View className="items-center">
+              <AppText weight="extrabold" tabular className="text-lg text-lime-accent">
+                {Math.round(editPreview.kcal)}
+              </AppText>
+              <AppText className="text-[11px] text-text-secondary">kcal</AppText>
             </View>
-
-            <Input
-              label="Cantidad (g)"
-              keyboardType="decimal-pad"
-              tabular
-              value={editQtyInput}
-              onChangeText={setEditQtyInput}
-            />
-
-            {editPreview ? (
-              <View className="mt-4 flex-row justify-between rounded-2xl border border-border-subtle bg-surface-elevated p-4">
-                <View className="items-center">
-                  <AppText weight="extrabold" tabular className="text-lg text-lime-accent">
-                    {Math.round(editPreview.kcal)}
-                  </AppText>
-                  <AppText className="text-[11px] text-text-secondary">kcal</AppText>
-                </View>
-                <View className="items-center">
-                  <AppText weight="bold" tabular className="text-lg text-white">
-                    {editPreview.protein_g}g
-                  </AppText>
-                  <AppText className="text-[11px] text-sky-400">Proteína</AppText>
-                </View>
-                <View className="items-center">
-                  <AppText weight="bold" tabular className="text-lg text-white">
-                    {editPreview.carbs_g}g
-                  </AppText>
-                  <AppText className="text-[11px] text-amber-400">Carbs</AppText>
-                </View>
-                <View className="items-center">
-                  <AppText weight="bold" tabular className="text-lg text-white">
-                    {editPreview.fat_g}g
-                  </AppText>
-                  <AppText className="text-[11px] text-rose-400">Grasas</AppText>
-                </View>
-              </View>
-            ) : null}
-
-            {editError ? (
-              <AppText className="mt-3 text-xs text-rose-400">{editError}</AppText>
-            ) : null}
-
-            <View className="mt-5 gap-2.5">
-              <Button
-                title="Guardar cantidad"
-                onPress={handleSaveEditQty}
-                loading={updateQtyMutation.isPending}
-              />
-              <Pressable
-                disabled={deleteItemMutation.isPending}
-                onPress={handleDeleteEditingItem}
-                className="h-12 flex-row items-center justify-center gap-2 rounded-full border border-rose-500/40 bg-rose-500/10 active:bg-rose-500/20"
-              >
-                <Trash2 size={16} color="#FB7185" />
-                <AppText weight="bold" className="text-sm text-rose-400">
-                  Eliminar del día
-                </AppText>
-              </Pressable>
+            <View className="items-center">
+              <AppText weight="bold" tabular className="text-lg text-white">
+                {editPreview.protein_g}g
+              </AppText>
+              <AppText className="text-[11px] text-sky-400">Proteína</AppText>
+            </View>
+            <View className="items-center">
+              <AppText weight="bold" tabular className="text-lg text-white">
+                {editPreview.carbs_g}g
+              </AppText>
+              <AppText className="text-[11px] text-amber-400">Carbs</AppText>
+            </View>
+            <View className="items-center">
+              <AppText weight="bold" tabular className="text-lg text-white">
+                {editPreview.fat_g}g
+              </AppText>
+              <AppText className="text-[11px] text-rose-400">Grasas</AppText>
             </View>
           </View>
+        ) : null}
+
+        {editError ? (
+          <AppText className="mt-3 text-xs text-rose-400">{editError}</AppText>
+        ) : null}
+
+        <View className="mt-5 gap-2.5">
+          <Button
+            title="Guardar cantidad"
+            onPress={handleSaveEditQty}
+            loading={updateQtyMutation.isPending}
+          />
+          <ScalePressable
+            disabled={deleteItemMutation.isPending}
+            onPress={handleDeleteEditingItem}
+            className="h-12 flex-row items-center justify-center gap-2 rounded-full border border-rose-500/40 bg-rose-500/10 active:bg-rose-500/20"
+          >
+            <Trash2 size={16} color="#FB7185" />
+            <AppText weight="bold" className="text-sm text-rose-400">
+              Eliminar del día
+            </AppText>
+          </ScalePressable>
         </View>
-      </Modal>
+      </BentoModal>
 
       {/* Apply Diet Plan Bottom Sheet */}
-      <Modal
+      <BentoModal
         visible={applyModalVisible}
-        transparent
-        animationType="slide"
-        onRequestClose={() => setApplyModalVisible(false)}
+        onClose={() => setApplyModalVisible(false)}
+        contentStyle={{ maxHeight: '75%' }}
       >
-        <View className="flex-1 justify-end bg-black/75">
-          <Pressable
-            className="flex-1"
-            onPress={() => setApplyModalVisible(false)}
-          />
-          <View
-            style={{ paddingBottom: Math.max(insets.bottom, 20), maxHeight: '75%' }}
-            className="rounded-t-[32px] border-t border-border-subtle bg-surface px-5 pt-5"
-          >
-            <View className="mb-4 h-1 w-10 self-center rounded-full bg-border-subtle" />
-            <View className="mb-4 flex-row items-start justify-between gap-3">
-              <View className="flex-1">
-                <AppText weight="bold" className="text-lg text-white">
-                  Aplicar plan de dieta
-                </AppText>
-                <AppText className="mt-0.5 text-xs text-text-secondary">
-                  Cargará sus comidas pendientes por marcar para {selectedDate}
-                </AppText>
-              </View>
-              <Pressable
-                onPress={() => setApplyModalVisible(false)}
-                className="h-9 w-9 items-center justify-center rounded-full bg-surface-elevated"
-              >
-                <X size={18} color="#FFFFFF" />
-              </Pressable>
-            </View>
-
-            {dietPlansQuery.isLoading ? (
-              <View className="items-center py-8">
-                <ActivityIndicator size="small" color="#D2FF57" />
-              </View>
-            ) : (dietPlansQuery.data?.length ?? 0) === 0 ? (
-              <View className="items-center py-6">
-                <View className="mb-3 h-12 w-12 items-center justify-center rounded-full bg-lime-accent/15">
-                  <ClipboardList size={22} color="#D2FF57" />
-                </View>
-                <AppText weight="bold" className="text-base text-white">
-                  Aún no tienes planes creados
-                </AppText>
-                <AppText className="mt-1 px-4 text-center text-xs text-text-secondary">
-                  Crea una plantilla en la pestaña Planes para aplicarla con un toque.
-                </AppText>
-                <Button
-                  className="mt-4 w-full"
-                  title="Ir a Planes"
-                  onPress={() => {
-                    setApplyModalVisible(false);
-                    router.push('/(tabs)/plans');
-                  }}
-                />
-              </View>
-            ) : (
-              <ScrollView showsVerticalScrollIndicator={false}>
-                <View className="gap-2.5 pb-4">
-                  {dietPlansQuery.data?.map((plan) => (
-                    <Pressable
-                      key={plan.id}
-                      disabled={applyPlanMutation.isPending || plan.items.length === 0}
-                      onPress={() => handleApplyPlan(plan.id, plan.name)}
-                      className={`rounded-2xl border p-4 ${
-                        plan.items.length === 0
-                          ? 'border-border-subtle bg-surface-elevated opacity-45'
-                          : plan.is_active
-                            ? 'border-lime-accent/40 bg-lime-accent/10 active:bg-lime-accent/20'
-                            : 'border-border-subtle bg-surface-elevated active:bg-border-subtle'
-                      }`}
-                    >
-                      <View className="flex-row items-center justify-between gap-2">
-                        <AppText
-                          weight="bold"
-                          className="flex-1 text-sm text-white"
-                          numberOfLines={1}
-                        >
-                          {plan.name}
-                        </AppText>
-                        {plan.is_active ? (
-                          <View className="rounded-full bg-lime-accent px-2.5 py-0.5">
-                            <AppText weight="bold" className="text-[10px] text-obsidian">
-                              Activo
-                            </AppText>
-                          </View>
-                        ) : null}
-                      </View>
-                      <AppText tabular className="mt-1 text-xs text-text-secondary">
-                        {Math.round(plan.totals.kcal)} kcal · P {plan.totals.protein_g}g · C{' '}
-                        {plan.totals.carbs_g}g · G {plan.totals.fat_g}g ·{' '}
-                        {plan.totals.itemCount}{' '}
-                        {plan.totals.itemCount === 1 ? 'elemento' : 'elementos'}
-                      </AppText>
-                    </Pressable>
-                  ))}
-                </View>
-              </ScrollView>
-            )}
+        <View className="mb-4 flex-row items-start justify-between gap-3">
+          <View className="flex-1">
+            <AppText weight="bold" className="text-lg text-white">
+              Aplicar plan de dieta
+            </AppText>
+            <AppText className="mt-0.5 text-xs text-text-secondary">
+              Cargará sus comidas pendientes por marcar para {selectedDate}
+            </AppText>
           </View>
+          <ScalePressable
+            onPress={() => setApplyModalVisible(false)}
+            className="h-9 w-9 items-center justify-center rounded-full bg-surface-elevated"
+          >
+            <X size={18} color="#FFFFFF" />
+          </ScalePressable>
         </View>
-      </Modal>
+
+        {dietPlansQuery.isLoading ? (
+          <View className="items-center py-8">
+            <ActivityIndicator size="small" color="#D2FF57" />
+          </View>
+        ) : (dietPlansQuery.data?.length ?? 0) === 0 ? (
+          <View className="items-center py-6">
+            <View className="mb-3 h-12 w-12 items-center justify-center rounded-full bg-lime-accent/15">
+              <ClipboardList size={22} color="#D2FF57" />
+            </View>
+            <AppText weight="bold" className="text-base text-white">
+              Aún no tienes planes creados
+            </AppText>
+            <AppText className="mt-1 px-4 text-center text-xs text-text-secondary">
+              Crea una plantilla en la pestaña Planes para aplicarla con un toque.
+            </AppText>
+            <Button
+              className="mt-4 w-full"
+              title="Ir a Planes"
+              onPress={() => {
+                setApplyModalVisible(false);
+                router.push('/(tabs)/plans');
+              }}
+            />
+          </View>
+        ) : (
+          <ScrollView showsVerticalScrollIndicator={false}>
+            <View className="gap-2.5 pb-4">
+              {dietPlansQuery.data?.map((plan) => (
+                <ScalePressable
+                  key={plan.id}
+                  disabled={applyPlanMutation.isPending || plan.items.length === 0}
+                  onPress={() => handleApplyPlan(plan.id, plan.name)}
+                  className={`rounded-2xl border p-4 ${
+                    plan.items.length === 0
+                      ? 'border-border-subtle bg-surface-elevated opacity-45'
+                      : plan.is_active
+                        ? 'border-lime-accent/40 bg-lime-accent/10 active:bg-lime-accent/20'
+                        : 'border-border-subtle bg-surface-elevated active:bg-border-subtle'
+                  }`}
+                >
+                  <View className="flex-row items-center justify-between gap-2">
+                    <AppText
+                      weight="bold"
+                      className="flex-1 text-sm text-white"
+                      numberOfLines={1}
+                    >
+                      {plan.name}
+                    </AppText>
+                    {plan.is_active ? (
+                      <View className="rounded-full bg-lime-accent px-2.5 py-0.5">
+                        <AppText weight="bold" className="text-[10px] text-obsidian">
+                          Activo
+                        </AppText>
+                      </View>
+                    ) : null}
+                  </View>
+                  <AppText tabular className="mt-1 text-xs text-text-secondary">
+                    {Math.round(plan.totals.kcal)} kcal · P {plan.totals.protein_g}g · C{' '}
+                    {plan.totals.carbs_g}g · G {plan.totals.fat_g}g ·{' '}
+                    {plan.totals.itemCount}{' '}
+                    {plan.totals.itemCount === 1 ? 'elemento' : 'elementos'}
+                  </AppText>
+                </ScalePressable>
+              ))}
+            </View>
+          </ScrollView>
+        )}
+      </BentoModal>
     </Screen>
   );
 }

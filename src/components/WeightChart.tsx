@@ -1,5 +1,15 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { type LayoutChangeEvent, View } from 'react-native';
+import Animated, {
+  interpolate,
+  useAnimatedProps,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withDelay,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
 import Svg, {
   Circle,
   Defs,
@@ -11,6 +21,9 @@ import Svg, {
 
 import { AppText } from '@/src/components/AppText';
 import type { WeightPoint } from '@/src/features/goals/progressMath';
+import { EASE_OUT_ORGANIC, MOTION_DURATIONS, SPRING_ORGANIC } from '@/src/lib/motion';
+
+const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
 interface WeightChartProps {
   points: WeightPoint[];
@@ -24,6 +37,40 @@ function formatShortDate(iso: string): string {
 
 export function WeightChart({ points, height = 148 }: WeightChartProps) {
   const [width, setWidth] = useState(0);
+  const reducedMotion = useReducedMotion();
+  const chartProgress = useSharedValue(reducedMotion ? 1 : 0);
+  const lastDotScale = useSharedValue(reducedMotion ? 5 : 0);
+
+  const lastPointKey = points.length > 0 ? points[points.length - 1].log_date : '';
+
+  useEffect(() => {
+    if (width <= 0 || points.length === 0) return;
+    if (reducedMotion) {
+      chartProgress.value = 1;
+      lastDotScale.value = 5;
+      return;
+    }
+
+    chartProgress.value = 0;
+    lastDotScale.value = 0;
+    chartProgress.value = withTiming(1, {
+      duration: MOTION_DURATIONS.slow,
+      easing: EASE_OUT_ORGANIC,
+    });
+    lastDotScale.value = withDelay(180, withSpring(5, SPRING_ORGANIC));
+  }, [chartProgress, lastDotScale, lastPointKey, points.length, reducedMotion, width]);
+
+  const chartAnimStyle = useAnimatedStyle(() => ({
+    opacity: chartProgress.value,
+    transform: [
+      { translateY: interpolate(chartProgress.value, [0, 1], [8, 0]) },
+      { scaleY: interpolate(chartProgress.value, [0, 1], [0.92, 1]) },
+    ],
+  }));
+
+  const lastDotProps = useAnimatedProps(() => ({
+    r: Math.max(0, lastDotScale.value),
+  }));
 
   const handleLayout = (event: LayoutChangeEvent) => {
     const nextWidth = Math.round(event.nativeEvent.layout.width);
@@ -89,58 +136,73 @@ export function WeightChart({ points, height = 148 }: WeightChartProps) {
     <View onLayout={handleLayout} className="w-full">
       <View style={{ height }}>
         {width > 0 ? (
-          <Svg width={width} height={height}>
-            <Defs>
-              <LinearGradient id="weightAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                <Stop offset="0" stopColor="#D2FF57" stopOpacity="0.28" />
-                <Stop offset="1" stopColor="#D2FF57" stopOpacity="0.0" />
-              </LinearGradient>
-            </Defs>
+          <Animated.View style={[{ height }, chartAnimStyle]}>
+            <Svg width={width} height={height}>
+              <Defs>
+                <LinearGradient id="weightAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                  <Stop offset="0" stopColor="#D2FF57" stopOpacity="0.28" />
+                  <Stop offset="1" stopColor="#D2FF57" stopOpacity="0.0" />
+                </LinearGradient>
+              </Defs>
 
-            {/* Subtle horizontal grid */}
-            {[0, 0.5, 1].map((t) => {
-              const y = padY + t * innerH;
-              return (
-                <Line
-                  key={t}
-                  x1={padX}
-                  y1={y}
-                  x2={width - padX}
-                  y2={y}
-                  stroke="#2A2C34"
-                  strokeWidth={1}
-                  strokeDasharray="3 4"
-                />
-              );
-            })}
+              {/* Subtle horizontal grid */}
+              {[0, 0.5, 1].map((t) => {
+                const y = padY + t * innerH;
+                return (
+                  <Line
+                    key={t}
+                    x1={padX}
+                    y1={y}
+                    x2={width - padX}
+                    y2={y}
+                    stroke="#2A2C34"
+                    strokeWidth={1}
+                    strokeDasharray="3 4"
+                  />
+                );
+              })}
 
-            {areaPath ? <Path d={areaPath} fill="url(#weightAreaGrad)" /> : null}
-            {linePath ? (
-              <Path
-                d={linePath}
-                fill="none"
-                stroke="#D2FF57"
-                strokeWidth={2.5}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            ) : null}
-
-            {coords.map((c, idx) => {
-              const isLast = idx === coords.length - 1;
-              return (
-                <Circle
-                  key={c.log_date}
-                  cx={c.x}
-                  cy={c.y}
-                  r={isLast ? 5 : 3.2}
-                  fill={isLast ? '#D2FF57' : '#191A1F'}
+              {areaPath ? <Path d={areaPath} fill="url(#weightAreaGrad)" /> : null}
+              {linePath ? (
+                <Path
+                  d={linePath}
+                  fill="none"
                   stroke="#D2FF57"
-                  strokeWidth={2}
+                  strokeWidth={2.5}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
                 />
-              );
-            })}
-          </Svg>
+              ) : null}
+
+              {coords.map((c, idx) => {
+                const isLast = idx === coords.length - 1;
+                if (isLast) {
+                  return (
+                    <AnimatedCircle
+                      key={c.log_date}
+                      cx={c.x}
+                      cy={c.y}
+                      fill="#D2FF57"
+                      stroke="#D2FF57"
+                      strokeWidth={2}
+                      animatedProps={lastDotProps}
+                    />
+                  );
+                }
+                return (
+                  <Circle
+                    key={c.log_date}
+                    cx={c.x}
+                    cy={c.y}
+                    r={3.2}
+                    fill="#191A1F"
+                    stroke="#D2FF57"
+                    strokeWidth={2}
+                  />
+                );
+              })}
+            </Svg>
+          </Animated.View>
         ) : null}
       </View>
 

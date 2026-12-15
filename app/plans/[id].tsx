@@ -8,13 +8,14 @@ import {
   X,
 } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, ScrollView, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 
 import { AppText } from '@/src/components/AppText';
+import { BentoModal } from '@/src/components/BentoModal';
 import { Button } from '@/src/components/Button';
 import { Card } from '@/src/components/Card';
 import { Input } from '@/src/components/Input';
+import { ScalePressable } from '@/src/components/Motion';
 import { Screen } from '@/src/components/Screen';
 import { SectionHeader } from '@/src/components/SectionHeader';
 import { useFoods } from '@/src/features/diet/hooks';
@@ -31,13 +32,13 @@ import {
 } from '@/src/features/diet/plansHooks';
 import { scaleCustomMealTotals } from '@/src/features/diet/plansMath';
 import { MEAL_TYPE_LABELS, MEAL_TYPE_ORDER } from '@/src/features/diet/types';
+import { hapticSelection, hapticSuccess } from '@/src/lib/haptics';
 import type { Food, MealType } from '@/src/types/database';
 
 type PickerSource = 'foods' | 'meals';
 
 export default function DietPlanDetailScreen() {
   const router = useRouter();
-  const insets = useSafeAreaInsets();
   const params = useLocalSearchParams<{ id?: string }>();
   const planId = typeof params.id === 'string' ? params.id : '';
   const todayISO = toLocalISODate();
@@ -105,6 +106,7 @@ export default function DietPlanDetailScreen() {
       });
       setDraftName(null);
       setDraftDescription(null);
+      hapticSuccess();
       setFeedback('Plan guardado.');
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'No se pudo guardar.');
@@ -119,6 +121,7 @@ export default function DietPlanDetailScreen() {
       await updatePlanMutation.mutateAsync({
         is_active: !planQuery.data.is_active,
       });
+      hapticSelection();
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'No se pudo actualizar.');
     }
@@ -129,6 +132,7 @@ export default function DietPlanDetailScreen() {
     setErrorMsg(null);
     try {
       const count = await applyPlanMutation.mutateAsync(planId);
+      hapticSuccess();
       setFeedback(
         `Aplicado a Hoy (${count} elementos agregados como pendientes por marcar).`
       );
@@ -167,6 +171,7 @@ export default function DietPlanDetailScreen() {
           quantity_g: parsedAmount,
         });
       }
+      hapticSuccess();
       setPickerVisible(false);
     } catch (err) {
       setPickerError(
@@ -176,16 +181,16 @@ export default function DietPlanDetailScreen() {
   };
 
   return (
-    <Screen keyboardAvoiding contentClassName="pb-12">
+    <Screen keyboardAvoiding animateEntrance contentClassName="pb-12">
       <View className="mb-5 flex-row items-center justify-between">
-        <Pressable
+        <ScalePressable
           accessibilityRole="button"
           accessibilityLabel="Volver"
           onPress={() => router.back()}
           className="h-11 w-11 items-center justify-center rounded-full border border-border-subtle bg-surface"
         >
           <ArrowLeft size={20} color="#FFFFFF" />
-        </Pressable>
+        </ScalePressable>
         <AppText weight="bold" className="text-lg text-white">
           Editar plan de dieta
         </AppText>
@@ -423,237 +428,232 @@ export default function DietPlanDetailScreen() {
       )}
 
       {/* Add Food / Custom Meal Modal */}
-      <Modal
+      <BentoModal
         visible={pickerVisible}
-        transparent
-        animationType="slide"
-        onRequestClose={() => setPickerVisible(false)}
+        onClose={() => setPickerVisible(false)}
+        contentStyle={{ maxHeight: '85%' }}
       >
-        <View className="flex-1 justify-end bg-black/75">
-          <Pressable className="flex-1" onPress={() => setPickerVisible(false)} />
-          <View
-            style={{ paddingBottom: Math.max(insets.bottom, 20), maxHeight: '85%' }}
-            className="rounded-t-[32px] border-t border-border-subtle bg-surface px-5 pt-5"
+        <View className="mb-4 flex-row items-start justify-between gap-3">
+          <View className="flex-1">
+            <AppText weight="bold" className="text-lg text-white">
+              {selectedFood?.name ??
+                selectedMeal?.name ??
+                `Agregar a ${MEAL_TYPE_LABELS[pickerMealType].split(' / ')[0]}`}
+            </AppText>
+            <AppText className="mt-0.5 text-xs text-text-secondary">
+              Alimentos del catálogo o platos frecuentes
+            </AppText>
+          </View>
+          <ScalePressable
+            onPress={() => setPickerVisible(false)}
+            className="h-9 w-9 items-center justify-center rounded-full bg-surface-elevated"
           >
-            <View className="mb-4 h-1 w-10 self-center rounded-full bg-border-subtle" />
-            <View className="mb-4 flex-row items-start justify-between gap-3">
-              <View className="flex-1">
-                <AppText weight="bold" className="text-lg text-white">
-                  {selectedFood?.name ??
-                    selectedMeal?.name ??
-                    `Agregar a ${MEAL_TYPE_LABELS[pickerMealType].split(' / ')[0]}`}
-                </AppText>
-                <AppText className="mt-0.5 text-xs text-text-secondary">
-                  Alimentos del catálogo o platos frecuentes
-                </AppText>
-              </View>
-              <Pressable
-                onPress={() => setPickerVisible(false)}
-                className="h-9 w-9 items-center justify-center rounded-full bg-surface-elevated"
-              >
-                <X size={18} color="#FFFFFF" />
-              </Pressable>
+            <X size={18} color="#FFFFFF" />
+          </ScalePressable>
+        </View>
+
+        {!selectedFood && !selectedMeal ? (
+          <>
+            <View className="mb-3 flex-row gap-2">
+              {(
+                [
+                  { key: 'foods', label: 'Alimentos' },
+                  { key: 'meals', label: 'Platos frecuentes' },
+                ] as const
+              ).map((tab) => {
+                const active = pickerSource === tab.key;
+                return (
+                  <ScalePressable
+                    key={tab.key}
+                    containerClassName="flex-1"
+                    haptic="selection"
+                    onPress={() => setPickerSource(tab.key)}
+                    className={`items-center rounded-full border py-2 ${
+                      active
+                        ? 'border-lime-accent bg-lime-accent'
+                        : 'border-border-subtle bg-surface-elevated'
+                    }`}
+                  >
+                    <AppText
+                      weight="bold"
+                      className={`text-xs ${
+                        active ? 'text-obsidian' : 'text-text-secondary'
+                      }`}
+                    >
+                      {tab.label}
+                    </AppText>
+                  </ScalePressable>
+                );
+              })}
             </View>
 
-            {!selectedFood && !selectedMeal ? (
+            {pickerSource === 'foods' ? (
               <>
-                <View className="mb-3 flex-row gap-2">
-                  {(
-                    [
-                      { key: 'foods', label: 'Alimentos' },
-                      { key: 'meals', label: 'Platos frecuentes' },
-                    ] as const
-                  ).map((tab) => {
-                    const active = pickerSource === tab.key;
-                    return (
-                      <Pressable
-                        key={tab.key}
-                        onPress={() => setPickerSource(tab.key)}
-                        className={`flex-1 items-center rounded-full border py-2 ${
-                          active
-                            ? 'border-lime-accent bg-lime-accent'
-                            : 'border-border-subtle bg-surface-elevated'
-                        }`}
-                      >
-                        <AppText
-                          weight="bold"
-                          className={`text-xs ${
-                            active ? 'text-obsidian' : 'text-text-secondary'
-                          }`}
-                        >
-                          {tab.label}
-                        </AppText>
-                      </Pressable>
-                    );
-                  })}
-                </View>
-
-                {pickerSource === 'foods' ? (
-                  <>
-                    <Input
-                      placeholder="Buscar alimento..."
-                      value={foodSearch}
-                      onChangeText={setFoodSearch}
-                      containerClassName="mb-3"
-                    />
-                    <ScrollView className="max-h-80" showsVerticalScrollIndicator={false}>
-                      <View className="gap-2 pb-4">
-                        {foodsQuery.isLoading ? (
-                          <ActivityIndicator size="small" color="#D2FF57" />
-                        ) : (
-                          foodsQuery.data?.map((food) => (
-                            <Pressable
-                              key={food.id}
-                              onPress={() => {
-                                setSelectedFood(food);
-                                setAmountInput(
-                                  String(Math.round(food.serving_size_g || 100))
-                                );
-                              }}
-                              className="rounded-2xl border border-border-subtle bg-surface-elevated p-3.5 active:bg-border-subtle"
-                            >
-                              <AppText weight="semibold" className="text-sm text-white">
-                                {food.name}
-                              </AppText>
-                              <AppText tabular className="mt-0.5 text-xs text-text-secondary">
-                                {food.serving_label} · {Math.round(food.kcal)} kcal · P{' '}
-                                {food.protein_g}g
-                              </AppText>
-                            </Pressable>
-                          ))
-                        )}
-                      </View>
-                    </ScrollView>
-                  </>
-                ) : (
-                  <ScrollView className="max-h-80" showsVerticalScrollIndicator={false}>
-                    <View className="gap-2 pb-4">
-                      {customMealsQuery.isLoading ? (
-                        <ActivityIndicator size="small" color="#D2FF57" />
-                      ) : (customMealsQuery.data?.length ?? 0) === 0 ? (
-                        <AppText className="py-6 text-center text-xs text-text-secondary">
-                          Aún no tienes platos frecuentes con ingredientes.
-                        </AppText>
-                      ) : (
-                        customMealsQuery.data
-                          ?.filter((m) => m.items.length > 0)
-                          .map((meal) => (
-                            <Pressable
-                              key={meal.id}
-                              onPress={() => {
-                                setSelectedMeal(meal);
-                                setAmountInput('1');
-                              }}
-                              className="rounded-2xl border border-border-subtle bg-surface-elevated p-3.5 active:bg-border-subtle"
-                            >
-                              <AppText weight="semibold" className="text-sm text-white">
-                                {meal.name}
-                              </AppText>
-                              <AppText tabular className="mt-0.5 text-xs text-text-secondary">
-                                1x · {Math.round(meal.totals.kcal)} kcal · P{' '}
-                                {meal.totals.protein_g}g
-                              </AppText>
-                            </Pressable>
-                          ))
-                      )}
-                    </View>
-                  </ScrollView>
-                )}
-              </>
-            ) : (
-              <View className="gap-3">
                 <Input
-                  label={selectedFood ? 'Cantidad (g)' : 'Porciones'}
-                  keyboardType="decimal-pad"
-                  tabular
-                  value={amountInput}
-                  onChangeText={setAmountInput}
+                  placeholder="Buscar alimento..."
+                  value={foodSearch}
+                  onChangeText={setFoodSearch}
+                  containerClassName="mb-3"
                 />
-
-                {selectedMeal ? (
-                  <View className="flex-row gap-2">
-                    {['0.5', '1', '1.5', '2'].map((preset) => {
-                      const active = amountInput.replace(',', '.') === preset;
-                      return (
+                <ScrollView className="max-h-80" showsVerticalScrollIndicator={false}>
+                  <View className="gap-2 pb-4">
+                    {foodsQuery.isLoading ? (
+                      <ActivityIndicator size="small" color="#D2FF57" />
+                    ) : (
+                      foodsQuery.data?.map((food) => (
                         <Pressable
-                          key={preset}
-                          onPress={() => setAmountInput(preset)}
-                          className={`rounded-full border px-3.5 py-1.5 ${
-                            active
-                              ? 'border-lime-accent bg-lime-accent/15'
-                              : 'border-border-subtle bg-surface-elevated'
-                          }`}
+                          key={food.id}
+                          onPress={() => {
+                            hapticSelection();
+                            setSelectedFood(food);
+                            setAmountInput(
+                              String(Math.round(food.serving_size_g || 100))
+                            );
+                          }}
+                          className="rounded-2xl border border-border-subtle bg-surface-elevated p-3.5 active:bg-border-subtle"
                         >
-                          <AppText
-                            weight="semibold"
-                            tabular
-                            className={`text-xs ${
-                              active ? 'text-lime-accent' : 'text-text-secondary'
-                            }`}
-                          >
-                            {preset}x
+                          <AppText weight="semibold" className="text-sm text-white">
+                            {food.name}
+                          </AppText>
+                          <AppText tabular className="mt-0.5 text-xs text-text-secondary">
+                            {food.serving_label} · {Math.round(food.kcal)} kcal · P{' '}
+                            {food.protein_g}g
                           </AppText>
                         </Pressable>
-                      );
-                    })}
+                      ))
+                    )}
                   </View>
-                ) : null}
+                </ScrollView>
+              </>
+            ) : (
+              <ScrollView className="max-h-80" showsVerticalScrollIndicator={false}>
+                <View className="gap-2 pb-4">
+                  {customMealsQuery.isLoading ? (
+                    <ActivityIndicator size="small" color="#D2FF57" />
+                  ) : (customMealsQuery.data?.length ?? 0) === 0 ? (
+                    <AppText className="py-6 text-center text-xs text-text-secondary">
+                      Aún no tienes platos frecuentes con ingredientes.
+                    </AppText>
+                  ) : (
+                    customMealsQuery.data
+                      ?.filter((m) => m.items.length > 0)
+                      .map((meal) => (
+                        <Pressable
+                          key={meal.id}
+                          onPress={() => {
+                            hapticSelection();
+                            setSelectedMeal(meal);
+                            setAmountInput('1');
+                          }}
+                          className="rounded-2xl border border-border-subtle bg-surface-elevated p-3.5 active:bg-border-subtle"
+                        >
+                          <AppText weight="semibold" className="text-sm text-white">
+                            {meal.name}
+                          </AppText>
+                          <AppText tabular className="mt-0.5 text-xs text-text-secondary">
+                            1x · {Math.round(meal.totals.kcal)} kcal · P{' '}
+                            {meal.totals.protein_g}g
+                          </AppText>
+                        </Pressable>
+                      ))
+                  )}
+                </View>
+              </ScrollView>
+            )}
+          </>
+        ) : (
+          <View className="gap-3">
+            <Input
+              label={selectedFood ? 'Cantidad (g)' : 'Porciones'}
+              keyboardType="decimal-pad"
+              tabular
+              value={amountInput}
+              onChangeText={setAmountInput}
+            />
 
-                {pickerPreview ? (
-                  <View className="flex-row justify-between rounded-2xl border border-border-subtle bg-surface-elevated p-4">
-                    <View className="items-center">
-                      <AppText weight="extrabold" tabular className="text-lg text-lime-accent">
-                        {Math.round(pickerPreview.kcal)}
+            {selectedMeal ? (
+              <View className="flex-row gap-2">
+                {['0.5', '1', '1.5', '2'].map((preset) => {
+                  const active = amountInput.replace(',', '.') === preset;
+                  return (
+                    <ScalePressable
+                      key={preset}
+                      haptic="selection"
+                      onPress={() => setAmountInput(preset)}
+                      className={`rounded-full border px-3.5 py-1.5 ${
+                        active
+                          ? 'border-lime-accent bg-lime-accent/15'
+                          : 'border-border-subtle bg-surface-elevated'
+                      }`}
+                    >
+                      <AppText
+                        weight="semibold"
+                        tabular
+                        className={`text-xs ${
+                          active ? 'text-lime-accent' : 'text-text-secondary'
+                        }`}
+                      >
+                        {preset}x
                       </AppText>
-                      <AppText className="text-[11px] text-text-secondary">kcal</AppText>
-                    </View>
-                    <View className="items-center">
-                      <AppText weight="bold" tabular className="text-lg text-white">
-                        {pickerPreview.protein_g}g
-                      </AppText>
-                      <AppText className="text-[11px] text-sky-400">Proteína</AppText>
-                    </View>
-                    <View className="items-center">
-                      <AppText weight="bold" tabular className="text-lg text-white">
-                        {pickerPreview.carbs_g}g
-                      </AppText>
-                      <AppText className="text-[11px] text-amber-400">Carbs</AppText>
-                    </View>
-                    <View className="items-center">
-                      <AppText weight="bold" tabular className="text-lg text-white">
-                        {pickerPreview.fat_g}g
-                      </AppText>
-                      <AppText className="text-[11px] text-rose-400">Grasas</AppText>
-                    </View>
-                  </View>
-                ) : null}
+                    </ScalePressable>
+                  );
+                })}
+              </View>
+            ) : null}
 
-                {pickerError ? (
-                  <AppText className="text-xs text-rose-400">{pickerError}</AppText>
-                ) : null}
-
-                <View className="flex-row gap-2.5 pt-2">
-                  <Button
-                    className="flex-1"
-                    variant="secondary"
-                    title="Cambiar"
-                    onPress={() => {
-                      setSelectedFood(null);
-                      setSelectedMeal(null);
-                    }}
-                  />
-                  <Button
-                    className="flex-1"
-                    title="Agregar al plan"
-                    onPress={handleConfirmAddItem}
-                    loading={addPlanItemMutation.isPending}
-                  />
+            {pickerPreview ? (
+              <View className="flex-row justify-between rounded-2xl border border-border-subtle bg-surface-elevated p-4">
+                <View className="items-center">
+                  <AppText weight="extrabold" tabular className="text-lg text-lime-accent">
+                    {Math.round(pickerPreview.kcal)}
+                  </AppText>
+                  <AppText className="text-[11px] text-text-secondary">kcal</AppText>
+                </View>
+                <View className="items-center">
+                  <AppText weight="bold" tabular className="text-lg text-white">
+                    {pickerPreview.protein_g}g
+                  </AppText>
+                  <AppText className="text-[11px] text-sky-400">Proteína</AppText>
+                </View>
+                <View className="items-center">
+                  <AppText weight="bold" tabular className="text-lg text-white">
+                    {pickerPreview.carbs_g}g
+                  </AppText>
+                  <AppText className="text-[11px] text-amber-400">Carbs</AppText>
+                </View>
+                <View className="items-center">
+                  <AppText weight="bold" tabular className="text-lg text-white">
+                    {pickerPreview.fat_g}g
+                  </AppText>
+                  <AppText className="text-[11px] text-rose-400">Grasas</AppText>
                 </View>
               </View>
-            )}
+            ) : null}
+
+            {pickerError ? (
+              <AppText className="text-xs text-rose-400">{pickerError}</AppText>
+            ) : null}
+
+            <View className="flex-row gap-2.5 pt-2">
+              <Button
+                className="flex-1"
+                variant="secondary"
+                title="Cambiar"
+                onPress={() => {
+                  setSelectedFood(null);
+                  setSelectedMeal(null);
+                }}
+              />
+              <Button
+                className="flex-1"
+                title="Agregar al plan"
+                onPress={handleConfirmAddItem}
+                loading={addPlanItemMutation.isPending}
+              />
+            </View>
           </View>
-        </View>
-      </Modal>
+        )}
+      </BentoModal>
     </Screen>
   );
 }

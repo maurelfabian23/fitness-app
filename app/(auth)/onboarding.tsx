@@ -159,7 +159,7 @@ export default function OnboardingScreen() {
   };
 
   return (
-    <Screen keyboardAvoiding contentClassName="pb-10">
+    <Screen keyboardAvoiding animateEntrance contentClassName="pb-10">
       <View className="mb-5">
         <View className="mb-2 self-start rounded-full bg-lime-accent/15 px-3 py-1">
           <AppText weight="bold" className="text-[11px] text-lime-accent">

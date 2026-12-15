@@ -1,18 +1,20 @@
 import { useRouter } from 'expo-router';
 import { Bell, ChevronRight, RefreshCw } from 'lucide-react-native';
 import React, { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { AppText } from '@/src/components/AppText';
 import { Button } from '@/src/components/Button';
 import { Card } from '@/src/components/Card';
 import { Input } from '@/src/components/Input';
+import { BentoReveal, ScalePressable } from '@/src/components/Motion';
 import { Screen } from '@/src/components/Screen';
 import { SectionHeader } from '@/src/components/SectionHeader';
 import { useAuth } from '@/src/features/auth/AuthProvider';
 import { calculateNutritionTargets, GOAL_LABELS } from '@/src/features/goals/calculator';
 import { useWeightLogs } from '@/src/features/goals/progressHooks';
 import { useReminders } from '@/src/features/reminders/hooks';
+import { hapticSelection, hapticSuccess } from '@/src/lib/haptics';
 
 function getInitials(name?: string | null): string {
   if (!name?.trim()) return 'FA';
@@ -78,6 +80,7 @@ export default function ProfileScreen() {
       fat: String(recalculated.fatTargetG),
       water: String(recalculated.waterTargetMl),
     });
+    hapticSelection();
     setFeedback(
       latestWeightKg
         ? `Recalculado con tu último peso (${latestWeightKg.toFixed(1)} kg). Pulsa Guardar para aplicar.`
@@ -104,6 +107,7 @@ export default function ProfileScreen() {
         water_target_ml: Math.max(500, Math.round(Number(water) || 2500)),
       });
       setDraft({});
+      hapticSuccess();
       setFeedback('Metas actualizadas correctamente.');
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Error al guardar metas.');
@@ -119,6 +123,7 @@ export default function ProfileScreen() {
   return (
     <Screen keyboardAvoiding>
       {/* Athlete-style Header (Img 1) */}
+      <BentoReveal index={0}>
       <Card className="mb-6">
         <View className="flex-row items-center gap-4">
           <View className="h-16 w-16 items-center justify-center rounded-full border-2 border-lime-accent bg-surface-elevated">
@@ -157,11 +162,13 @@ export default function ProfileScreen() {
           </View>
         </View>
       </Card>
+      </BentoReveal>
 
+      <BentoReveal index={1}>
       <SectionHeader
         title="Metas nutricionales"
         rightSlot={
-          <Pressable
+          <ScalePressable
             onPress={handleRecalculate}
             className="flex-row items-center gap-1.5 rounded-full border border-lime-accent/30 bg-lime-accent/15 px-3.5 py-1.5"
           >
@@ -169,7 +176,7 @@ export default function ProfileScreen() {
             <AppText weight="bold" className="text-xs text-lime-accent">
               Recalcular
             </AppText>
-          </Pressable>
+          </ScalePressable>
         }
       />
 
@@ -237,9 +244,11 @@ export default function ProfileScreen() {
 
         <Button title="Guardar metas" onPress={handleSaveTargets} loading={saving} />
       </Card>
+      </BentoReveal>
 
+      <BentoReveal index={2}>
       <SectionHeader title="Recordatorios" />
-      <Pressable onPress={() => router.push('/reminders')}>
+      <ScalePressable onPress={() => router.push('/reminders')}>
         <Card className="mb-6 flex-row items-center gap-3.5 active:bg-surface-elevated">
           <View className="h-11 w-11 items-center justify-center rounded-full bg-amber-500/15">
             <Bell size={20} color="#FBBF24" />
@@ -262,9 +271,12 @@ export default function ProfileScreen() {
             <ChevronRight size={17} color="#FFFFFF" />
           </View>
         </Card>
-      </Pressable>
+      </ScalePressable>
+      </BentoReveal>
 
-      <Button title="Cerrar sesión" variant="outline" onPress={signOut} />
+      <BentoReveal index={3}>
+        <Button title="Cerrar sesión" variant="outline" onPress={signOut} />
+      </BentoReveal>
     </Screen>
   );
 }

@@ -1,7 +1,8 @@
 import React from 'react';
-import { ActivityIndicator, Pressable, type PressableProps } from 'react-native';
+import { ActivityIndicator, type PressableProps } from 'react-native';
 
 import { AppText } from '@/src/components/AppText';
+import { type HapticFeedbackType, ScalePressable } from '@/src/components/Motion';
 
 type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'danger';
 
@@ -9,6 +10,7 @@ interface ButtonProps extends Omit<PressableProps, 'children'> {
   title: string;
   variant?: ButtonVariant;
   loading?: boolean;
+  haptic?: HapticFeedbackType;
   className?: string;
 }
 
@@ -31,15 +33,18 @@ export function Button({
   variant = 'primary',
   loading = false,
   disabled,
+  haptic = 'light',
   className = '',
   ...props
 }: ButtonProps) {
   const isDisabled = disabled || loading;
 
   return (
-    <Pressable
+    <ScalePressable
       disabled={isDisabled}
-      className={`h-14 flex-row items-center justify-center rounded-full px-6 ${VARIANT_CONTAINER[variant]} ${isDisabled ? 'opacity-50' : ''} ${className}`}
+      haptic={haptic}
+      containerClassName={className}
+      className={`h-14 flex-row items-center justify-center rounded-full px-6 ${VARIANT_CONTAINER[variant]} ${isDisabled ? 'opacity-50' : ''}`}
       {...props}
     >
       {loading ? (
@@ -52,6 +57,6 @@ export function Button({
           {title}
         </AppText>
       )}
-    </Pressable>
+    </ScalePressable>
   );
 }

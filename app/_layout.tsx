@@ -111,12 +111,21 @@ function RootNavigator() {
       <Stack
         screenOptions={{
           headerShown: false,
+          animation: 'fade',
+          animationDuration: 220,
           contentStyle: { backgroundColor: '#0D0E10' },
         }}
       >
         <Stack.Screen name="(auth)" />
         <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="food/add" options={{ presentation: 'modal' }} />
+        <Stack.Screen
+          name="food/add"
+          options={{
+            presentation: 'modal',
+            animation: 'fade',
+            animationDuration: 220,
+          }}
+        />
         <Stack.Screen name="plans/[id]" />
         <Stack.Screen name="meals/[id]" />
         <Stack.Screen name="reminders" />

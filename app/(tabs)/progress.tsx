@@ -1,14 +1,15 @@
 import { useLocalSearchParams } from 'expo-router';
 import { Award, Flame, Plus, Scale, Trash2, TrendingDown, TrendingUp, X } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ActivityIndicator, Pressable, View } from 'react-native';
 
 import { AppText } from '@/src/components/AppText';
+import { BentoModal } from '@/src/components/BentoModal';
 import { Button } from '@/src/components/Button';
 import { Card } from '@/src/components/Card';
 import { DotCalendar } from '@/src/components/DotCalendar';
 import { Input } from '@/src/components/Input';
+import { BentoReveal, ScalePressable } from '@/src/components/Motion';
 import { Screen } from '@/src/components/Screen';
 import { WeeklyBars } from '@/src/components/WeeklyBars';
 import { WeightChart } from '@/src/components/WeightChart';
@@ -27,10 +28,10 @@ import {
   summarizeWeightTrend,
   type WeightRange,
 } from '@/src/features/goals/progressMath';
+import { hapticLight, hapticSelection, hapticSuccess } from '@/src/lib/haptics';
 
 export default function ProgressScreen() {
   const { profile } = useAuth();
-  const insets = useSafeAreaInsets();
   const params = useLocalSearchParams<{ openWeight?: string }>();
 
   const [range, setRange] = useState<WeightRange>('30d');
@@ -110,6 +111,7 @@ export default function ProgressScreen() {
         weight_kg: parsed,
         notes: notesInput.trim() || null,
       });
+      hapticSuccess();
       closeWeightModal();
     } catch (err) {
       setWeightError(
@@ -127,29 +129,32 @@ export default function ProgressScreen() {
 
   return (
     <Screen>
-      <View className="mb-5 flex-row items-center justify-between gap-3">
-        <View className="flex-1">
-          <AppText weight="extrabold" className="text-3xl text-white">
-            Progreso
-          </AppText>
-          <AppText className="mt-1 text-sm text-text-secondary">
-            Evolución de peso y adherencia a tus metas
-          </AppText>
-        </View>
+      <BentoReveal index={0}>
+        <View className="mb-5 flex-row items-center justify-between gap-3">
+          <View className="flex-1">
+            <AppText weight="extrabold" className="text-3xl text-white">
+              Progreso
+            </AppText>
+            <AppText className="mt-1 text-sm text-text-secondary">
+              Evolución de peso y adherencia a tus metas
+            </AppText>
+          </View>
 
-        <Pressable
-          accessibilityRole="button"
-          onPress={openWeightModal}
-          className="h-11 flex-row items-center gap-1.5 rounded-full bg-lime-accent px-4 active:bg-lime-pressed"
-        >
-          <Plus size={17} color="#0D0E10" strokeWidth={2.5} />
-          <AppText weight="bold" className="text-xs text-obsidian">
-            Peso
-          </AppText>
-        </Pressable>
-      </View>
+          <ScalePressable
+            accessibilityRole="button"
+            onPress={openWeightModal}
+            className="h-11 flex-row items-center gap-1.5 rounded-full bg-lime-accent px-4 active:bg-lime-pressed"
+          >
+            <Plus size={17} color="#0D0E10" strokeWidth={2.5} />
+            <AppText weight="bold" className="text-xs text-obsidian">
+              Peso
+            </AppText>
+          </ScalePressable>
+        </View>
+      </BentoReveal>
 
       {/* 2-Column Bento Row */}
+      <BentoReveal index={1}>
       <View className="mb-4 flex-row gap-3">
         <Card className="flex-1 justify-between">
           <View className="mb-4 flex-row items-center justify-between">
@@ -208,8 +213,10 @@ export default function ProgressScreen() {
           </View>
         </Card>
       </View>
+      </BentoReveal>
 
       {/* Weight Evolution Card */}
+      <BentoReveal index={2}>
       <Card className="mb-4 gap-4">
         <View className="flex-row items-center justify-between gap-2">
           <View>
@@ -235,7 +242,10 @@ export default function ProgressScreen() {
               return (
                 <Pressable
                   key={opt.key}
-                  onPress={() => setRange(opt.key)}
+                  onPress={() => {
+                    hapticSelection();
+                    setRange(opt.key);
+                  }}
                   className={`rounded-full px-3 py-1 ${
                     active ? 'bg-lime-accent' : ''
                   }`}
@@ -281,22 +291,27 @@ export default function ProgressScreen() {
                     {log.notes ? ` · ${log.notes}` : ''}
                   </AppText>
                 </View>
-                <Pressable
+                <ScalePressable
                   accessibilityRole="button"
                   accessibilityLabel="Eliminar registro de peso"
                   disabled={deleteWeightMutation.isPending}
-                  onPress={() => deleteWeightMutation.mutate(log.id)}
+                  onPress={() => {
+                    hapticLight();
+                    deleteWeightMutation.mutate(log.id);
+                  }}
                   className="h-8 w-8 items-center justify-center rounded-full bg-surface active:bg-rose-500/20"
                 >
                   <Trash2 size={14} color="#FB7185" />
-                </Pressable>
+                </ScalePressable>
               </View>
             ))}
           </View>
         ) : null}
       </Card>
+      </BentoReveal>
 
       {/* Dot-matrix Consistency Calendar */}
+      <BentoReveal index={3}>
       <Card className="mb-4 gap-4">
         <View className="flex-row items-center justify-between">
           <View>
@@ -315,8 +330,10 @@ export default function ProgressScreen() {
         </View>
         <DotCalendar months={calendarMonths} />
       </Card>
+      </BentoReveal>
 
       {/* Weekly Bars Card */}
+      <BentoReveal index={4}>
       <Card className="mb-4 gap-4">
         <View className="flex-row items-center justify-between">
           <View>
@@ -358,67 +375,57 @@ export default function ProgressScreen() {
           </View>
         </View>
       </Card>
+      </BentoReveal>
 
       {/* Log Weight Bottom Sheet */}
-      <Modal
+      <BentoModal
         visible={isWeightModalVisible}
-        transparent
-        animationType="slide"
-        onRequestClose={closeWeightModal}
+        onClose={closeWeightModal}
       >
-        <View className="flex-1 justify-end bg-black/75">
-          <Pressable className="flex-1" onPress={closeWeightModal} />
-          <View
-            style={{ paddingBottom: Math.max(insets.bottom, 20) }}
-            className="rounded-t-[32px] border-t border-border-subtle bg-surface px-5 pt-5"
-          >
-            <View className="mb-4 h-1 w-10 self-center rounded-full bg-border-subtle" />
-            <View className="mb-4 flex-row items-center justify-between">
-              <View>
-                <AppText weight="bold" className="text-xl text-white">
-                  Registrar peso de hoy
-                </AppText>
-                <AppText tabular className="mt-0.5 text-xs text-text-secondary">
-                  {toLocalISODate()}
-                </AppText>
-              </View>
-              <Pressable
-                onPress={closeWeightModal}
-                className="h-9 w-9 items-center justify-center rounded-full bg-surface-elevated"
-              >
-                <X size={18} color="#FFFFFF" />
-              </Pressable>
-            </View>
-
-            <View className="gap-3.5">
-              <Input
-                label="Peso corporal (kg)"
-                keyboardType="decimal-pad"
-                tabular
-                placeholder="Ej. 74.5"
-                value={weightInput}
-                onChangeText={setWeightInput}
-              />
-              <Input
-                label="Nota (opcional)"
-                placeholder="Ej. En ayunas"
-                value={notesInput}
-                onChangeText={setNotesInput}
-              />
-
-              {weightError ? (
-                <AppText className="text-xs text-rose-400">{weightError}</AppText>
-              ) : null}
-
-              <Button
-                title="Guardar peso"
-                onPress={handleSaveWeight}
-                loading={upsertWeightMutation.isPending}
-              />
-            </View>
+        <View className="mb-4 flex-row items-center justify-between">
+          <View>
+            <AppText weight="bold" className="text-xl text-white">
+              Registrar peso de hoy
+            </AppText>
+            <AppText tabular className="mt-0.5 text-xs text-text-secondary">
+              {toLocalISODate()}
+            </AppText>
           </View>
+          <ScalePressable
+            onPress={closeWeightModal}
+            className="h-9 w-9 items-center justify-center rounded-full bg-surface-elevated"
+          >
+            <X size={18} color="#FFFFFF" />
+          </ScalePressable>
         </View>
-      </Modal>
+
+        <View className="gap-3.5">
+          <Input
+            label="Peso corporal (kg)"
+            keyboardType="decimal-pad"
+            tabular
+            placeholder="Ej. 74.5"
+            value={weightInput}
+            onChangeText={setWeightInput}
+          />
+          <Input
+            label="Nota (opcional)"
+            placeholder="Ej. En ayunas"
+            value={notesInput}
+            onChangeText={setNotesInput}
+          />
+
+          {weightError ? (
+            <AppText className="text-xs text-rose-400">{weightError}</AppText>
+          ) : null}
+
+          <Button
+            title="Guardar peso"
+            onPress={handleSaveWeight}
+            loading={upsertWeightMutation.isPending}
+          />
+        </View>
+      </BentoModal>
     </Screen>
   );
 }

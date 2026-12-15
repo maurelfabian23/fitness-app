@@ -60,7 +60,7 @@ export default function RegisterScreen() {
   };
 
   return (
-    <Screen keyboardAvoiding contentClassName="flex-grow justify-center pb-8">
+    <Screen keyboardAvoiding animateEntrance contentClassName="flex-grow justify-center pb-8">
       <View className="mb-8 items-center">
         <View className="mb-4 h-16 w-16 items-center justify-center rounded-full bg-lime-accent">
           <UserPlus size={28} color="#0D0E10" />

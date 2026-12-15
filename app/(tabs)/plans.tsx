@@ -9,13 +9,14 @@ import {
   X,
 } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ActivityIndicator, Pressable, View } from 'react-native';
 
 import { AppText } from '@/src/components/AppText';
+import { BentoModal } from '@/src/components/BentoModal';
 import { Button } from '@/src/components/Button';
 import { Card } from '@/src/components/Card';
 import { Input } from '@/src/components/Input';
+import { BentoReveal, ScalePressable } from '@/src/components/Motion';
 import { Screen } from '@/src/components/Screen';
 import { toLocalISODate } from '@/src/features/diet/nutrition';
 import type { CustomMealWithDetails } from '@/src/features/diet/plansApi';
@@ -30,13 +31,13 @@ import {
 } from '@/src/features/diet/plansHooks';
 import { scaleCustomMealTotals } from '@/src/features/diet/plansMath';
 import { MEAL_TYPE_LABELS, MEAL_TYPE_ORDER } from '@/src/features/diet/types';
+import { hapticSelection, hapticSuccess } from '@/src/lib/haptics';
 import type { MealType } from '@/src/types/database';
 
 type PlansTab = 'plans' | 'meals';
 
 export default function PlansScreen() {
   const router = useRouter();
-  const insets = useSafeAreaInsets();
   const todayISO = toLocalISODate();
 
   const [activeTab, setActiveTab] = useState<PlansTab>('plans');
@@ -92,6 +93,7 @@ export default function PlansScreen() {
           description: newDesc.trim() || null,
           is_active: setAsActive,
         });
+        hapticSuccess();
         setCreateVisible(false);
         router.push({ pathname: '/plans/[id]', params: { id: created.id } });
       } else {
@@ -99,6 +101,7 @@ export default function PlansScreen() {
           name: newName,
           description: newDesc.trim() || null,
         });
+        hapticSuccess();
         setCreateVisible(false);
         router.push({ pathname: '/meals/[id]', params: { id: created.id } });
       }
@@ -113,6 +116,7 @@ export default function PlansScreen() {
     setBanner(null);
     try {
       const count = await applyPlanMutation.mutateAsync(planId);
+      hapticSuccess();
       setBanner({
         type: 'success',
         text: `Plan "${planName}" aplicado a Hoy (${count} elementos pendientes por marcar).`,
@@ -132,6 +136,7 @@ export default function PlansScreen() {
         id: planId,
         is_active: !currentlyActive,
       });
+      hapticSelection();
     } catch (err) {
       setBanner({
         type: 'error',
@@ -161,6 +166,7 @@ export default function PlansScreen() {
         servings: parsedServings,
       });
       const loggedName = loggingMeal.name;
+      hapticSuccess();
       setLoggingMeal(null);
       setBanner({
         type: 'success',
@@ -176,60 +182,66 @@ export default function PlansScreen() {
   return (
     <Screen>
       {/* Header */}
-      <View className="mb-5 flex-row items-center justify-between gap-3">
-        <View className="flex-1">
-          <AppText weight="extrabold" className="text-3xl text-white">
-            Planes y Platos
-          </AppText>
-          <AppText className="mt-1 text-sm text-text-secondary">
-            Plantillas de dieta y comidas frecuentes
-          </AppText>
-        </View>
+      <BentoReveal index={0}>
+        <View className="mb-5 flex-row items-center justify-between gap-3">
+          <View className="flex-1">
+            <AppText weight="extrabold" className="text-3xl text-white">
+              Planes y Platos
+            </AppText>
+            <AppText className="mt-1 text-sm text-text-secondary">
+              Plantillas de dieta y comidas frecuentes
+            </AppText>
+          </View>
 
-        <Pressable
-          accessibilityRole="button"
-          onPress={openCreateModal}
-          className="h-11 flex-row items-center gap-1.5 rounded-full bg-lime-accent px-4 active:bg-lime-pressed"
-        >
-          <Plus size={18} color="#0D0E10" strokeWidth={2.5} />
-          <AppText weight="bold" className="text-xs text-obsidian">
-            {activeTab === 'plans' ? 'Nuevo plan' : 'Nuevo plato'}
-          </AppText>
-        </Pressable>
-      </View>
+          <ScalePressable
+            accessibilityRole="button"
+            onPress={openCreateModal}
+            className="h-11 flex-row items-center gap-1.5 rounded-full bg-lime-accent px-4 active:bg-lime-pressed"
+          >
+            <Plus size={18} color="#0D0E10" strokeWidth={2.5} />
+            <AppText weight="bold" className="text-xs text-obsidian">
+              {activeTab === 'plans' ? 'Nuevo plan' : 'Nuevo plato'}
+            </AppText>
+          </ScalePressable>
+        </View>
+      </BentoReveal>
 
       {/* Pill Segmented Control */}
-      <View className="mb-5 flex-row gap-2.5">
-        {(
-          [
-            { key: 'plans', label: 'Planes de Dieta' },
-            { key: 'meals', label: 'Platos Frecuentes' },
-          ] as const
-        ).map((tab) => {
-          const active = activeTab === tab.key;
-          return (
-            <Pressable
-              key={tab.key}
-              onPress={() => {
-                setBanner(null);
-                setActiveTab(tab.key);
-              }}
-              className={`flex-1 items-center rounded-full border py-3 ${
-                active
-                  ? 'border-lime-accent bg-lime-accent'
-                  : 'border-border-subtle bg-surface'
-              }`}
-            >
-              <AppText
-                weight="bold"
-                className={`text-sm ${active ? 'text-obsidian' : 'text-text-secondary'}`}
+      <BentoReveal index={1}>
+        <View className="mb-5 flex-row gap-2.5">
+          {(
+            [
+              { key: 'plans', label: 'Planes de Dieta' },
+              { key: 'meals', label: 'Platos Frecuentes' },
+            ] as const
+          ).map((tab) => {
+            const active = activeTab === tab.key;
+            return (
+              <ScalePressable
+                key={tab.key}
+                containerClassName="flex-1"
+                haptic="selection"
+                onPress={() => {
+                  setBanner(null);
+                  setActiveTab(tab.key);
+                }}
+                className={`items-center rounded-full border py-3 ${
+                  active
+                    ? 'border-lime-accent bg-lime-accent'
+                    : 'border-border-subtle bg-surface'
+                }`}
               >
-                {tab.label}
-              </AppText>
-            </Pressable>
-          );
-        })}
-      </View>
+                <AppText
+                  weight="bold"
+                  className={`text-sm ${active ? 'text-obsidian' : 'text-text-secondary'}`}
+                >
+                  {tab.label}
+                </AppText>
+              </ScalePressable>
+            );
+          })}
+        </View>
+      </BentoReveal>
 
       {banner ? (
         <View
@@ -281,9 +293,9 @@ export default function PlansScreen() {
           </Card>
         ) : (
           <View className="gap-3">
-            {plansQuery.data?.map((plan) => (
+            {plansQuery.data?.map((plan, idx) => (
+              <BentoReveal key={plan.id} index={2 + idx}>
               <Card
-                key={plan.id}
                 variant={plan.is_active ? 'accent' : 'default'}
                 className="gap-3"
               >
@@ -369,6 +381,7 @@ export default function PlansScreen() {
                   </Pressable>
                 </View>
               </Card>
+              </BentoReveal>
             ))}
           </View>
         )
@@ -403,8 +416,9 @@ export default function PlansScreen() {
           </Card>
         ) : (
           <View className="gap-3">
-            {mealsQuery.data?.map((meal) => (
-              <Card key={meal.id} className="gap-3">
+            {mealsQuery.data?.map((meal, idx) => (
+              <BentoReveal key={meal.id} index={2 + idx}>
+              <Card className="gap-3">
                 <Pressable
                   onPress={() =>
                     router.push({ pathname: '/meals/[id]', params: { id: meal.id } })
@@ -475,227 +489,211 @@ export default function PlansScreen() {
                   </Pressable>
                 </View>
               </Card>
+              </BentoReveal>
             ))}
           </View>
         )
       ) : null}
 
       {/* Create Plan / Meal Modal */}
-      <Modal
+      <BentoModal
         visible={createVisible}
-        transparent
-        animationType="slide"
-        onRequestClose={() => setCreateVisible(false)}
+        onClose={() => setCreateVisible(false)}
       >
-        <View className="flex-1 justify-end bg-black/75">
-          <Pressable className="flex-1" onPress={() => setCreateVisible(false)} />
-          <View
-            style={{ paddingBottom: Math.max(insets.bottom, 20) }}
-            className="rounded-t-[32px] border-t border-border-subtle bg-surface px-5 pt-5"
+        <View className="mb-4 flex-row items-center justify-between">
+          <AppText weight="bold" className="text-xl text-white">
+            {activeTab === 'plans'
+              ? 'Nuevo plan de dieta'
+              : 'Nuevo plato frecuente'}
+          </AppText>
+          <ScalePressable
+            onPress={() => setCreateVisible(false)}
+            className="h-9 w-9 items-center justify-center rounded-full bg-surface-elevated"
           >
-            <View className="mb-4 h-1 w-10 self-center rounded-full bg-border-subtle" />
-            <View className="mb-4 flex-row items-center justify-between">
-              <AppText weight="bold" className="text-xl text-white">
-                {activeTab === 'plans'
-                  ? 'Nuevo plan de dieta'
-                  : 'Nuevo plato frecuente'}
-              </AppText>
-              <Pressable
-                onPress={() => setCreateVisible(false)}
-                className="h-9 w-9 items-center justify-center rounded-full bg-surface-elevated"
-              >
-                <X size={18} color="#FFFFFF" />
-              </Pressable>
-            </View>
-
-            <View className="gap-3.5">
-              <Input
-                label="Nombre"
-                placeholder={
-                  activeTab === 'plans'
-                    ? 'Ej. Definición - Día de entreno'
-                    : 'Ej. Avena proteica con banano'
-                }
-                value={newName}
-                onChangeText={setNewName}
-              />
-              <Input
-                label="Descripción (opcional)"
-                placeholder="Notas breves o momento ideal"
-                value={newDesc}
-                onChangeText={setNewDesc}
-              />
-
-              {activeTab === 'plans' ? (
-                <Pressable
-                  onPress={() => setSetAsActive((prev) => !prev)}
-                  className="flex-row items-center justify-between rounded-2xl border border-border-subtle bg-surface-elevated px-4 py-3"
-                >
-                  <AppText weight="medium" className="text-sm text-white">
-                    Marcar como plan activo
-                  </AppText>
-                  <View
-                    className={`h-6 w-6 items-center justify-center rounded-full border ${
-                      setAsActive
-                        ? 'border-lime-accent bg-lime-accent'
-                        : 'border-border-subtle bg-surface'
-                    }`}
-                  >
-                    {setAsActive ? (
-                      <Check size={14} color="#0D0E10" strokeWidth={3} />
-                    ) : null}
-                  </View>
-                </Pressable>
-              ) : null}
-
-              {createError ? (
-                <AppText className="text-xs text-rose-400">{createError}</AppText>
-              ) : null}
-
-              <Button
-                title="Crear y agregar alimentos"
-                onPress={handleCreate}
-                loading={createPlanMutation.isPending || createMealMutation.isPending}
-              />
-            </View>
-          </View>
+            <X size={18} color="#FFFFFF" />
+          </ScalePressable>
         </View>
-      </Modal>
+
+        <View className="gap-3.5">
+          <Input
+            label="Nombre"
+            placeholder={
+              activeTab === 'plans'
+                ? 'Ej. Definición - Día de entreno'
+                : 'Ej. Avena proteica con banano'
+            }
+            value={newName}
+            onChangeText={setNewName}
+          />
+          <Input
+            label="Descripción (opcional)"
+            placeholder="Notas breves o momento ideal"
+            value={newDesc}
+            onChangeText={setNewDesc}
+          />
+
+          {activeTab === 'plans' ? (
+            <Pressable
+              onPress={() => {
+                hapticSelection();
+                setSetAsActive((prev) => !prev);
+              }}
+              className="flex-row items-center justify-between rounded-2xl border border-border-subtle bg-surface-elevated px-4 py-3"
+            >
+              <AppText weight="medium" className="text-sm text-white">
+                Marcar como plan activo
+              </AppText>
+              <View
+                className={`h-6 w-6 items-center justify-center rounded-full border ${
+                  setAsActive
+                    ? 'border-lime-accent bg-lime-accent'
+                    : 'border-border-subtle bg-surface'
+                }`}
+              >
+                {setAsActive ? (
+                  <Check size={14} color="#0D0E10" strokeWidth={3} />
+                ) : null}
+              </View>
+            </Pressable>
+          ) : null}
+
+          {createError ? (
+            <AppText className="text-xs text-rose-400">{createError}</AppText>
+          ) : null}
+
+          <Button
+            title="Crear y agregar alimentos"
+            onPress={handleCreate}
+            loading={createPlanMutation.isPending || createMealMutation.isPending}
+          />
+        </View>
+      </BentoModal>
 
       {/* Quick-Log Custom Meal Modal */}
-      <Modal
+      <BentoModal
         visible={Boolean(loggingMeal)}
-        transparent
-        animationType="slide"
-        onRequestClose={() => setLoggingMeal(null)}
+        onClose={() => setLoggingMeal(null)}
       >
-        <View className="flex-1 justify-end bg-black/75">
-          <Pressable className="flex-1" onPress={() => setLoggingMeal(null)} />
-          <View
-            style={{ paddingBottom: Math.max(insets.bottom, 20) }}
-            className="rounded-t-[32px] border-t border-border-subtle bg-surface px-5 pt-5"
-          >
-            <View className="mb-4 h-1 w-10 self-center rounded-full bg-border-subtle" />
-            <View className="mb-4 flex-row items-start justify-between gap-3">
-              <View className="flex-1">
-                <AppText weight="bold" className="text-lg text-white">
-                  {loggingMeal?.name}
-                </AppText>
-                <AppText className="mt-0.5 text-xs text-text-secondary">
-                  Registrar en Hoy
-                </AppText>
-              </View>
-              <Pressable
-                onPress={() => setLoggingMeal(null)}
-                className="h-9 w-9 items-center justify-center rounded-full bg-surface-elevated"
-              >
-                <X size={18} color="#FFFFFF" />
-              </Pressable>
-            </View>
-
-            <View className="mb-4 flex-row flex-wrap gap-2">
-              {MEAL_TYPE_ORDER.map((type) => {
-                const active = logMealType === type;
-                return (
-                  <Pressable
-                    key={type}
-                    onPress={() => setLogMealType(type)}
-                    className={`rounded-full border px-3 py-1.5 ${
-                      active
-                        ? 'border-lime-accent bg-lime-accent/15'
-                        : 'border-border-subtle bg-surface-elevated'
-                    }`}
-                  >
-                    <AppText
-                      weight={active ? 'bold' : 'medium'}
-                      className={`text-xs ${
-                        active ? 'text-lime-accent' : 'text-text-secondary'
-                      }`}
-                    >
-                      {MEAL_TYPE_LABELS[type].split(' / ')[0]}
-                    </AppText>
-                  </Pressable>
-                );
-              })}
-            </View>
-
-            <Input
-              label="Porciones"
-              keyboardType="decimal-pad"
-              tabular
-              value={servingsInput}
-              onChangeText={setServingsInput}
-            />
-
-            <View className="mt-3 flex-row gap-2">
-              {['0.5', '1', '1.5', '2'].map((preset) => {
-                const active = servingsInput.replace(',', '.') === preset;
-                return (
-                  <Pressable
-                    key={preset}
-                    onPress={() => setServingsInput(preset)}
-                    className={`rounded-full border px-3.5 py-1.5 ${
-                      active
-                        ? 'border-lime-accent bg-lime-accent/15'
-                        : 'border-border-subtle bg-surface-elevated'
-                    }`}
-                  >
-                    <AppText
-                      weight="semibold"
-                      tabular
-                      className={`text-xs ${
-                        active ? 'text-lime-accent' : 'text-text-secondary'
-                      }`}
-                    >
-                      {preset}x
-                    </AppText>
-                  </Pressable>
-                );
-              })}
-            </View>
-
-            {scaledMealPreview ? (
-              <View className="mt-4 flex-row justify-between rounded-2xl border border-border-subtle bg-surface-elevated p-4">
-                <View className="items-center">
-                  <AppText weight="extrabold" tabular className="text-lg text-lime-accent">
-                    {Math.round(scaledMealPreview.kcal)}
-                  </AppText>
-                  <AppText className="text-[11px] text-text-secondary">kcal</AppText>
-                </View>
-                <View className="items-center">
-                  <AppText weight="bold" tabular className="text-lg text-white">
-                    {scaledMealPreview.protein_g}g
-                  </AppText>
-                  <AppText className="text-[11px] text-sky-400">Proteína</AppText>
-                </View>
-                <View className="items-center">
-                  <AppText weight="bold" tabular className="text-lg text-white">
-                    {scaledMealPreview.carbs_g}g
-                  </AppText>
-                  <AppText className="text-[11px] text-amber-400">Carbs</AppText>
-                </View>
-                <View className="items-center">
-                  <AppText weight="bold" tabular className="text-lg text-white">
-                    {scaledMealPreview.fat_g}g
-                  </AppText>
-                  <AppText className="text-[11px] text-rose-400">Grasas</AppText>
-                </View>
-              </View>
-            ) : null}
-
-            {logError ? (
-              <AppText className="mt-3 text-xs text-rose-400">{logError}</AppText>
-            ) : null}
-
-            <Button
-              className="mt-5"
-              title="Registrar en Hoy"
-              onPress={handleConfirmLogMeal}
-              loading={logCustomMealMutation.isPending}
-            />
+        <View className="mb-4 flex-row items-start justify-between gap-3">
+          <View className="flex-1">
+            <AppText weight="bold" className="text-lg text-white">
+              {loggingMeal?.name}
+            </AppText>
+            <AppText className="mt-0.5 text-xs text-text-secondary">
+              Registrar en Hoy
+            </AppText>
           </View>
+          <ScalePressable
+            onPress={() => setLoggingMeal(null)}
+            className="h-9 w-9 items-center justify-center rounded-full bg-surface-elevated"
+          >
+            <X size={18} color="#FFFFFF" />
+          </ScalePressable>
         </View>
-      </Modal>
+
+        <View className="mb-4 flex-row flex-wrap gap-2">
+          {MEAL_TYPE_ORDER.map((type) => {
+            const active = logMealType === type;
+            return (
+              <ScalePressable
+                key={type}
+                haptic="selection"
+                onPress={() => setLogMealType(type)}
+                className={`rounded-full border px-3 py-1.5 ${
+                  active
+                    ? 'border-lime-accent bg-lime-accent/15'
+                    : 'border-border-subtle bg-surface-elevated'
+                }`}
+              >
+                <AppText
+                  weight={active ? 'bold' : 'medium'}
+                  className={`text-xs ${
+                    active ? 'text-lime-accent' : 'text-text-secondary'
+                  }`}
+                >
+                  {MEAL_TYPE_LABELS[type].split(' / ')[0]}
+                </AppText>
+              </ScalePressable>
+            );
+          })}
+        </View>
+
+        <Input
+          label="Porciones"
+          keyboardType="decimal-pad"
+          tabular
+          value={servingsInput}
+          onChangeText={setServingsInput}
+        />
+
+        <View className="mt-3 flex-row gap-2">
+          {['0.5', '1', '1.5', '2'].map((preset) => {
+            const active = servingsInput.replace(',', '.') === preset;
+            return (
+              <ScalePressable
+                key={preset}
+                haptic="selection"
+                onPress={() => setServingsInput(preset)}
+                className={`rounded-full border px-3.5 py-1.5 ${
+                  active
+                    ? 'border-lime-accent bg-lime-accent/15'
+                    : 'border-border-subtle bg-surface-elevated'
+                }`}
+              >
+                <AppText
+                  weight="semibold"
+                  tabular
+                  className={`text-xs ${
+                    active ? 'text-lime-accent' : 'text-text-secondary'
+                  }`}
+                >
+                  {preset}x
+                </AppText>
+              </ScalePressable>
+            );
+          })}
+        </View>
+
+        {scaledMealPreview ? (
+          <View className="mt-4 flex-row justify-between rounded-2xl border border-border-subtle bg-surface-elevated p-4">
+            <View className="items-center">
+              <AppText weight="extrabold" tabular className="text-lg text-lime-accent">
+                {Math.round(scaledMealPreview.kcal)}
+              </AppText>
+              <AppText className="text-[11px] text-text-secondary">kcal</AppText>
+            </View>
+            <View className="items-center">
+              <AppText weight="bold" tabular className="text-lg text-white">
+                {scaledMealPreview.protein_g}g
+              </AppText>
+              <AppText className="text-[11px] text-sky-400">Proteína</AppText>
+            </View>
+            <View className="items-center">
+              <AppText weight="bold" tabular className="text-lg text-white">
+                {scaledMealPreview.carbs_g}g
+              </AppText>
+              <AppText className="text-[11px] text-amber-400">Carbs</AppText>
+            </View>
+            <View className="items-center">
+              <AppText weight="bold" tabular className="text-lg text-white">
+                {scaledMealPreview.fat_g}g
+              </AppText>
+              <AppText className="text-[11px] text-rose-400">Grasas</AppText>
+            </View>
+          </View>
+        ) : null}
+
+        {logError ? (
+          <AppText className="mt-3 text-xs text-rose-400">{logError}</AppText>
+        ) : null}
+
+        <Button
+          className="mt-5"
+          title="Registrar en Hoy"
+          onPress={handleConfirmLogMeal}
+          loading={logCustomMealMutation.isPending}
+        />
+      </BentoModal>
     </Screen>
   );
 }
