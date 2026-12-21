@@ -10,6 +10,7 @@ import Animated, {
 import Svg, { Circle } from 'react-native-svg';
 
 import { EASE_OUT_ORGANIC } from '@/src/lib/motion';
+import { useAppTheme } from '@/src/theme/ThemeProvider';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
@@ -30,6 +31,7 @@ interface AnimatedRingProps {
   radius: number;
   strokeWidth: number;
   color: string;
+  trackColor: string;
   pct: number;
   index: number;
 }
@@ -39,6 +41,7 @@ function AnimatedRing({
   radius,
   strokeWidth,
   color,
+  trackColor,
   pct,
   index,
 }: AnimatedRingProps) {
@@ -86,7 +89,7 @@ function AnimatedRing({
         cx={center}
         cy={center}
         r={radius}
-        stroke="#2A2C34"
+        stroke={trackColor}
         strokeWidth={strokeWidth}
         fill="none"
       />
@@ -113,6 +116,7 @@ export function ActivityRings({
   waterPct = 0,
   size = 116,
 }: ActivityRingsProps) {
+  const { colors } = useAppTheme();
   const center = size / 2;
   const strokeWidth = 9;
   const gap = 4;
@@ -121,17 +125,17 @@ export function ActivityRings({
     {
       radius: center - strokeWidth / 2 - 2,
       pct: clampPct(caloriesPct),
-      color: '#D2FF57',
+      color: colors.accent,
     },
     {
       radius: center - strokeWidth / 2 - 2 - (strokeWidth + gap),
       pct: clampPct(proteinPct),
-      color: '#38BDF8',
+      color: colors.protein,
     },
     {
       radius: center - strokeWidth / 2 - 2 - (strokeWidth + gap) * 2,
       pct: clampPct(waterPct),
-      color: '#60A5FA',
+      color: colors.water,
     },
   ];
 
@@ -145,6 +149,7 @@ export function ActivityRings({
             radius={ring.radius}
             strokeWidth={strokeWidth}
             color={ring.color}
+            trackColor={colors.borderSubtle}
             pct={ring.pct}
             index={idx}
           />

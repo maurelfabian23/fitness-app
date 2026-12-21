@@ -3,7 +3,7 @@
 Mobile fitness app (Spanish UI) starting with a **hybrid diet & goals module** (flexible macro logging + reusable diet plans, hydration, weight tracking, reminders), structured to plug in a **workouts module** in Phase 2.
 
 ## Current Status
-- **Completed (v1 Diet & Goals MVP — Sprints 1–4 + AI Photo Scanner):** Auth + Onboarding (Mifflin-St Jeor), Dark Bento redesign, Supabase schema + RLS + seed (`iakjyuwzxeuywyedruuo`), live Hoy dashboard + food catalog/Open Food Facts/copy yesterday, custom meals + diet plans + apply plan to Hoy, weight trend charts + adherence calendar/weekly bars, local reminders (`expo-notifications`), and AI meal photo scanner (`scan-food-photo` Edge Function -> Gemini 3.5 Flash-Lite).
+- **Completed (v1 Diet & Goals MVP — Sprints 1–4 + AI Photo Scanner + Settings & Dynamic Bento):** Auth + Onboarding (Mifflin-St Jeor), Dual Bento theme (Dark/Light/System + customizable accent with auto-contrast), customizable Bento Grid (`Hoy` and `Progreso`), `/settings` screen with hybrid `AsyncStorage` + Supabase (`profiles.ui_preferences`) persistence, Supabase schema + RLS + seed (`iakjyuwzxeuywyedruuo`), live Hoy dashboard + food catalog/Open Food Facts/copy yesterday, custom meals + diet plans + apply plan to Hoy, weight trend charts + adherence calendar/weekly bars, local reminders (`expo-notifications`), and AI meal photo scanner (`scan-food-photo` Edge Function -> Gemini 3.5 Flash-Lite).
 - **Next:** v1.1 (Development Build, barcode scanner, Google Sign-In) or Phase 2 (Workouts module in `src/features/workouts/`).
 
 ## Stack & Commands
@@ -26,14 +26,15 @@ npx expo-doctor          # Validate SDK & config after dep changes
   - `food/`: `add` (catalog, custom meals, Open Food Facts search, custom food creation), `scan` (AI photo scanner -> daily log / custom meal / diet plan)
   - `plans/[id]`, `meals/[id]` (diet plan & custom meal editors)
   - `reminders` (local reminders CRUD + `expo-notifications` scheduling)
-- `src/features/` — Domain modules (`auth`, `diet`, `goals`, `reminders`, `workouts` placeholder). Business logic, Supabase queries, and hooks live here.
-- `src/components/` — Reusable Dark Bento UI kit (`AppText`, `Screen`, `Card`, `Button`, `Input`, `ProgressBar`, `ActivityRings`, `DotCalendar`, `WeeklyBars`, `WeightChart`, `SectionHeader`, `SetupBanner`).
+  - `settings` (theme mode, accent color presets/HEX, customizable Bento grid for Hoy/Progreso)
+- `src/features/` — Domain modules (`auth`, `diet`, `goals`, `reminders`, `settings`, `workouts` placeholder). Business logic, Supabase queries, and hooks live here.
+- `src/components/` — Reusable Bento UI kit (`AppText`, `Screen`, `Card`, `BentoGrid`, `BentoModal`, `Button`, `Input`, `ProgressBar`, `ActivityRings`, `DotCalendar`, `WeeklyBars`, `WeightChart`, `SectionHeader`, `SetupBanner`).
 - `src/lib/` — Singletons & API clients (`supabase.ts`, `queryClient.ts`, `openFoodFacts.ts`, `notifications.ts`).
 - `src/types/database.ts` — TypeScript types mirroring Postgres tables.
 - `supabase/` — `migrations/`, idempotent `seed.sql` (10 RLS-protected tables: `profiles`, `foods`, `custom_meals`, `custom_meal_items`, `diet_plans`, `diet_plan_items`, `daily_logs`, `daily_log_items`, `weight_logs`, `reminders`), and `functions/scan-food-photo` (JWT-verified Edge Function calling Gemini 3.5 Flash-Lite with `GEMINI_API_KEY` server secret).
 
 ## Non-Negotiable Guardrails
-- **Design lock:** Dark-only (`obsidian #0D0E10`, `surface #191A1F`, `lime-accent #D2FF57`). Always use `AppText` / `AppTextInput` (`Plus Jakarta Sans`) with `weight="..."` — **never** raw `Text`/`TextInput` or `fontWeight`. Use `tabular` for all numeric values.
+- **Design tokens:** Dual Bento theme (`dark` / `light` / `system`) with dynamic accent CSS vars (`bg-obsidian`, `bg-surface`, `bg-surface-elevated`, `border-border-subtle`, `bg-lime-accent`, `text-text-primary`, `text-accent-fg`, `text-on-accent`). Always use `useAppTheme()` for SVG/icon/nav hex colors (never hardcode `#D2FF57`, `#FFFFFF`, or `#0D0E10` in UI). Apply `style={themeVars}` inside any React Native `<Modal>`. Always use `AppText` / `AppTextInput` (`Plus Jakarta Sans`) with `weight="..."` — **never** raw `Text`/`TextInput` or `fontWeight`. Use `tabular` for all numeric values.
 - **Security:** Client uses only `EXPO_PUBLIC_SUPABASE_URL` + `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in untracked `.env`. Every `public` table requires RLS with `to authenticated` and `(select auth.uid())`.
 - **Expo Go & CNG:** Keep v1 compatible with Expo Go; never create/edit `ios/` or `android/` manually. Verify Expo SDK 58 docs (`https://docs.expo.dev/versions/v58.0.0/`) instead of relying on memory.
 

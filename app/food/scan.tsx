@@ -15,6 +15,7 @@ import React, { useMemo, useState } from 'react';
 import { Image, Pressable, ScrollView, View } from 'react-native';
 
 import { AppText } from '@/src/components/AppText';
+import { useAppTheme } from '@/src/theme/ThemeProvider';
 import { BentoModal } from '@/src/components/BentoModal';
 import { Button } from '@/src/components/Button';
 import { Card } from '@/src/components/Card';
@@ -55,7 +56,7 @@ const CONFIDENCE_BADGE: Record<
   high: {
     label: 'Confianza alta',
     containerClass: 'border-lime-accent/30 bg-lime-accent/15',
-    textClass: 'text-lime-accent',
+    textClass: 'text-accent-fg',
   },
   medium: {
     label: 'Confianza media',
@@ -94,6 +95,7 @@ function parsePositiveNum(raw: string): number {
 }
 
 export default function ScanFoodScreen() {
+  const { colors } = useAppTheme();
   const router = useRouter();
   const params = useLocalSearchParams<{
     date?: string;
@@ -417,12 +419,12 @@ export default function ScanFoodScreen() {
           onPress={() => router.back()}
           className="h-11 w-11 items-center justify-center rounded-full border border-border-subtle bg-surface"
         >
-          <ArrowLeft size={20} color="#FFFFFF" />
+          <ArrowLeft size={20} color={colors.textPrimary} />
         </ScalePressable>
         <View className="flex-1 items-center px-3">
           <View className="flex-row items-center gap-1.5">
-            <Sparkles size={16} color="#D2FF57" />
-            <AppText weight="bold" className="text-lg text-white">
+            <Sparkles size={16} color={colors.accentFg} />
+            <AppText weight="bold" className="text-lg text-text-primary">
               Escáner IA
             </AppText>
           </View>
@@ -438,9 +440,9 @@ export default function ScanFoodScreen() {
         <View className="gap-4">
           <Card variant="accent" className="gap-3">
             <View className="h-12 w-12 items-center justify-center rounded-2xl bg-lime-accent/15">
-              <Camera size={24} color="#D2FF57" />
+              <Camera size={24} color={colors.accentFg} />
             </View>
-            <AppText weight="extrabold" className="text-xl text-white">
+            <AppText weight="extrabold" className="text-xl text-text-primary">
               Escanea tu comida en segundos
             </AppText>
             <AppText className="text-sm leading-5 text-text-secondary">
@@ -455,8 +457,8 @@ export default function ScanFoodScreen() {
               onPress={() => pickImage('camera')}
               className="items-center justify-center gap-2.5 rounded-3xl border border-lime-accent/40 bg-lime-accent p-5 active:bg-lime-pressed"
             >
-              <Camera size={26} color="#0D0E10" />
-              <AppText weight="bold" className="text-sm text-obsidian">
+              <Camera size={26} color={colors.onAccent} />
+              <AppText weight="bold" className="text-sm text-on-accent">
                 Tomar foto
               </AppText>
             </ScalePressable>
@@ -466,8 +468,8 @@ export default function ScanFoodScreen() {
               onPress={() => pickImage('library')}
               className="items-center justify-center gap-2.5 rounded-3xl border border-border-subtle bg-surface p-5 active:bg-surface-elevated"
             >
-              <ImageIcon size={26} color="#FFFFFF" />
-              <AppText weight="bold" className="text-sm text-white">
+              <ImageIcon size={26} color={colors.textPrimary} />
+              <AppText weight="bold" className="text-sm text-text-primary">
                 Elegir de galería
               </AppText>
             </ScalePressable>
@@ -480,7 +482,7 @@ export default function ScanFoodScreen() {
           ) : null}
 
           <Card className="gap-2">
-            <AppText weight="bold" className="text-sm text-white">
+            <AppText weight="bold" className="text-sm text-text-primary">
               Consejos para una mejor estimación
             </AppText>
             <AppText className="text-xs leading-5 text-text-secondary">
@@ -606,7 +608,7 @@ export default function ScanFoodScreen() {
             {/* Totals Row */}
             <View className="flex-row justify-between rounded-2xl border border-border-subtle bg-obsidian/70 px-4 py-3">
               <View>
-                <AppText weight="extrabold" tabular className="text-2xl text-lime-accent">
+                <AppText weight="extrabold" tabular className="text-2xl text-accent-fg">
                   {Math.round(totals.kcal)}
                 </AppText>
                 <AppText className="text-[11px] text-text-secondary">kcal</AppText>
@@ -653,7 +655,7 @@ export default function ScanFoodScreen() {
                         weight="bold"
                         tabular
                         className={`text-xs ${
-                          active ? 'text-obsidian' : 'text-text-secondary'
+                          active ? 'text-on-accent' : 'text-text-secondary'
                         }`}
                       >
                         {mult}x
@@ -669,7 +671,7 @@ export default function ScanFoodScreen() {
           <Card className="gap-3">
             <View className="flex-row items-center justify-between">
               <View>
-                <AppText weight="bold" className="text-base text-white">
+                <AppText weight="bold" className="text-base text-text-primary">
                   Alimentos detectados ({items.length})
                 </AppText>
                 <AppText className="text-xs text-text-secondary">
@@ -680,8 +682,8 @@ export default function ScanFoodScreen() {
                 onPress={openAddManualModal}
                 className="flex-row items-center gap-1 rounded-full bg-surface-elevated px-3 py-1.5"
               >
-                <Plus size={14} color="#D2FF57" />
-                <AppText weight="semibold" className="text-xs text-lime-accent">
+                <Plus size={14} color={colors.accentFg} />
+                <AppText weight="semibold" className="text-xs text-accent-fg">
                   Añadir
                 </AppText>
               </ScalePressable>
@@ -707,12 +709,12 @@ export default function ScanFoodScreen() {
                       <View className="flex-row items-center gap-1.5">
                         <AppText
                           weight="semibold"
-                          className="text-sm text-white"
+                          className="text-sm text-text-primary"
                           numberOfLines={1}
                         >
                           {item.name}
                         </AppText>
-                        <Edit3 size={12} color="#8E929B" />
+                        <Edit3 size={12} color={colors.textSecondary} />
                       </View>
                       <AppText tabular className="mt-1 text-xs text-text-secondary">
                         {item.estimated_grams}g · {Math.round(item.kcal)} kcal · P{' '}
@@ -736,7 +738,7 @@ export default function ScanFoodScreen() {
 
           {/* Save Destination Card */}
           <Card className="gap-4">
-            <AppText weight="bold" className="text-base text-white">
+            <AppText weight="bold" className="text-base text-text-primary">
               ¿Dónde quieres guardarlo?
             </AppText>
 
@@ -766,7 +768,7 @@ export default function ScanFoodScreen() {
                     <AppText
                       weight="bold"
                       className={`text-xs ${
-                        active ? 'text-obsidian' : 'text-text-secondary'
+                        active ? 'text-on-accent' : 'text-text-secondary'
                       }`}
                     >
                       {tab.label}
@@ -805,7 +807,7 @@ export default function ScanFoodScreen() {
                         <AppText
                           weight="semibold"
                           className={`text-xs ${
-                            active ? 'text-lime-accent' : 'text-text-secondary'
+                            active ? 'text-accent-fg' : 'text-text-secondary'
                           }`}
                         >
                           {MEAL_TYPE_LABELS[mt]}
@@ -839,7 +841,7 @@ export default function ScanFoodScreen() {
                       <AppText
                         weight="bold"
                         className={`text-xs ${
-                          isCompleted ? 'text-lime-accent' : 'text-text-secondary'
+                          isCompleted ? 'text-accent-fg' : 'text-text-secondary'
                         }`}
                       >
                         Ya lo consumí
@@ -860,7 +862,7 @@ export default function ScanFoodScreen() {
                       <AppText
                         weight="bold"
                         className={`text-xs ${
-                          !isCompleted ? 'text-lime-accent' : 'text-text-secondary'
+                          !isCompleted ? 'text-accent-fg' : 'text-text-secondary'
                         }`}
                       >
                         Lo voy a consumir
@@ -877,7 +879,7 @@ export default function ScanFoodScreen() {
                   className="flex-row items-center justify-between rounded-2xl border border-border-subtle bg-surface-elevated px-4 py-3"
                 >
                   <View className="flex-1 pr-3">
-                    <AppText weight="semibold" className="text-xs text-white">
+                    <AppText weight="semibold" className="text-xs text-text-primary">
                       Guardar también como plato frecuente
                     </AppText>
                     <AppText className="mt-0.5 text-[11px] text-text-secondary">
@@ -892,7 +894,7 @@ export default function ScanFoodScreen() {
                     }`}
                   >
                     {alsoSaveCustomMeal ? (
-                      <Check size={14} color="#0D0E10" strokeWidth={3} />
+                      <Check size={14} color={colors.onAccent} strokeWidth={3} />
                     ) : null}
                   </View>
                 </Pressable>
@@ -924,7 +926,7 @@ export default function ScanFoodScreen() {
                     }}
                     className="rounded-full bg-surface-elevated px-3 py-1"
                   >
-                    <AppText weight="semibold" className="text-[11px] text-lime-accent">
+                    <AppText weight="semibold" className="text-[11px] text-accent-fg">
                       {createNewPlan ? 'Elegir plan existente' : '+ Nuevo plan'}
                     </AppText>
                   </Pressable>
@@ -955,7 +957,7 @@ export default function ScanFoodScreen() {
                           }`}
                         >
                           <View className="flex-1 pr-2">
-                            <AppText weight="semibold" className="text-sm text-white">
+                            <AppText weight="semibold" className="text-sm text-text-primary">
                               {plan.name}
                             </AppText>
                             <AppText tabular className="mt-0.5 text-xs text-text-secondary">
@@ -964,7 +966,7 @@ export default function ScanFoodScreen() {
                             </AppText>
                           </View>
                           {selected ? (
-                            <Check size={16} color="#D2FF57" strokeWidth={2.5} />
+                            <Check size={16} color={colors.accentFg} strokeWidth={2.5} />
                           ) : null}
                         </Pressable>
                       );
@@ -998,7 +1000,7 @@ export default function ScanFoodScreen() {
         }}
       >
         <View className="mb-4 flex-row items-center justify-between">
-          <AppText weight="bold" className="text-lg text-white">
+          <AppText weight="bold" className="text-lg text-text-primary">
             {isAddingManual ? 'Añadir alimento' : 'Ajustar alimento'}
           </AppText>
           <Pressable
@@ -1008,7 +1010,7 @@ export default function ScanFoodScreen() {
             }}
             className="h-9 w-9 items-center justify-center rounded-full bg-surface-elevated"
           >
-            <X size={18} color="#8E929B" />
+            <X size={18} color={colors.textSecondary} />
           </Pressable>
         </View>
 

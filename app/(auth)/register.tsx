@@ -10,8 +10,10 @@ import { Input } from '@/src/components/Input';
 import { Screen } from '@/src/components/Screen';
 import { SetupBanner } from '@/src/components/SetupBanner';
 import { useAuth } from '@/src/features/auth/AuthProvider';
+import { useAppTheme } from '@/src/theme/ThemeProvider';
 
 export default function RegisterScreen() {
+  const { colors } = useAppTheme();
   const { signUp, isConfigured } = useAuth();
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -63,9 +65,9 @@ export default function RegisterScreen() {
     <Screen keyboardAvoiding animateEntrance contentClassName="flex-grow justify-center pb-8">
       <View className="mb-8 items-center">
         <View className="mb-4 h-16 w-16 items-center justify-center rounded-full bg-lime-accent">
-          <UserPlus size={28} color="#0D0E10" />
+          <UserPlus size={28} color={colors.onAccent} />
         </View>
-        <AppText weight="extrabold" className="text-3xl text-white">
+        <AppText weight="extrabold" className="text-3xl text-text-primary">
           Crea tu cuenta
         </AppText>
         <AppText className="mt-1.5 text-center text-sm text-text-secondary">
@@ -119,7 +121,7 @@ export default function RegisterScreen() {
 
         {infoMsg ? (
           <View className="rounded-2xl border border-lime-accent/30 bg-lime-accent/10 p-3">
-            <AppText weight="medium" className="text-xs text-lime-accent">
+            <AppText weight="medium" className="text-xs text-accent-fg">
               {infoMsg}
             </AppText>
           </View>
@@ -137,7 +139,7 @@ export default function RegisterScreen() {
         <AppText className="text-sm text-text-secondary">¿Ya tienes cuenta?</AppText>
         <Link href="/(auth)/login" asChild>
           <Pressable>
-            <AppText weight="bold" className="text-sm text-lime-accent">
+            <AppText weight="bold" className="text-sm text-accent-fg">
               Inicia sesión
             </AppText>
           </Pressable>

@@ -21,9 +21,11 @@ import {
   useUpdateCustomMeal,
 } from '@/src/features/diet/plansHooks';
 import { hapticSelection, hapticSuccess } from '@/src/lib/haptics';
+import { useAppTheme } from '@/src/theme/ThemeProvider';
 import type { Food } from '@/src/types/database';
 
 export default function CustomMealDetailScreen() {
+  const { colors } = useAppTheme();
   const router = useRouter();
   const params = useLocalSearchParams<{ id?: string }>();
   const mealId = typeof params.id === 'string' ? params.id : '';
@@ -120,9 +122,9 @@ export default function CustomMealDetailScreen() {
           onPress={() => router.back()}
           className="h-11 w-11 items-center justify-center rounded-full border border-border-subtle bg-surface"
         >
-          <ArrowLeft size={20} color="#FFFFFF" />
+          <ArrowLeft size={20} color={colors.textPrimary} />
         </ScalePressable>
-        <AppText weight="bold" className="text-lg text-white">
+        <AppText weight="bold" className="text-lg text-text-primary">
           Editar plato frecuente
         </AppText>
         <Pressable
@@ -138,11 +140,11 @@ export default function CustomMealDetailScreen() {
 
       {mealQuery.isLoading ? (
         <View className="items-center py-12">
-          <ActivityIndicator size="small" color="#D2FF57" />
+          <ActivityIndicator size="small" color={colors.accentFg} />
         </View>
       ) : !meal ? (
         <Card className="items-center py-8">
-          <AppText weight="bold" className="text-base text-white">
+          <AppText weight="bold" className="text-base text-text-primary">
             Plato no encontrado
           </AppText>
         </Card>
@@ -150,12 +152,12 @@ export default function CustomMealDetailScreen() {
         <>
           {/* Totals Bento Card */}
           <Card variant="accent" className="mb-5">
-            <AppText weight="semibold" className="text-xs text-lime-accent">
+            <AppText weight="semibold" className="text-xs text-accent-fg">
               Totales por 1 porción ({Math.round(meal.totals.total_g)} g)
             </AppText>
             <View className="mt-3 flex-row justify-between">
               <View>
-                <AppText weight="extrabold" tabular className="text-2xl text-white">
+                <AppText weight="extrabold" tabular className="text-2xl text-text-primary">
                   {Math.round(meal.totals.kcal)}
                 </AppText>
                 <AppText className="text-[11px] text-text-secondary">kcal</AppText>
@@ -199,7 +201,7 @@ export default function CustomMealDetailScreen() {
               <AppText className="text-xs text-rose-400">{saveError}</AppText>
             ) : null}
             {saveFeedback ? (
-              <AppText className="text-xs text-lime-accent">{saveFeedback}</AppText>
+              <AppText className="text-xs text-accent-fg">{saveFeedback}</AppText>
             ) : null}
             <Button
               title="Guardar detalles"
@@ -223,8 +225,8 @@ export default function CustomMealDetailScreen() {
                 }}
                 className="flex-row items-center gap-1 rounded-full bg-lime-accent px-3.5 py-2 active:bg-lime-pressed"
               >
-                <Plus size={15} color="#0D0E10" strokeWidth={2.5} />
-                <AppText weight="bold" className="text-xs text-obsidian">
+                <Plus size={15} color={colors.onAccent} strokeWidth={2.5} />
+                <AppText weight="bold" className="text-xs text-on-accent">
                   Ingrediente
                 </AppText>
               </Pressable>
@@ -233,8 +235,8 @@ export default function CustomMealDetailScreen() {
 
           {meal.items.length === 0 ? (
             <Card className="items-center py-8">
-              <Utensils size={24} color="#D2FF57" />
-              <AppText weight="bold" className="mt-3 text-base text-white">
+              <Utensils size={24} color={colors.accentFg} />
+              <AppText weight="bold" className="mt-3 text-base text-text-primary">
                 Sin ingredientes todavía
               </AppText>
               <AppText className="mt-1 text-center text-xs text-text-secondary">
@@ -251,7 +253,7 @@ export default function CustomMealDetailScreen() {
                   <Card key={item.id} className="p-4">
                     <View className="flex-row items-center justify-between gap-3">
                       <View className="flex-1">
-                        <AppText weight="bold" className="text-sm text-white">
+                        <AppText weight="bold" className="text-sm text-text-primary">
                           {item.food?.name ?? 'Alimento'}
                         </AppText>
                         <AppText tabular className="mt-1 text-xs text-text-secondary">
@@ -284,14 +286,14 @@ export default function CustomMealDetailScreen() {
         contentStyle={{ maxHeight: '82%' }}
       >
         <View className="mb-4 flex-row items-center justify-between">
-          <AppText weight="bold" className="text-lg text-white">
+          <AppText weight="bold" className="text-lg text-text-primary">
             {selectedFood ? selectedFood.name : 'Seleccionar ingrediente'}
           </AppText>
           <ScalePressable
             onPress={() => setPickerVisible(false)}
             className="h-9 w-9 items-center justify-center rounded-full bg-surface-elevated"
           >
-            <X size={18} color="#FFFFFF" />
+            <X size={18} color={colors.textPrimary} />
           </ScalePressable>
         </View>
 
@@ -306,7 +308,7 @@ export default function CustomMealDetailScreen() {
             <ScrollView className="max-h-96" showsVerticalScrollIndicator={false}>
               <View className="gap-2 pb-4">
                 {foodsQuery.isLoading ? (
-                  <ActivityIndicator size="small" color="#D2FF57" />
+                  <ActivityIndicator size="small" color={colors.accentFg} />
                 ) : (
                   foodsQuery.data?.map((food) => (
                     <Pressable
@@ -318,7 +320,7 @@ export default function CustomMealDetailScreen() {
                       }}
                       className="rounded-2xl border border-border-subtle bg-surface-elevated p-3.5 active:bg-border-subtle"
                     >
-                      <AppText weight="semibold" className="text-sm text-white">
+                      <AppText weight="semibold" className="text-sm text-text-primary">
                         {food.name}
                       </AppText>
                       <AppText tabular className="mt-0.5 text-xs text-text-secondary">
@@ -343,25 +345,25 @@ export default function CustomMealDetailScreen() {
             {scaledPreview ? (
               <View className="flex-row justify-between rounded-2xl border border-border-subtle bg-surface-elevated p-4">
                 <View className="items-center">
-                  <AppText weight="extrabold" tabular className="text-lg text-lime-accent">
+                  <AppText weight="extrabold" tabular className="text-lg text-accent-fg">
                     {Math.round(scaledPreview.kcal)}
                   </AppText>
                   <AppText className="text-[11px] text-text-secondary">kcal</AppText>
                 </View>
                 <View className="items-center">
-                  <AppText weight="bold" tabular className="text-lg text-white">
+                  <AppText weight="bold" tabular className="text-lg text-text-primary">
                     {scaledPreview.protein_g}g
                   </AppText>
                   <AppText className="text-[11px] text-sky-400">Proteína</AppText>
                 </View>
                 <View className="items-center">
-                  <AppText weight="bold" tabular className="text-lg text-white">
+                  <AppText weight="bold" tabular className="text-lg text-text-primary">
                     {scaledPreview.carbs_g}g
                   </AppText>
                   <AppText className="text-[11px] text-amber-400">Carbs</AppText>
                 </View>
                 <View className="items-center">
-                  <AppText weight="bold" tabular className="text-lg text-white">
+                  <AppText weight="bold" tabular className="text-lg text-text-primary">
                     {scaledPreview.fat_g}g
                   </AppText>
                   <AppText className="text-[11px] text-rose-400">Grasas</AppText>

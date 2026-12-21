@@ -1,3 +1,5 @@
+import type { UiPreferences } from '@/src/features/settings/types';
+
 export type Sex = 'male' | 'female';
 
 export type ActivityLevel =
@@ -29,6 +31,7 @@ export interface Profile {
   fat_target_g: number | null;
   water_target_ml: number;
   onboarding_completed: boolean;
+  ui_preferences?: Partial<UiPreferences> | null;
   created_at: string;
   updated_at: string;
 }

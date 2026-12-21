@@ -10,8 +10,10 @@ import { Input } from '@/src/components/Input';
 import { Screen } from '@/src/components/Screen';
 import { SetupBanner } from '@/src/components/SetupBanner';
 import { useAuth } from '@/src/features/auth/AuthProvider';
+import { useAppTheme } from '@/src/theme/ThemeProvider';
 
 export default function LoginScreen() {
+  const { colors } = useAppTheme();
   const { signIn, isConfigured } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -41,9 +43,9 @@ export default function LoginScreen() {
     <Screen keyboardAvoiding animateEntrance contentClassName="flex-grow justify-center pb-8">
       <View className="mb-8 items-center">
         <View className="mb-4 h-16 w-16 items-center justify-center rounded-full bg-lime-accent">
-          <Flame size={30} color="#0D0E10" />
+          <Flame size={30} color={colors.onAccent} />
         </View>
-        <AppText weight="extrabold" className="text-3xl text-white">
+        <AppText weight="extrabold" className="text-3xl text-text-primary">
           Bienvenido de nuevo
         </AppText>
         <AppText className="mt-1.5 text-center text-sm text-text-secondary">
@@ -94,7 +96,7 @@ export default function LoginScreen() {
         </AppText>
         <Link href="/(auth)/register" asChild>
           <Pressable>
-            <AppText weight="bold" className="text-sm text-lime-accent">
+            <AppText weight="bold" className="text-sm text-accent-fg">
               Crear cuenta
             </AppText>
           </Pressable>

@@ -9,6 +9,7 @@ import {
   Flame,
   Minus,
   Plus,
+  SlidersHorizontal,
   Sparkles,
   Trash2,
   Trophy,
@@ -19,6 +20,7 @@ import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 
 import { ActivityRings } from '@/src/components/ActivityRings';
 import { AppText } from '@/src/components/AppText';
+import { BentoGrid } from '@/src/components/BentoGrid';
 import { BentoModal } from '@/src/components/BentoModal';
 import { Button } from '@/src/components/Button';
 import { Card } from '@/src/components/Card';
@@ -45,7 +47,9 @@ import {
 } from '@/src/features/diet/nutrition';
 import { useApplyDietPlan, useDietPlans } from '@/src/features/diet/plansHooks';
 import { MEAL_TYPE_LABELS, MEAL_TYPE_ORDER } from '@/src/features/diet/types';
+import type { CardSpan } from '@/src/features/settings/types';
 import { hapticLight, hapticSelection, hapticSuccess } from '@/src/lib/haptics';
+import { useAppTheme } from '@/src/theme/ThemeProvider';
 import type { DailyLogItem } from '@/src/types/database';
 
 function formatDateSpanish(isoDate: string): string {
@@ -85,6 +89,7 @@ function getInitials(name?: string | null): string {
 
 export default function TodayScreen() {
   const { profile } = useAuth();
+  const { colors, layouts } = useAppTheme();
   const router = useRouter();
 
   const todayISO = toLocalISODate();
@@ -223,6 +228,521 @@ export default function TodayScreen() {
     }
   };
 
+  const renderDashboardCard = (id: string, resolvedSpan: CardSpan) => {
+    const isFull = resolvedSpan === 'full';
+
+    switch (id) {
+      case 'daily_activity':
+        return (
+          <Card>
+            <View className="mb-3 flex-row items-center justify-between">
+              <AppText weight="bold" className="text-base text-text-primary">
+                Actividad diaria
+              </AppText>
+              {dailyLogQuery.isFetching ? (
+                <ActivityIndicator size="small" color={colors.accentFg} />
+              ) : (
+                <Pressable onPress={() => router.push('/(tabs)/progress')}>
+                  <AppText weight="semibold" className="text-xs text-accent-fg">
+                    Ver todo
+                  </AppText>
+                </Pressable>
+              )}
+            </View>
+
+            <View className="flex-row items-center justify-between gap-4">
+              <View className="flex-1 gap-3">
+                <View>
+                  <View className="flex-row items-center gap-1.5">
+                    <View className="h-2 w-2 rounded-full bg-lime-accent" />
+                    <AppText weight="medium" className="text-xs text-text-secondary">
+                      Calorías
+                    </AppText>
+                  </View>
+                  <AppText weight="bold" tabular className="mt-0.5 text-lg text-text-primary">
+                    {kcalCurrent}{' '}
+                    <AppText weight="regular" tabular className="text-xs text-text-secondary">
+                      / {kcalTarget} kcal
+                    </AppText>
+                  </AppText>
+                </View>
+
+                <View>
+                  <View className="flex-row items-center gap-1.5">
+                    <View
+                      className="h-2 w-2 rounded-full"
+                      style={{ backgroundColor: colors.protein }}
+                    />
+                    <AppText weight="medium" className="text-xs text-text-secondary">
+                      Proteína
+                    </AppText>
+                  </View>
+                  <AppText weight="bold" tabular className="mt-0.5 text-lg text-text-primary">
+                    {proteinCurrent}{' '}
+                    <AppText weight="regular" tabular className="text-xs text-text-secondary">
+                      / {proteinTarget} g
+                    </AppText>
+                  </AppText>
+                </View>
+
+                <View>
+                  <View className="flex-row items-center gap-1.5">
+                    <View
+                      className="h-2 w-2 rounded-full"
+                      style={{ backgroundColor: colors.water }}
+                    />
+                    <AppText weight="medium" className="text-xs text-text-secondary">
+                      Hidratación
+                    </AppText>
+                  </View>
+                  <AppText weight="bold" tabular className="mt-0.5 text-lg text-text-primary">
+                    {(waterCurrent / 1000).toFixed(2)}{' '}
+                    <AppText weight="regular" tabular className="text-xs text-text-secondary">
+                      / {(waterTarget / 1000).toFixed(1)} L
+                    </AppText>
+                  </AppText>
+                </View>
+              </View>
+
+              <ActivityRings
+                caloriesPct={(kcalCurrent / Math.max(1, kcalTarget)) * 100}
+                proteinPct={(proteinCurrent / Math.max(1, proteinTarget)) * 100}
+                waterPct={(waterCurrent / Math.max(1, waterTarget)) * 100}
+                size={122}
+              />
+            </View>
+          </Card>
+        );
+
+      case 'calories':
+        return (
+          <Card className={isFull ? '' : 'flex-grow justify-between'}>
+            <View className={`flex-row items-center justify-between ${isFull ? 'mb-3' : 'mb-4'}`}>
+              <View className="flex-row items-center gap-2.5">
+                <View className="h-9 w-9 items-center justify-center rounded-full bg-lime-accent/15">
+                  <Flame size={18} color={colors.accentFg} />
+                </View>
+                {isFull ? (
+                  <AppText weight="bold" className="text-base text-text-primary">
+                    Balance calórico
+                  </AppText>
+                ) : null}
+              </View>
+              <View className="rounded-full bg-surface-elevated px-2.5 py-1">
+                <AppText
+                  weight="semibold"
+                  className={`text-[10px] ${
+                    kcalRemaining < 0 ? 'text-rose-500 dark:text-rose-400' : 'text-accent-fg'
+                  }`}
+                >
+                  {kcalRemaining < 0 ? 'Excedido' : 'Meta'}
+                </AppText>
+              </View>
+            </View>
+
+            {isFull ? (
+              <View className="flex-row items-end justify-between gap-4">
+                <View>
+                  <AppText
+                    weight="extrabold"
+                    tabular
+                    className={`text-3xl ${
+                      kcalRemaining < 0 ? 'text-rose-500 dark:text-rose-400' : 'text-text-primary'
+                    }`}
+                  >
+                    {Math.abs(kcalRemaining)}
+                    <AppText weight="medium" className="text-sm text-text-secondary">
+                      {' '}
+                      kcal
+                    </AppText>
+                  </AppText>
+                  <AppText weight="semibold" className="mt-1 text-xs text-text-primary">
+                    {kcalRemaining < 0 ? 'Sobre la meta' : 'Disponibles hoy'}
+                  </AppText>
+                </View>
+                <View className="items-end">
+                  <AppText weight="semibold" tabular className="text-xs text-text-primary">
+                    {kcalCurrent} / {kcalTarget} kcal
+                  </AppText>
+                  <AppText tabular className="mt-0.5 text-[11px] text-accent-fg">
+                    {kcalPct}% completado
+                  </AppText>
+                </View>
+              </View>
+            ) : (
+              <View>
+                <AppText
+                  weight="extrabold"
+                  tabular
+                  className={`text-3xl ${
+                    kcalRemaining < 0 ? 'text-rose-500 dark:text-rose-400' : 'text-text-primary'
+                  }`}
+                >
+                  {Math.abs(kcalRemaining)}
+                  <AppText weight="medium" className="text-sm text-text-secondary">
+                    {' '}
+                    kcal
+                  </AppText>
+                </AppText>
+                <AppText weight="semibold" className="mt-1 text-xs text-text-primary">
+                  {kcalRemaining < 0 ? 'Sobre la meta' : 'Disponibles hoy'}
+                </AppText>
+                <AppText tabular className="mt-0.5 text-[11px] text-text-secondary">
+                  Objetivo {kcalTarget} kcal
+                </AppText>
+              </View>
+            )}
+          </Card>
+        );
+
+      case 'hydration':
+        return (
+          <Card className={isFull ? '' : 'flex-grow justify-between'}>
+            <View className="mb-3 flex-row items-center justify-between">
+              <View className="flex-row items-center gap-2.5">
+                <View className="h-9 w-9 items-center justify-center rounded-full bg-blue-500/15">
+                  <Droplets size={18} color={colors.water} />
+                </View>
+                {isFull ? (
+                  <AppText weight="bold" className="text-base text-text-primary">
+                    Hidratación
+                  </AppText>
+                ) : null}
+              </View>
+              {waterCurrent > 0 ? (
+                <ScalePressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Restar 250 ml de agua"
+                  disabled={updateWaterMutation.isPending}
+                  onPress={() => updateWaterMutation.mutate(-250)}
+                  className="h-7 w-7 items-center justify-center rounded-full bg-surface-elevated active:bg-border-subtle"
+                >
+                  <Minus size={13} color={colors.textSecondary} />
+                </ScalePressable>
+              ) : null}
+            </View>
+
+            {isFull ? (
+              <View className="flex-row items-center justify-between gap-4">
+                <View>
+                  <AppText weight="extrabold" tabular className="text-3xl text-text-primary">
+                    {waterCurrent}
+                    <AppText weight="medium" className="text-sm text-text-secondary">
+                      {' '}
+                      ml
+                    </AppText>
+                  </AppText>
+                  <AppText tabular className="mt-0.5 text-xs text-text-secondary">
+                    Meta {waterTarget} ml
+                  </AppText>
+                </View>
+
+                <View className="flex-row gap-2">
+                  <ScalePressable
+                    haptic="none"
+                    accessibilityRole="button"
+                    disabled={updateWaterMutation.isPending}
+                    onPress={() => {
+                      hapticSuccess();
+                      updateWaterMutation.mutate(250);
+                    }}
+                    className="items-center rounded-full bg-blue-500/20 px-4 py-2 active:bg-blue-500/35"
+                  >
+                    <AppText
+                      weight="bold"
+                      tabular
+                      className="text-xs text-blue-600 dark:text-blue-300"
+                    >
+                      +250 ml
+                    </AppText>
+                  </ScalePressable>
+                  <ScalePressable
+                    haptic="none"
+                    accessibilityRole="button"
+                    disabled={updateWaterMutation.isPending}
+                    onPress={() => {
+                      hapticSuccess();
+                      updateWaterMutation.mutate(500);
+                    }}
+                    className="items-center rounded-full bg-lime-accent/15 px-4 py-2 active:bg-lime-accent/30"
+                  >
+                    <AppText weight="bold" tabular className="text-xs text-accent-fg">
+                      +500 ml
+                    </AppText>
+                  </ScalePressable>
+                </View>
+              </View>
+            ) : (
+              <View>
+                <AppText weight="extrabold" tabular className="text-2xl text-text-primary">
+                  {waterCurrent}
+                  <AppText weight="medium" className="text-xs text-text-secondary">
+                    {' '}
+                    ml
+                  </AppText>
+                </AppText>
+                <AppText tabular className="mt-0.5 text-[11px] text-text-secondary">
+                  Meta {waterTarget} ml
+                </AppText>
+
+                <View className="mt-3 flex-row gap-1.5">
+                  <ScalePressable
+                    containerClassName="flex-1"
+                    haptic="none"
+                    accessibilityRole="button"
+                    disabled={updateWaterMutation.isPending}
+                    onPress={() => {
+                      hapticSuccess();
+                      updateWaterMutation.mutate(250);
+                    }}
+                    className="items-center rounded-full bg-blue-500/20 py-1.5 active:bg-blue-500/35"
+                  >
+                    <AppText
+                      weight="bold"
+                      tabular
+                      className="text-[11px] text-blue-600 dark:text-blue-300"
+                    >
+                      +250
+                    </AppText>
+                  </ScalePressable>
+                  <ScalePressable
+                    containerClassName="flex-1"
+                    haptic="none"
+                    accessibilityRole="button"
+                    disabled={updateWaterMutation.isPending}
+                    onPress={() => {
+                      hapticSuccess();
+                      updateWaterMutation.mutate(500);
+                    }}
+                    className="items-center rounded-full bg-lime-accent/15 py-1.5 active:bg-lime-accent/30"
+                  >
+                    <AppText weight="bold" tabular className="text-[11px] text-accent-fg">
+                      +500
+                    </AppText>
+                  </ScalePressable>
+                </View>
+              </View>
+            )}
+          </Card>
+        );
+
+      case 'macros':
+        return (
+          <Card className={isFull ? 'gap-3.5' : 'flex-grow justify-between gap-2.5'}>
+            <View className="flex-row items-center justify-between gap-2">
+              <AppText weight="bold" className={`${isFull ? 'text-base' : 'text-sm'} text-text-primary`}>
+                {isFull ? 'Macronutrientes' : 'Macros'}
+              </AppText>
+              <AppText tabular className={`${isFull ? 'text-xs' : 'text-[11px]'} text-text-secondary`}>
+                {kcalPct}%
+              </AppText>
+            </View>
+            <ProgressBar
+              label={isFull ? 'Proteína' : 'Prot'}
+              current={proteinCurrent}
+              target={proteinTarget}
+              barColor={colors.protein}
+            />
+            <ProgressBar
+              label={isFull ? 'Carbohidratos' : 'Carbs'}
+              current={carbsCurrent}
+              target={carbsTarget}
+              barColor={colors.carbs}
+            />
+            <ProgressBar
+              label={isFull ? 'Grasas' : 'Grasas'}
+              current={fatCurrent}
+              target={fatTarget}
+              barColor={colors.fat}
+            />
+          </Card>
+        );
+
+      case 'meals':
+        return (
+          <View className="mt-1">
+            <SectionHeader
+              title="Comidas del día"
+              subtitle="Toca para editar o marcar"
+              rightSlot={
+                <View className="flex-row items-center gap-2">
+                  <ScalePressable
+                    accessibilityRole="button"
+                    onPress={() => setApplyModalVisible(true)}
+                    className="flex-row items-center gap-1 rounded-full border border-lime-accent/40 bg-lime-accent/15 px-3 py-1.5 active:bg-lime-accent/25"
+                  >
+                    <Sparkles size={13} color={colors.accentFg} />
+                    <AppText weight="semibold" className="text-xs text-accent-fg">
+                      Plan
+                    </AppText>
+                  </ScalePressable>
+                  <ScalePressable
+                    accessibilityRole="button"
+                    disabled={copyYesterdayMutation.isPending}
+                    onPress={handleCopyYesterday}
+                    className="flex-row items-center gap-1 rounded-full border border-border-subtle bg-surface px-3 py-1.5 active:bg-surface-elevated"
+                  >
+                    {copyYesterdayMutation.isPending ? (
+                      <ActivityIndicator size="small" color={colors.accentFg} />
+                    ) : (
+                      <Copy size={13} color={colors.accentFg} />
+                    )}
+                    <AppText weight="semibold" className="text-xs text-accent-fg">
+                      Ayer
+                    </AppText>
+                  </ScalePressable>
+                </View>
+              }
+            />
+
+            {bannerMsg ? (
+              <View
+                className={`mb-3 flex-row items-center justify-between rounded-2xl border px-3.5 py-2.5 ${
+                  bannerMsg.type === 'success'
+                    ? 'border-lime-accent/30 bg-lime-accent/10'
+                    : 'border-rose-500/30 bg-rose-500/10'
+                }`}
+              >
+                <AppText
+                  className={`flex-1 pr-2 text-xs ${
+                    bannerMsg.type === 'success'
+                      ? 'text-accent-fg'
+                      : 'text-rose-500 dark:text-rose-400'
+                  }`}
+                >
+                  {bannerMsg.text}
+                </AppText>
+                <Pressable onPress={() => setBannerMsg(null)}>
+                  <X size={14} color={colors.textSecondary} />
+                </Pressable>
+              </View>
+            ) : null}
+
+            <View className="gap-3">
+              {MEAL_TYPE_ORDER.map((mealType) => {
+                const mealGroup = summary.byMeal[mealType];
+                const mealKcal = Math.round(mealGroup.kcal);
+
+                return (
+                  <Card key={mealType} className="gap-3">
+                    <View className="flex-row items-center justify-between">
+                      <View>
+                        <AppText weight="bold" className="text-base text-text-primary">
+                          {MEAL_TYPE_LABELS[mealType]}
+                        </AppText>
+                        <AppText tabular className="mt-0.5 text-xs text-text-secondary">
+                          {mealGroup.items.length === 0
+                            ? 'Sin alimentos registrados aún'
+                            : `${mealGroup.items.length} ${
+                                mealGroup.items.length === 1 ? 'alimento' : 'alimentos'
+                              }`}
+                        </AppText>
+                      </View>
+
+                      <View className="flex-row items-center gap-2.5">
+                        <View className="rounded-full bg-surface-elevated px-3 py-1">
+                          <AppText
+                            weight="semibold"
+                            tabular
+                            className={`text-xs ${
+                              mealKcal > 0 ? 'text-text-primary' : 'text-text-secondary'
+                            }`}
+                          >
+                            {mealKcal} kcal
+                          </AppText>
+                        </View>
+                        <ScalePressable
+                          accessibilityRole="button"
+                          accessibilityLabel={`Agregar a ${MEAL_TYPE_LABELS[mealType]}`}
+                          onPress={() =>
+                            router.push({
+                              pathname: '/food/add',
+                              params: { mealType, date: selectedDate },
+                            })
+                          }
+                          className="h-9 w-9 items-center justify-center rounded-full bg-lime-accent/15 active:bg-lime-accent/30"
+                        >
+                          <Plus size={17} color={colors.accentFg} />
+                        </ScalePressable>
+                      </View>
+                    </View>
+
+                    {mealGroup.items.length > 0 ? (
+                      <View className="gap-2 border-t border-border-subtle pt-3">
+                        {mealGroup.items.map((item) => (
+                          <View
+                            key={item.id}
+                            className="flex-row items-center justify-between gap-2.5 rounded-2xl bg-surface-elevated px-3 py-2.5"
+                          >
+                            <Pressable
+                              accessibilityRole="checkbox"
+                              accessibilityState={{ checked: item.is_completed }}
+                              onPress={() => {
+                                hapticSelection();
+                                toggleItemMutation.mutate({
+                                  itemId: item.id,
+                                  isCompleted: !item.is_completed,
+                                });
+                              }}
+                              className={`h-6 w-6 items-center justify-center rounded-full border ${
+                                item.is_completed
+                                  ? 'border-lime-accent bg-lime-accent'
+                                  : 'border-border-subtle bg-surface'
+                              }`}
+                            >
+                              {item.is_completed ? (
+                                <Check size={14} color={colors.onAccent} strokeWidth={3} />
+                              ) : null}
+                            </Pressable>
+
+                            <Pressable
+                              onPress={() => openEditModal(item)}
+                              className="flex-1"
+                            >
+                              <AppText
+                                weight="semibold"
+                                numberOfLines={1}
+                                className={`text-sm ${
+                                  item.is_completed
+                                    ? 'text-text-primary'
+                                    : 'text-text-muted line-through'
+                                }`}
+                              >
+                                {item.name_snapshot}
+                              </AppText>
+                              <AppText tabular className="mt-0.5 text-[11px] text-text-secondary">
+                                {Math.round(Number(item.quantity_g))}g · P {item.protein_g}g · C{' '}
+                                {item.carbs_g}g · G {item.fat_g}g
+                              </AppText>
+                            </Pressable>
+
+                            <Pressable onPress={() => openEditModal(item)}>
+                              <AppText
+                                weight="bold"
+                                tabular
+                                className={`text-xs ${
+                                  item.is_completed ? 'text-accent-fg' : 'text-text-muted'
+                                }`}
+                              >
+                                {Math.round(Number(item.kcal))} kcal
+                              </AppText>
+                            </Pressable>
+                          </View>
+                        ))}
+                      </View>
+                    ) : null}
+                  </Card>
+                );
+              })}
+            </View>
+          </View>
+        );
+
+      default:
+        return null;
+    }
+  };
+
   return (
     <Screen>
       {/* Header */}
@@ -233,12 +753,12 @@ export default function TodayScreen() {
               onPress={() => router.push('/(tabs)/profile')}
               className="h-12 w-12 items-center justify-center rounded-full border border-border-subtle bg-surface-elevated"
             >
-              <AppText weight="bold" className="text-sm text-lime-accent">
+              <AppText weight="bold" className="text-sm text-accent-fg">
                 {initials}
               </AppText>
             </ScalePressable>
             <View>
-              <AppText weight="bold" className="text-xl text-white">
+              <AppText weight="bold" className="text-xl text-text-primary">
                 Hola{firstName ? `, ${firstName}` : ''}
               </AppText>
               <AppText className="mt-0.5 text-xs text-text-secondary">
@@ -247,12 +767,24 @@ export default function TodayScreen() {
             </View>
           </View>
 
-          <ScalePressable
-            onPress={() => router.push('/(tabs)/progress')}
-            className="h-11 w-11 items-center justify-center rounded-full border border-border-subtle bg-surface"
-          >
-            <Trophy size={19} color="#D2FF57" />
-          </ScalePressable>
+          <View className="flex-row items-center gap-2">
+            <ScalePressable
+              accessibilityRole="button"
+              accessibilityLabel="Personalizar tarjetas"
+              onPress={() =>
+                router.push({ pathname: '/settings', params: { tab: 'today' } })
+              }
+              className="h-11 w-11 items-center justify-center rounded-full border border-border-subtle bg-surface"
+            >
+              <SlidersHorizontal size={18} color={colors.textSecondary} />
+            </ScalePressable>
+            <ScalePressable
+              onPress={() => router.push('/(tabs)/progress')}
+              className="h-11 w-11 items-center justify-center rounded-full border border-border-subtle bg-surface"
+            >
+              <Trophy size={19} color={colors.accentFg} />
+            </ScalePressable>
+          </View>
         </View>
       </BentoReveal>
 
@@ -269,11 +801,11 @@ export default function TodayScreen() {
             }}
             className="h-9 w-9 items-center justify-center rounded-full bg-surface-elevated active:bg-border-subtle"
           >
-            <ChevronLeft size={18} color="#FFFFFF" />
+            <ChevronLeft size={18} color={colors.textPrimary} />
           </ScalePressable>
 
           <View className="flex-row items-center gap-2">
-            <AppText weight="semibold" tabular className="text-xs text-white">
+            <AppText weight="semibold" tabular className="text-xs text-text-primary">
               {isToday ? 'Hoy' : selectedDate}
             </AppText>
             {!isToday ? (
@@ -285,7 +817,7 @@ export default function TodayScreen() {
                 }}
                 className="rounded-full bg-lime-accent/15 px-2.5 py-0.5"
               >
-                <AppText weight="bold" className="text-[11px] text-lime-accent">
+                <AppText weight="bold" className="text-[11px] text-accent-fg">
                   Volver a hoy
                 </AppText>
               </ScalePressable>
@@ -302,401 +834,17 @@ export default function TodayScreen() {
             }}
             className="h-9 w-9 items-center justify-center rounded-full bg-surface-elevated active:bg-border-subtle"
           >
-            <ChevronRight size={18} color="#FFFFFF" />
+            <ChevronRight size={18} color={colors.textPrimary} />
           </ScalePressable>
         </View>
       </BentoReveal>
 
-      {/* Daily Activity Card */}
-      <BentoReveal index={2}>
-        <Card className="mb-4">
-        <View className="mb-3 flex-row items-center justify-between">
-          <AppText weight="bold" className="text-base text-white">
-            Actividad diaria
-          </AppText>
-          {dailyLogQuery.isFetching ? (
-            <ActivityIndicator size="small" color="#D2FF57" />
-          ) : (
-            <Pressable onPress={() => router.push('/(tabs)/progress')}>
-              <AppText weight="semibold" className="text-xs text-lime-accent">
-                Ver todo
-              </AppText>
-            </Pressable>
-          )}
-        </View>
-
-        <View className="flex-row items-center justify-between gap-4">
-          <View className="flex-1 gap-3">
-            <View>
-              <View className="flex-row items-center gap-1.5">
-                <View className="h-2 w-2 rounded-full bg-lime-accent" />
-                <AppText weight="medium" className="text-xs text-text-secondary">
-                  Calorías
-                </AppText>
-              </View>
-              <AppText weight="bold" tabular className="mt-0.5 text-lg text-white">
-                {kcalCurrent}{' '}
-                <AppText weight="regular" tabular className="text-xs text-text-secondary">
-                  / {kcalTarget} kcal
-                </AppText>
-              </AppText>
-            </View>
-
-            <View>
-              <View className="flex-row items-center gap-1.5">
-                <View className="h-2 w-2 rounded-full bg-sky-400" />
-                <AppText weight="medium" className="text-xs text-text-secondary">
-                  Proteína
-                </AppText>
-              </View>
-              <AppText weight="bold" tabular className="mt-0.5 text-lg text-white">
-                {proteinCurrent}{' '}
-                <AppText weight="regular" tabular className="text-xs text-text-secondary">
-                  / {proteinTarget} g
-                </AppText>
-              </AppText>
-            </View>
-
-            <View>
-              <View className="flex-row items-center gap-1.5">
-                <View className="h-2 w-2 rounded-full bg-blue-400" />
-                <AppText weight="medium" className="text-xs text-text-secondary">
-                  Hidratación
-                </AppText>
-              </View>
-              <AppText weight="bold" tabular className="mt-0.5 text-lg text-white">
-                {(waterCurrent / 1000).toFixed(2)}{' '}
-                <AppText weight="regular" tabular className="text-xs text-text-secondary">
-                  / {(waterTarget / 1000).toFixed(1)} L
-                </AppText>
-              </AppText>
-            </View>
-          </View>
-
-          <ActivityRings
-            caloriesPct={(kcalCurrent / Math.max(1, kcalTarget)) * 100}
-            proteinPct={(proteinCurrent / Math.max(1, proteinTarget)) * 100}
-            waterPct={(waterCurrent / Math.max(1, waterTarget)) * 100}
-            size={122}
-          />
-        </View>
-      </Card>
-      </BentoReveal>
-
-      {/* 2-Column Bento Row */}
-      <BentoReveal index={3}>
-      <View className="mb-4 flex-row gap-3">
-        <Card className="flex-1 justify-between">
-          <View className="mb-4 flex-row items-center justify-between">
-            <View className="h-9 w-9 items-center justify-center rounded-full bg-lime-accent/15">
-              <Flame size={18} color="#D2FF57" />
-            </View>
-            <View className="rounded-full bg-surface-elevated px-2.5 py-1">
-              <AppText
-                weight="semibold"
-                className={`text-[10px] ${
-                  kcalRemaining < 0 ? 'text-rose-400' : 'text-lime-accent'
-                }`}
-              >
-                {kcalRemaining < 0 ? 'Excedido' : 'Meta'}
-              </AppText>
-            </View>
-          </View>
-          <View>
-            <AppText
-              weight="extrabold"
-              tabular
-              className={`text-3xl ${kcalRemaining < 0 ? 'text-rose-400' : 'text-white'}`}
-            >
-              {Math.abs(kcalRemaining)}
-              <AppText weight="medium" className="text-sm text-text-secondary">
-                {' '}
-                kcal
-              </AppText>
-            </AppText>
-            <AppText weight="semibold" className="mt-1 text-xs text-white">
-              {kcalRemaining < 0 ? 'Sobre la meta' : 'Disponibles hoy'}
-            </AppText>
-            <AppText tabular className="mt-0.5 text-[11px] text-text-secondary">
-              Objetivo {kcalTarget} kcal
-            </AppText>
-          </View>
-        </Card>
-
-        <Card className="flex-1 justify-between">
-          <View className="mb-3 flex-row items-center justify-between">
-            <View className="h-9 w-9 items-center justify-center rounded-full bg-blue-500/15">
-              <Droplets size={18} color="#60A5FA" />
-            </View>
-            {waterCurrent > 0 ? (
-              <ScalePressable
-                accessibilityRole="button"
-                accessibilityLabel="Restar 250 ml de agua"
-                disabled={updateWaterMutation.isPending}
-                onPress={() => updateWaterMutation.mutate(-250)}
-                className="h-7 w-7 items-center justify-center rounded-full bg-surface-elevated active:bg-border-subtle"
-              >
-                <Minus size={13} color="#8E929B" />
-              </ScalePressable>
-            ) : null}
-          </View>
-
-          <View>
-            <AppText weight="extrabold" tabular className="text-2xl text-white">
-              {waterCurrent}
-              <AppText weight="medium" className="text-xs text-text-secondary">
-                {' '}
-                ml
-              </AppText>
-            </AppText>
-            <AppText tabular className="mt-0.5 text-[11px] text-text-secondary">
-              Meta {waterTarget} ml
-            </AppText>
-
-            <View className="mt-3 flex-row gap-1.5">
-              <ScalePressable
-                containerClassName="flex-1"
-                haptic="none"
-                accessibilityRole="button"
-                disabled={updateWaterMutation.isPending}
-                onPress={() => {
-                  hapticSuccess();
-                  updateWaterMutation.mutate(250);
-                }}
-                className="items-center rounded-full bg-blue-500/20 py-1.5 active:bg-blue-500/35"
-              >
-                <AppText weight="bold" tabular className="text-[11px] text-blue-300">
-                  +250
-                </AppText>
-              </ScalePressable>
-              <ScalePressable
-                containerClassName="flex-1"
-                haptic="none"
-                accessibilityRole="button"
-                disabled={updateWaterMutation.isPending}
-                onPress={() => {
-                  hapticSuccess();
-                  updateWaterMutation.mutate(500);
-                }}
-                className="items-center rounded-full bg-lime-accent/15 py-1.5 active:bg-lime-accent/30"
-              >
-                <AppText weight="bold" tabular className="text-[11px] text-lime-accent">
-                  +500
-                </AppText>
-              </ScalePressable>
-            </View>
-          </View>
-        </Card>
-      </View>
-      </BentoReveal>
-
-      {/* Macros Card */}
-      <BentoReveal index={4}>
-      <Card className="mb-6 gap-3.5">
-        <View className="flex-row items-center justify-between">
-          <AppText weight="bold" className="text-base text-white">
-            Macronutrientes
-          </AppText>
-          <AppText tabular className="text-xs text-text-secondary">
-            {kcalPct}% completado
-          </AppText>
-        </View>
-        <ProgressBar
-          label="Proteína"
-          current={proteinCurrent}
-          target={proteinTarget}
-          barColor="#38BDF8"
-        />
-        <ProgressBar
-          label="Carbohidratos"
-          current={carbsCurrent}
-          target={carbsTarget}
-          barColor="#FBBF24"
-        />
-        <ProgressBar
-          label="Grasas"
-          current={fatCurrent}
-          target={fatTarget}
-          barColor="#FB7185"
-        />
-      </Card>
-      </BentoReveal>
-
-      {/* Meals Section */}
-      <BentoReveal index={5}>
-      <SectionHeader
-        title="Comidas del día"
-        subtitle="Toca para editar o marcar"
-        rightSlot={
-          <View className="flex-row items-center gap-2">
-            <ScalePressable
-              accessibilityRole="button"
-              onPress={() => setApplyModalVisible(true)}
-              className="flex-row items-center gap-1 rounded-full border border-lime-accent/40 bg-lime-accent/15 px-3 py-1.5 active:bg-lime-accent/25"
-            >
-              <Sparkles size={13} color="#D2FF57" />
-              <AppText weight="semibold" className="text-xs text-lime-accent">
-                Plan
-              </AppText>
-            </ScalePressable>
-            <ScalePressable
-              accessibilityRole="button"
-              disabled={copyYesterdayMutation.isPending}
-              onPress={handleCopyYesterday}
-              className="flex-row items-center gap-1 rounded-full border border-border-subtle bg-surface px-3 py-1.5 active:bg-surface-elevated"
-            >
-              {copyYesterdayMutation.isPending ? (
-                <ActivityIndicator size="small" color="#D2FF57" />
-              ) : (
-                <Copy size={13} color="#D2FF57" />
-              )}
-              <AppText weight="semibold" className="text-xs text-lime-accent">
-                Ayer
-              </AppText>
-            </ScalePressable>
-          </View>
-        }
+      {/* Customizable Bento Grid */}
+      <BentoGrid
+        cards={layouts.today}
+        renderCard={renderDashboardCard}
+        startRevealIndex={2}
       />
-
-      {bannerMsg ? (
-        <View
-          className={`mb-3 flex-row items-center justify-between rounded-2xl border px-3.5 py-2.5 ${
-            bannerMsg.type === 'success'
-              ? 'border-lime-accent/30 bg-lime-accent/10'
-              : 'border-rose-500/30 bg-rose-500/10'
-          }`}
-        >
-          <AppText
-            className={`flex-1 pr-2 text-xs ${
-              bannerMsg.type === 'success' ? 'text-lime-accent' : 'text-rose-400'
-            }`}
-          >
-            {bannerMsg.text}
-          </AppText>
-          <Pressable onPress={() => setBannerMsg(null)}>
-            <X size={14} color="#8E929B" />
-          </Pressable>
-        </View>
-      ) : null}
-
-      <View className="gap-3">
-        {MEAL_TYPE_ORDER.map((mealType) => {
-          const mealGroup = summary.byMeal[mealType];
-          const mealKcal = Math.round(mealGroup.kcal);
-
-          return (
-            <Card key={mealType} className="gap-3">
-              <View className="flex-row items-center justify-between">
-                <View>
-                  <AppText weight="bold" className="text-base text-white">
-                    {MEAL_TYPE_LABELS[mealType]}
-                  </AppText>
-                  <AppText tabular className="mt-0.5 text-xs text-text-secondary">
-                    {mealGroup.items.length === 0
-                      ? 'Sin alimentos registrados aún'
-                      : `${mealGroup.items.length} ${
-                          mealGroup.items.length === 1 ? 'alimento' : 'alimentos'
-                        }`}
-                  </AppText>
-                </View>
-
-                <View className="flex-row items-center gap-2.5">
-                  <View className="rounded-full bg-surface-elevated px-3 py-1">
-                    <AppText
-                      weight="semibold"
-                      tabular
-                      className={`text-xs ${
-                        mealKcal > 0 ? 'text-white' : 'text-text-secondary'
-                      }`}
-                    >
-                      {mealKcal} kcal
-                    </AppText>
-                  </View>
-                  <ScalePressable
-                    accessibilityRole="button"
-                    accessibilityLabel={`Agregar a ${MEAL_TYPE_LABELS[mealType]}`}
-                    onPress={() =>
-                      router.push({
-                        pathname: '/food/add',
-                        params: { mealType, date: selectedDate },
-                      })
-                    }
-                    className="h-9 w-9 items-center justify-center rounded-full bg-lime-accent/15 active:bg-lime-accent/30"
-                  >
-                    <Plus size={17} color="#D2FF57" />
-                  </ScalePressable>
-                </View>
-              </View>
-
-              {mealGroup.items.length > 0 ? (
-                <View className="gap-2 border-t border-border-subtle pt-3">
-                  {mealGroup.items.map((item) => (
-                    <View
-                      key={item.id}
-                      className="flex-row items-center justify-between gap-2.5 rounded-2xl bg-surface-elevated px-3 py-2.5"
-                    >
-                      <Pressable
-                        accessibilityRole="checkbox"
-                        accessibilityState={{ checked: item.is_completed }}
-                        onPress={() => {
-                          hapticSelection();
-                          toggleItemMutation.mutate({
-                            itemId: item.id,
-                            isCompleted: !item.is_completed,
-                          });
-                        }}
-                        className={`h-6 w-6 items-center justify-center rounded-full border ${
-                          item.is_completed
-                            ? 'border-lime-accent bg-lime-accent'
-                            : 'border-border-subtle bg-surface'
-                        }`}
-                      >
-                        {item.is_completed ? (
-                          <Check size={14} color="#0D0E10" strokeWidth={3} />
-                        ) : null}
-                      </Pressable>
-
-                      <Pressable
-                        onPress={() => openEditModal(item)}
-                        className="flex-1"
-                      >
-                        <AppText
-                          weight="semibold"
-                          numberOfLines={1}
-                          className={`text-sm ${
-                            item.is_completed
-                              ? 'text-white'
-                              : 'text-text-muted line-through'
-                          }`}
-                        >
-                          {item.name_snapshot}
-                        </AppText>
-                        <AppText tabular className="mt-0.5 text-[11px] text-text-secondary">
-                          {Math.round(Number(item.quantity_g))}g · P {item.protein_g}g · C{' '}
-                          {item.carbs_g}g · G {item.fat_g}g
-                        </AppText>
-                      </Pressable>
-
-                      <Pressable onPress={() => openEditModal(item)}>
-                        <AppText
-                          weight="bold"
-                          tabular
-                          className={`text-xs ${
-                            item.is_completed ? 'text-lime-accent' : 'text-text-muted'
-                          }`}
-                        >
-                          {Math.round(Number(item.kcal))} kcal
-                        </AppText>
-                      </Pressable>
-                    </View>
-                  ))}
-                </View>
-              ) : null}
-            </Card>
-          );
-        })}
-      </View>
-      </BentoReveal>
 
       {/* Edit Quantity / Delete Bottom Sheet */}
       <BentoModal
@@ -705,7 +853,7 @@ export default function TodayScreen() {
       >
         <View className="mb-4 flex-row items-start justify-between gap-3">
           <View className="flex-1">
-            <AppText weight="bold" className="text-lg text-white">
+            <AppText weight="bold" className="text-lg text-text-primary">
               {editingItem?.name_snapshot}
             </AppText>
             <AppText className="mt-0.5 text-xs text-text-secondary">
@@ -716,7 +864,7 @@ export default function TodayScreen() {
             onPress={() => setEditingItem(null)}
             className="h-9 w-9 items-center justify-center rounded-full bg-surface-elevated"
           >
-            <X size={18} color="#FFFFFF" />
+            <X size={18} color={colors.textPrimary} />
           </ScalePressable>
         </View>
 
@@ -731,34 +879,34 @@ export default function TodayScreen() {
         {editPreview ? (
           <View className="mt-4 flex-row justify-between rounded-2xl border border-border-subtle bg-surface-elevated p-4">
             <View className="items-center">
-              <AppText weight="extrabold" tabular className="text-lg text-lime-accent">
+              <AppText weight="extrabold" tabular className="text-lg text-accent-fg">
                 {Math.round(editPreview.kcal)}
               </AppText>
               <AppText className="text-[11px] text-text-secondary">kcal</AppText>
             </View>
             <View className="items-center">
-              <AppText weight="bold" tabular className="text-lg text-white">
+              <AppText weight="bold" tabular className="text-lg text-text-primary">
                 {editPreview.protein_g}g
               </AppText>
-              <AppText className="text-[11px] text-sky-400">Proteína</AppText>
+              <AppText className="text-[11px] text-sky-500 dark:text-sky-400">Proteína</AppText>
             </View>
             <View className="items-center">
-              <AppText weight="bold" tabular className="text-lg text-white">
+              <AppText weight="bold" tabular className="text-lg text-text-primary">
                 {editPreview.carbs_g}g
               </AppText>
-              <AppText className="text-[11px] text-amber-400">Carbs</AppText>
+              <AppText className="text-[11px] text-amber-500 dark:text-amber-400">Carbs</AppText>
             </View>
             <View className="items-center">
-              <AppText weight="bold" tabular className="text-lg text-white">
+              <AppText weight="bold" tabular className="text-lg text-text-primary">
                 {editPreview.fat_g}g
               </AppText>
-              <AppText className="text-[11px] text-rose-400">Grasas</AppText>
+              <AppText className="text-[11px] text-rose-500 dark:text-rose-400">Grasas</AppText>
             </View>
           </View>
         ) : null}
 
         {editError ? (
-          <AppText className="mt-3 text-xs text-rose-400">{editError}</AppText>
+          <AppText className="mt-3 text-xs text-rose-500 dark:text-rose-400">{editError}</AppText>
         ) : null}
 
         <View className="mt-5 gap-2.5">
@@ -772,8 +920,8 @@ export default function TodayScreen() {
             onPress={handleDeleteEditingItem}
             className="h-12 flex-row items-center justify-center gap-2 rounded-full border border-rose-500/40 bg-rose-500/10 active:bg-rose-500/20"
           >
-            <Trash2 size={16} color="#FB7185" />
-            <AppText weight="bold" className="text-sm text-rose-400">
+            <Trash2 size={16} color={colors.danger} />
+            <AppText weight="bold" className="text-sm text-rose-500 dark:text-rose-400">
               Eliminar del día
             </AppText>
           </ScalePressable>
@@ -788,7 +936,7 @@ export default function TodayScreen() {
       >
         <View className="mb-4 flex-row items-start justify-between gap-3">
           <View className="flex-1">
-            <AppText weight="bold" className="text-lg text-white">
+            <AppText weight="bold" className="text-lg text-text-primary">
               Aplicar plan de dieta
             </AppText>
             <AppText className="mt-0.5 text-xs text-text-secondary">
@@ -799,20 +947,20 @@ export default function TodayScreen() {
             onPress={() => setApplyModalVisible(false)}
             className="h-9 w-9 items-center justify-center rounded-full bg-surface-elevated"
           >
-            <X size={18} color="#FFFFFF" />
+            <X size={18} color={colors.textPrimary} />
           </ScalePressable>
         </View>
 
         {dietPlansQuery.isLoading ? (
           <View className="items-center py-8">
-            <ActivityIndicator size="small" color="#D2FF57" />
+            <ActivityIndicator size="small" color={colors.accentFg} />
           </View>
         ) : (dietPlansQuery.data?.length ?? 0) === 0 ? (
           <View className="items-center py-6">
             <View className="mb-3 h-12 w-12 items-center justify-center rounded-full bg-lime-accent/15">
-              <ClipboardList size={22} color="#D2FF57" />
+              <ClipboardList size={22} color={colors.accentFg} />
             </View>
-            <AppText weight="bold" className="text-base text-white">
+            <AppText weight="bold" className="text-base text-text-primary">
               Aún no tienes planes creados
             </AppText>
             <AppText className="mt-1 px-4 text-center text-xs text-text-secondary">
@@ -846,14 +994,14 @@ export default function TodayScreen() {
                   <View className="flex-row items-center justify-between gap-2">
                     <AppText
                       weight="bold"
-                      className="flex-1 text-sm text-white"
+                      className="flex-1 text-sm text-text-primary"
                       numberOfLines={1}
                     >
                       {plan.name}
                     </AppText>
                     {plan.is_active ? (
                       <View className="rounded-full bg-lime-accent px-2.5 py-0.5">
-                        <AppText weight="bold" className="text-[10px] text-obsidian">
+                        <AppText weight="bold" className="text-[10px] text-on-accent">
                           Activo
                         </AppText>
                       </View>

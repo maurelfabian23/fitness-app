@@ -75,7 +75,7 @@ function AnimatedBar({ item, trackHeight, index }: AnimatedBarProps) {
       <AppText
         weight={item.active ? 'bold' : 'medium'}
         className={`text-[11px] ${
-          item.active ? 'text-white' : 'text-text-secondary'
+          item.active ? 'text-text-primary' : 'text-text-secondary'
         }`}
       >
         {item.day}

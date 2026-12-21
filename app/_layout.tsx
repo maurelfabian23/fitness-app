@@ -6,6 +6,7 @@ import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client
 import { useFonts } from 'expo-font';
 import {
   DarkTheme,
+  DefaultTheme,
   Stack,
   ThemeProvider as NavigationThemeProvider,
   type Theme,
@@ -14,13 +15,13 @@ import {
 } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import React, { useEffect } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 
 import { AppText } from '@/src/components/AppText';
 import { AuthProvider, useAuth } from '@/src/features/auth/AuthProvider';
 import { asyncStoragePersister, queryClient } from '@/src/lib/queryClient';
-import { ThemeProvider as AppThemeProvider } from '@/src/theme/ThemeProvider';
+import { ThemeProvider as AppThemeProvider, useAppTheme } from '@/src/theme/ThemeProvider';
 
 export { ErrorBoundary } from 'expo-router';
 
@@ -32,21 +33,50 @@ SplashScreen.preventAutoHideAsync().catch(() => {
   // Ignore if splash screen was already hidden
 });
 
-const APP_DARK_THEME: Theme = {
-  ...DarkTheme,
-  colors: {
-    ...DarkTheme.colors,
-    primary: '#D2FF57',
-    background: '#0D0E10',
-    card: '#191A1F',
-    text: '#FFFFFF',
-    border: '#2A2C34',
-    notification: '#D2FF57',
-  },
-};
+function PreferencesSyncBridge() {
+  const { session, profile, updateProfile } = useAuth();
+  const { preferences, hydrated, revision, hydrateFromRemote } = useAppTheme();
+  const hydratedUserIdRef = useRef<string | null>(null);
+  const lastSyncedRevisionRef = useRef<number>(0);
+
+  // Hydrate once per signed-in user when profile loads from Supabase
+  useEffect(() => {
+    const userId = session?.user?.id ?? null;
+    if (!userId) {
+      hydratedUserIdRef.current = null;
+      return;
+    }
+    if (!hydrated || !profile) return;
+    if (hydratedUserIdRef.current === userId) return;
+
+    hydratedUserIdRef.current = userId;
+    if (profile.ui_preferences && Object.keys(profile.ui_preferences).length > 0) {
+      hydrateFromRemote(profile.ui_preferences).catch(() => {});
+    }
+  }, [session?.user?.id, profile, hydrated, hydrateFromRemote]);
+
+  // Debounced background push to Supabase on local user changes
+  useEffect(() => {
+    if (!session?.user || !hydrated) return;
+    if (revision === 0 || revision === lastSyncedRevisionRef.current) return;
+
+    const targetRevision = revision;
+    const timeout = setTimeout(() => {
+      lastSyncedRevisionRef.current = targetRevision;
+      updateProfile({ ui_preferences: preferences }).catch(() => {
+        // Offline or network failure: local AsyncStorage remains authoritative
+      });
+    }, 600);
+
+    return () => clearTimeout(timeout);
+  }, [session?.user, hydrated, revision, preferences, updateProfile]);
+
+  return null;
+}
 
 function RootNavigator() {
-  const { session, profile, loading } = useAuth();
+  const { session, profile, loading, profileReady } = useAuth();
+  const { colors, isDark } = useAppTheme();
   const segments = useSegments();
   const router = useRouter();
 
@@ -57,6 +87,22 @@ function RootNavigator() {
     'PlusJakartaSans-Bold': require('../assets/fonts/PlusJakartaSans-Bold.ttf'),
     'PlusJakartaSans-ExtraBold': require('../assets/fonts/PlusJakartaSans-ExtraBold.ttf'),
   });
+
+  const navigationTheme: Theme = useMemo(() => {
+    const base = isDark ? DarkTheme : DefaultTheme;
+    return {
+      ...base,
+      colors: {
+        ...base.colors,
+        primary: colors.accent,
+        background: colors.canvas,
+        card: colors.surface,
+        text: colors.textPrimary,
+        border: colors.borderSubtle,
+        notification: colors.accent,
+      },
+    };
+  }, [isDark, colors]);
 
   const ready = !loading && (fontsLoaded || Boolean(fontError));
 
@@ -80,6 +126,11 @@ function RootNavigator() {
       return;
     }
 
+    // Wait for the signed-in user's profile to resolve before choosing onboarding vs tabs
+    if (!profileReady) {
+      return;
+    }
+
     if (!profile?.onboarding_completed) {
       if (!inAuthGroup || currentAuthScreen !== 'onboarding') {
         router.replace('/(auth)/onboarding');
@@ -90,12 +141,12 @@ function RootNavigator() {
     if (inAuthGroup) {
       router.replace('/(tabs)');
     }
-  }, [ready, session, profile?.onboarding_completed, segments, router]);
+  }, [ready, session, profileReady, profile?.onboarding_completed, segments, router]);
 
   if (!ready) {
     return (
       <View className="flex-1 items-center justify-center bg-obsidian">
-        <ActivityIndicator size="large" color="#D2FF57" />
+        <ActivityIndicator size="large" color={colors.accent} />
         {(fontsLoaded || Boolean(fontError)) ? (
           <AppText weight="medium" className="mt-3 text-sm text-text-secondary">
             Cargando tu espacio fitness...
@@ -106,14 +157,14 @@ function RootNavigator() {
   }
 
   return (
-    <NavigationThemeProvider value={APP_DARK_THEME}>
-      <StatusBar style="light" />
+    <NavigationThemeProvider value={navigationTheme}>
+      <StatusBar style={isDark ? 'light' : 'dark'} />
       <Stack
         screenOptions={{
           headerShown: false,
           animation: 'fade',
           animationDuration: 220,
-          contentStyle: { backgroundColor: '#0D0E10' },
+          contentStyle: { backgroundColor: colors.canvas },
         }}
       >
         <Stack.Screen name="(auth)" />
@@ -137,6 +188,7 @@ function RootNavigator() {
         <Stack.Screen name="plans/[id]" />
         <Stack.Screen name="meals/[id]" />
         <Stack.Screen name="reminders" />
+        <Stack.Screen name="settings" />
         <Stack.Screen name="+not-found" />
       </Stack>
     </NavigationThemeProvider>
@@ -151,6 +203,7 @@ export default function RootLayout() {
     >
       <AppThemeProvider>
         <AuthProvider>
+          <PreferencesSyncBridge />
           <RootNavigator />
         </AuthProvider>
       </AppThemeProvider>

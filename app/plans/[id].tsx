@@ -34,11 +34,13 @@ import {
 import { scaleCustomMealTotals } from '@/src/features/diet/plansMath';
 import { MEAL_TYPE_LABELS, MEAL_TYPE_ORDER } from '@/src/features/diet/types';
 import { hapticSelection, hapticSuccess } from '@/src/lib/haptics';
+import { useAppTheme } from '@/src/theme/ThemeProvider';
 import type { Food, MealType } from '@/src/types/database';
 
 type PickerSource = 'foods' | 'meals';
 
 export default function DietPlanDetailScreen() {
+  const { colors } = useAppTheme();
   const router = useRouter();
   const params = useLocalSearchParams<{ id?: string }>();
   const planId = typeof params.id === 'string' ? params.id : '';
@@ -190,9 +192,9 @@ export default function DietPlanDetailScreen() {
           onPress={() => router.back()}
           className="h-11 w-11 items-center justify-center rounded-full border border-border-subtle bg-surface"
         >
-          <ArrowLeft size={20} color="#FFFFFF" />
+          <ArrowLeft size={20} color={colors.textPrimary} />
         </ScalePressable>
-        <AppText weight="bold" className="text-lg text-white">
+        <AppText weight="bold" className="text-lg text-text-primary">
           Editar plan de dieta
         </AppText>
         <Pressable
@@ -208,11 +210,11 @@ export default function DietPlanDetailScreen() {
 
       {planQuery.isLoading ? (
         <View className="items-center py-12">
-          <ActivityIndicator size="small" color="#D2FF57" />
+          <ActivityIndicator size="small" color={colors.accentFg} />
         </View>
       ) : !plan ? (
         <Card className="items-center py-8">
-          <AppText weight="bold" className="text-base text-white">
+          <AppText weight="bold" className="text-base text-text-primary">
             Plan no encontrado
           </AppText>
         </Card>
@@ -221,7 +223,7 @@ export default function DietPlanDetailScreen() {
           {/* Totals Bento Card */}
           <Card variant="accent" className="mb-5">
             <View className="flex-row items-center justify-between">
-              <AppText weight="semibold" className="text-xs text-lime-accent">
+              <AppText weight="semibold" className="text-xs text-accent-fg">
                 Totales diarios del plan
               </AppText>
               <Pressable
@@ -232,11 +234,11 @@ export default function DietPlanDetailScreen() {
                     : 'border border-border-subtle bg-surface'
                 }`}
               >
-                {plan.is_active ? <Check size={12} color="#0D0E10" strokeWidth={3} /> : null}
+                {plan.is_active ? <Check size={12} color={colors.onAccent} strokeWidth={3} /> : null}
                 <AppText
                   weight="bold"
                   className={`text-[11px] ${
-                    plan.is_active ? 'text-obsidian' : 'text-text-secondary'
+                    plan.is_active ? 'text-on-accent' : 'text-text-secondary'
                   }`}
                 >
                   {plan.is_active ? 'Activo' : 'Marcar activo'}
@@ -246,7 +248,7 @@ export default function DietPlanDetailScreen() {
 
             <View className="mt-3 flex-row justify-between">
               <View>
-                <AppText weight="extrabold" tabular className="text-2xl text-white">
+                <AppText weight="extrabold" tabular className="text-2xl text-text-primary">
                   {Math.round(plan.totals.kcal)}
                 </AppText>
                 <AppText className="text-[11px] text-text-secondary">kcal</AppText>
@@ -290,7 +292,7 @@ export default function DietPlanDetailScreen() {
               <AppText className="text-xs text-rose-400">{errorMsg}</AppText>
             ) : null}
             {feedback ? (
-              <AppText className="text-xs text-lime-accent">{feedback}</AppText>
+              <AppText className="text-xs text-accent-fg">{feedback}</AppText>
             ) : null}
 
             <View className="flex-row gap-2.5">
@@ -312,12 +314,12 @@ export default function DietPlanDetailScreen() {
               >
                 <Sparkles
                   size={16}
-                  color={plan.items.length === 0 ? '#8E929B' : '#0D0E10'}
+                  color={plan.items.length === 0 ? colors.textSecondary : colors.onAccent}
                 />
                 <AppText
                   weight="bold"
                   className={`text-sm ${
-                    plan.items.length === 0 ? 'text-text-secondary' : 'text-obsidian'
+                    plan.items.length === 0 ? 'text-text-secondary' : 'text-on-accent'
                   }`}
                 >
                   Aplicar a hoy
@@ -343,8 +345,8 @@ export default function DietPlanDetailScreen() {
                 }
                 className="flex-row items-center gap-1.5 rounded-full border border-lime-accent/40 bg-surface px-3 py-1.5 active:bg-surface-elevated"
               >
-                <Camera size={14} color="#D2FF57" />
-                <AppText weight="semibold" className="text-xs text-lime-accent">
+                <Camera size={14} color={colors.accentFg} />
+                <AppText weight="semibold" className="text-xs text-accent-fg">
                   Escanear IA
                 </AppText>
               </ScalePressable>
@@ -360,7 +362,7 @@ export default function DietPlanDetailScreen() {
                 <Card key={mealType} className="gap-3">
                   <View className="flex-row items-center justify-between">
                     <View>
-                      <AppText weight="bold" className="text-base text-white">
+                      <AppText weight="bold" className="text-base text-text-primary">
                         {MEAL_TYPE_LABELS[mealType]}
                       </AppText>
                       <AppText tabular className="mt-0.5 text-xs text-text-secondary">
@@ -376,7 +378,7 @@ export default function DietPlanDetailScreen() {
                           weight="semibold"
                           tabular
                           className={`text-xs ${
-                            mealKcal > 0 ? 'text-white' : 'text-text-secondary'
+                            mealKcal > 0 ? 'text-text-primary' : 'text-text-secondary'
                           }`}
                         >
                           {mealKcal} kcal
@@ -387,7 +389,7 @@ export default function DietPlanDetailScreen() {
                         onPress={() => openPicker(mealType)}
                         className="h-9 w-9 items-center justify-center rounded-full bg-lime-accent/15 active:bg-lime-accent/30"
                       >
-                        <Plus size={17} color="#D2FF57" />
+                        <Plus size={17} color={colors.accentFg} />
                       </Pressable>
                     </View>
                   </View>
@@ -418,7 +420,7 @@ export default function DietPlanDetailScreen() {
                               <AppText
                                 weight="semibold"
                                 numberOfLines={1}
-                                className="text-sm text-white"
+                                className="text-sm text-text-primary"
                               >
                                 {title}
                               </AppText>
@@ -456,7 +458,7 @@ export default function DietPlanDetailScreen() {
       >
         <View className="mb-4 flex-row items-start justify-between gap-3">
           <View className="flex-1">
-            <AppText weight="bold" className="text-lg text-white">
+            <AppText weight="bold" className="text-lg text-text-primary">
               {selectedFood?.name ??
                 selectedMeal?.name ??
                 `Agregar a ${MEAL_TYPE_LABELS[pickerMealType].split(' / ')[0]}`}
@@ -469,7 +471,7 @@ export default function DietPlanDetailScreen() {
             onPress={() => setPickerVisible(false)}
             className="h-9 w-9 items-center justify-center rounded-full bg-surface-elevated"
           >
-            <X size={18} color="#FFFFFF" />
+            <X size={18} color={colors.textPrimary} />
           </ScalePressable>
         </View>
 
@@ -498,7 +500,7 @@ export default function DietPlanDetailScreen() {
                     <AppText
                       weight="bold"
                       className={`text-xs ${
-                        active ? 'text-obsidian' : 'text-text-secondary'
+                        active ? 'text-on-accent' : 'text-text-secondary'
                       }`}
                     >
                       {tab.label}
@@ -519,7 +521,7 @@ export default function DietPlanDetailScreen() {
                 <ScrollView className="max-h-80" showsVerticalScrollIndicator={false}>
                   <View className="gap-2 pb-4">
                     {foodsQuery.isLoading ? (
-                      <ActivityIndicator size="small" color="#D2FF57" />
+                      <ActivityIndicator size="small" color={colors.accentFg} />
                     ) : (
                       foodsQuery.data?.map((food) => (
                         <Pressable
@@ -533,7 +535,7 @@ export default function DietPlanDetailScreen() {
                           }}
                           className="rounded-2xl border border-border-subtle bg-surface-elevated p-3.5 active:bg-border-subtle"
                         >
-                          <AppText weight="semibold" className="text-sm text-white">
+                          <AppText weight="semibold" className="text-sm text-text-primary">
                             {food.name}
                           </AppText>
                           <AppText tabular className="mt-0.5 text-xs text-text-secondary">
@@ -550,7 +552,7 @@ export default function DietPlanDetailScreen() {
               <ScrollView className="max-h-80" showsVerticalScrollIndicator={false}>
                 <View className="gap-2 pb-4">
                   {customMealsQuery.isLoading ? (
-                    <ActivityIndicator size="small" color="#D2FF57" />
+                    <ActivityIndicator size="small" color={colors.accentFg} />
                   ) : (customMealsQuery.data?.length ?? 0) === 0 ? (
                     <AppText className="py-6 text-center text-xs text-text-secondary">
                       Aún no tienes platos frecuentes con ingredientes.
@@ -568,7 +570,7 @@ export default function DietPlanDetailScreen() {
                           }}
                           className="rounded-2xl border border-border-subtle bg-surface-elevated p-3.5 active:bg-border-subtle"
                         >
-                          <AppText weight="semibold" className="text-sm text-white">
+                          <AppText weight="semibold" className="text-sm text-text-primary">
                             {meal.name}
                           </AppText>
                           <AppText tabular className="mt-0.5 text-xs text-text-secondary">
@@ -611,7 +613,7 @@ export default function DietPlanDetailScreen() {
                         weight="semibold"
                         tabular
                         className={`text-xs ${
-                          active ? 'text-lime-accent' : 'text-text-secondary'
+                          active ? 'text-accent-fg' : 'text-text-secondary'
                         }`}
                       >
                         {preset}x
@@ -625,25 +627,25 @@ export default function DietPlanDetailScreen() {
             {pickerPreview ? (
               <View className="flex-row justify-between rounded-2xl border border-border-subtle bg-surface-elevated p-4">
                 <View className="items-center">
-                  <AppText weight="extrabold" tabular className="text-lg text-lime-accent">
+                  <AppText weight="extrabold" tabular className="text-lg text-accent-fg">
                     {Math.round(pickerPreview.kcal)}
                   </AppText>
                   <AppText className="text-[11px] text-text-secondary">kcal</AppText>
                 </View>
                 <View className="items-center">
-                  <AppText weight="bold" tabular className="text-lg text-white">
+                  <AppText weight="bold" tabular className="text-lg text-text-primary">
                     {pickerPreview.protein_g}g
                   </AppText>
                   <AppText className="text-[11px] text-sky-400">Proteína</AppText>
                 </View>
                 <View className="items-center">
-                  <AppText weight="bold" tabular className="text-lg text-white">
+                  <AppText weight="bold" tabular className="text-lg text-text-primary">
                     {pickerPreview.carbs_g}g
                   </AppText>
                   <AppText className="text-[11px] text-amber-400">Carbs</AppText>
                 </View>
                 <View className="items-center">
-                  <AppText weight="bold" tabular className="text-lg text-white">
+                  <AppText weight="bold" tabular className="text-lg text-text-primary">
                     {pickerPreview.fat_g}g
                   </AppText>
                   <AppText className="text-[11px] text-rose-400">Grasas</AppText>

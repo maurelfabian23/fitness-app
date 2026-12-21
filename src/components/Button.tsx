@@ -3,6 +3,7 @@ import { ActivityIndicator, type PressableProps } from 'react-native';
 
 import { AppText } from '@/src/components/AppText';
 import { type HapticFeedbackType, ScalePressable } from '@/src/components/Motion';
+import { useAppTheme } from '@/src/theme/ThemeProvider';
 
 type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'danger';
 
@@ -22,10 +23,10 @@ const VARIANT_CONTAINER: Record<ButtonVariant, string> = {
 };
 
 const VARIANT_TEXT: Record<ButtonVariant, string> = {
-  primary: 'text-obsidian',
-  secondary: 'text-white',
-  outline: 'text-white',
-  danger: 'text-rose-400',
+  primary: 'text-on-accent',
+  secondary: 'text-text-primary',
+  outline: 'text-text-primary',
+  danger: 'text-rose-500 dark:text-rose-400',
 };
 
 export function Button({
@@ -37,6 +38,7 @@ export function Button({
   className = '',
   ...props
 }: ButtonProps) {
+  const { colors } = useAppTheme();
   const isDisabled = disabled || loading;
 
   return (
@@ -50,7 +52,7 @@ export function Button({
       {loading ? (
         <ActivityIndicator
           size="small"
-          color={variant === 'primary' ? '#0D0E10' : '#D2FF57'}
+          color={variant === 'primary' ? colors.onAccent : colors.accentFg}
         />
       ) : (
         <AppText weight="bold" className={`text-base ${VARIANT_TEXT[variant]}`}>

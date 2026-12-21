@@ -36,6 +36,7 @@ import {
   SPRING_ORGANIC,
   SPRING_SNAPPY,
 } from '@/src/lib/motion';
+import { useAppTheme } from '@/src/theme/ThemeProvider';
 
 interface QuickActionItem {
   key: 'scan' | 'meal' | 'water' | 'weight';
@@ -66,10 +67,11 @@ function TabBarButton({
   onPress,
   onLongPress,
 }: TabBarButtonProps) {
+  const { colors } = useAppTheme();
   const reducedMotion = useReducedMotion();
   const focusProgress = useSharedValue(isFocused ? 1 : 0);
   const pressScale = useSharedValue(1);
-  const color = isFocused ? '#D2FF57' : '#8E929B';
+  const color = isFocused ? colors.accentFg : colors.textSecondary;
 
   useEffect(() => {
     if (reducedMotion) {
@@ -143,6 +145,7 @@ function CustomTabBar({
   quickAddVisible: boolean;
   onOpenQuickAdd: () => void;
 }) {
+  const { colors } = useAppTheme();
   const insets = useSafeAreaInsets();
   const reducedMotion = useReducedMotion();
   const fabScale = useSharedValue(1);
@@ -171,7 +174,7 @@ function CustomTabBar({
     const route = state.routes[routeIndex];
     const { options } = descriptors[route.key];
     const isFocused = state.index === routeIndex;
-    const color = isFocused ? '#D2FF57' : '#8E929B';
+    const color = isFocused ? colors.accentFg : colors.textSecondary;
     const label = options.title ?? route.name;
 
     const onPress = () => {
@@ -212,8 +215,8 @@ function CustomTabBar({
   return (
     <View
       style={{
-        backgroundColor: '#141519',
-        borderTopColor: '#23252C',
+        backgroundColor: colors.tabBarBg,
+        borderTopColor: colors.tabBarBorder,
         borderTopWidth: 1,
         paddingBottom: Math.max(insets.bottom, 10),
         paddingTop: 8,
@@ -245,7 +248,7 @@ function CustomTabBar({
             className="-mt-6 h-14 w-14 items-center justify-center rounded-full border-4 border-obsidian bg-lime-accent active:bg-lime-pressed"
           >
             <Animated.View style={fabIconStyle}>
-              <Plus size={26} color="#0D0E10" strokeWidth={2.6} />
+              <Plus size={26} color={colors.onAccent} strokeWidth={2.6} />
             </Animated.View>
           </Pressable>
         </Animated.View>
@@ -284,7 +287,7 @@ function QuickActionRow({ action, progress, onSelect }: QuickActionRowProps) {
             {action.icon}
           </View>
           <View>
-            <AppText weight="semibold" className="text-sm text-white">
+            <AppText weight="semibold" className="text-sm text-text-primary">
               {action.title}
             </AppText>
             <AppText className="mt-0.5 text-xs text-text-secondary">
@@ -293,7 +296,7 @@ function QuickActionRow({ action, progress, onSelect }: QuickActionRowProps) {
           </View>
         </View>
         <View className="rounded-full bg-lime-accent/15 px-2.5 py-1">
-          <AppText weight="semibold" className="text-[11px] text-lime-accent">
+          <AppText weight="semibold" className="text-[11px] text-accent-fg">
             {action.badge}
           </AppText>
         </View>
@@ -315,6 +318,7 @@ function QuickAddFloatingMenu({
   onClose,
   onSelect,
 }: QuickAddFloatingMenuProps) {
+  const { colors, themeVars } = useAppTheme();
   const insets = useSafeAreaInsets();
   const reducedMotion = useReducedMotion();
   const [rendered, setRendered] = useState(visible);
@@ -437,7 +441,7 @@ function QuickAddFloatingMenu({
       statusBarTranslucent
       onRequestClose={onClose}
     >
-      <View className="flex-1 justify-end">
+      <View style={themeVars} className="flex-1 justify-end">
         <Animated.View
           style={backdropStyle}
           className="absolute inset-0 bg-black/75"
@@ -471,7 +475,7 @@ function QuickAddFloatingMenu({
               className="h-14 w-14 items-center justify-center rounded-full border-4 border-obsidian bg-lime-accent active:bg-lime-pressed"
             >
               <Animated.View style={closeIconStyle}>
-                <Plus size={26} color="#0D0E10" strokeWidth={2.6} />
+                <Plus size={26} color={colors.onAccent} strokeWidth={2.6} />
               </Animated.View>
             </ScalePressable>
           </Animated.View>
@@ -482,6 +486,7 @@ function QuickAddFloatingMenu({
 }
 
 export default function TabLayout() {
+  const { colors } = useAppTheme();
   const [quickAddVisible, setQuickAddVisible] = useState(false);
   const quickWeightSeqRef = useRef(0);
   const router = useRouter();
@@ -494,28 +499,28 @@ export default function TabLayout() {
       title: 'Escanear comida con IA',
       subtitle: 'Calcula calorías y macros desde una foto',
       badge: 'IA',
-      icon: <Camera size={20} color="#D2FF57" />,
+      icon: <Camera size={20} color={colors.accentFg} />,
     },
     {
       key: 'meal',
       title: 'Registrar comida',
       subtitle: 'Desayuno, almuerzo, cena o snack',
       badge: 'Ahora',
-      icon: <Utensils size={20} color="#D2FF57" />,
+      icon: <Utensils size={20} color={colors.accentFg} />,
     },
     {
       key: 'water',
       title: 'Añadir agua (+250 ml)',
       subtitle: 'Suma hidratación a tu objetivo diario',
       badge: '+250 ml',
-      icon: <Droplets size={20} color="#60A5FA" />,
+      icon: <Droplets size={20} color={colors.water} />,
     },
     {
       key: 'weight',
       title: 'Registrar peso',
       subtitle: 'Actualiza tu evolución corporal',
       badge: 'Ahora',
-      icon: <Scale size={20} color="#38BDF8" />,
+      icon: <Scale size={20} color={colors.protein} />,
     },
   ];
 

@@ -4,6 +4,7 @@ import React, {
   useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
 } from 'react';
 
@@ -24,6 +25,8 @@ interface AuthContextValue {
   user: User | null;
   profile: Profile | null;
   loading: boolean;
+  profileLoading: boolean;
+  profileReady: boolean;
   isConfigured: boolean;
   signIn: (email: string, password: string) => Promise<void>;
   signUp: (email: string, password: string, fullName: string) => Promise<SignUpResult>;
@@ -38,6 +41,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState<boolean>(isSupabaseConfigured);
+  const [profileLoading, setProfileLoading] = useState<boolean>(false);
+  const [resolvedUserId, setResolvedUserId] = useState<string | null>(null);
+  const loadedProfileUserIdRef = useRef<string | null>(null);
 
   const fetchProfile = useCallback(async (userId: string): Promise<Profile | null> => {
     const { data, error } = await supabase
@@ -51,7 +57,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
 
     const loadedProfile = (data as Profile | null) ?? null;
+    loadedProfileUserIdRef.current = userId;
     setProfile(loadedProfile);
+    setResolvedUserId(userId);
     return loadedProfile;
   }, []);
 
@@ -68,13 +76,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (!isMounted) return;
         setSession(currentSession);
         if (currentSession?.user) {
+          setProfileLoading(true);
           try {
             await fetchProfile(currentSession.user.id);
           } catch {
-            if (isMounted) setProfile(null);
+            if (isMounted) {
+              if (loadedProfileUserIdRef.current !== currentSession.user.id) {
+                setProfile(null);
+              }
+              setResolvedUserId(currentSession.user.id);
+            }
+          } finally {
+            if (isMounted) setProfileLoading(false);
           }
         } else {
+          loadedProfileUserIdRef.current = null;
           setProfile(null);
+          setResolvedUserId(null);
         }
       })
       .finally(() => {
@@ -85,19 +103,39 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       data: { subscription },
     } = supabase.auth.onAuthStateChange(async (_event, nextSession) => {
       if (!isMounted) return;
-      setSession(nextSession);
 
       if (nextSession?.user) {
+        const userId = nextSession.user.id;
+        const needsFetch = loadedProfileUserIdRef.current !== userId;
+        if (needsFetch) {
+          setProfileLoading(true);
+        }
+        setSession(nextSession);
+
         try {
-          await fetchProfile(nextSession.user.id);
+          await fetchProfile(userId);
         } catch {
-          if (isMounted) setProfile(null);
+          if (isMounted) {
+            if (loadedProfileUserIdRef.current !== userId) {
+              setProfile(null);
+            }
+            setResolvedUserId(userId);
+          }
+        } finally {
+          if (isMounted) {
+            setProfileLoading(false);
+            setLoading(false);
+          }
         }
       } else {
+        loadedProfileUserIdRef.current = null;
         setProfile(null);
+        setResolvedUserId(null);
+        setProfileLoading(false);
+        setSession(null);
         queryClient.clear();
+        setLoading(false);
       }
-      if (isMounted) setLoading(false);
     });
 
     return () => {
@@ -148,7 +186,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (!isSupabaseConfigured) return;
     const { error } = await supabase.auth.signOut();
     if (error) throw error;
+    loadedProfileUserIdRef.current = null;
     setProfile(null);
+    setResolvedUserId(null);
+    setProfileLoading(false);
     setSession(null);
     queryClient.clear();
   }, []);
@@ -172,10 +213,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       if (error) throw error;
       const updated = data as Profile;
+      loadedProfileUserIdRef.current = session.user.id;
       setProfile(updated);
+      setResolvedUserId(session.user.id);
       return updated;
     },
     [session]
+  );
+
+  const profileReady = Boolean(
+    session?.user && resolvedUserId === session.user.id && !profileLoading
   );
 
   return (
@@ -185,6 +232,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         user: session?.user ?? null,
         profile,
         loading,
+        profileLoading,
+        profileReady,
         isConfigured: isSupabaseConfigured,
         signIn,
         signUp,

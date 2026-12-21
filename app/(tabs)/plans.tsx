@@ -33,11 +33,13 @@ import {
 import { scaleCustomMealTotals } from '@/src/features/diet/plansMath';
 import { MEAL_TYPE_LABELS, MEAL_TYPE_ORDER } from '@/src/features/diet/types';
 import { hapticSelection, hapticSuccess } from '@/src/lib/haptics';
+import { useAppTheme } from '@/src/theme/ThemeProvider';
 import type { MealType } from '@/src/types/database';
 
 type PlansTab = 'plans' | 'meals';
 
 export default function PlansScreen() {
+  const { colors } = useAppTheme();
   const router = useRouter();
   const todayISO = toLocalISODate();
 
@@ -186,7 +188,7 @@ export default function PlansScreen() {
       <BentoReveal index={0}>
         <View className="mb-5 flex-row items-center justify-between gap-3">
           <View className="flex-1">
-            <AppText weight="extrabold" className="text-3xl text-white">
+            <AppText weight="extrabold" className="text-3xl text-text-primary">
               Planes y Platos
             </AppText>
             <AppText className="mt-1 text-sm text-text-secondary">
@@ -209,7 +211,7 @@ export default function PlansScreen() {
               }
               className="h-11 w-11 items-center justify-center rounded-full border border-lime-accent/40 bg-surface active:bg-surface-elevated"
             >
-              <Camera size={18} color="#D2FF57" />
+              <Camera size={18} color={colors.accentFg} />
             </ScalePressable>
 
             <ScalePressable
@@ -217,8 +219,8 @@ export default function PlansScreen() {
               onPress={openCreateModal}
               className="h-11 flex-row items-center gap-1.5 rounded-full bg-lime-accent px-4 active:bg-lime-pressed"
             >
-              <Plus size={18} color="#0D0E10" strokeWidth={2.5} />
-              <AppText weight="bold" className="text-xs text-obsidian">
+              <Plus size={18} color={colors.onAccent} strokeWidth={2.5} />
+              <AppText weight="bold" className="text-xs text-on-accent">
                 {activeTab === 'plans' ? 'Nuevo plan' : 'Nuevo plato'}
               </AppText>
             </ScalePressable>
@@ -253,7 +255,7 @@ export default function PlansScreen() {
               >
                 <AppText
                   weight="bold"
-                  className={`text-sm ${active ? 'text-obsidian' : 'text-text-secondary'}`}
+                  className={`text-sm ${active ? 'text-on-accent' : 'text-text-secondary'}`}
                 >
                   {tab.label}
                 </AppText>
@@ -273,13 +275,13 @@ export default function PlansScreen() {
         >
           <AppText
             className={`flex-1 pr-2 text-xs ${
-              banner.type === 'success' ? 'text-lime-accent' : 'text-rose-400'
+              banner.type === 'success' ? 'text-accent-fg' : 'text-rose-400'
             }`}
           >
             {banner.text}
           </AppText>
           <Pressable onPress={() => setBanner(null)}>
-            <X size={14} color="#8E929B" />
+            <X size={14} color={colors.textSecondary} />
           </Pressable>
         </View>
       ) : null}
@@ -288,7 +290,7 @@ export default function PlansScreen() {
       {activeTab === 'plans' ? (
         plansQuery.isLoading ? (
           <View className="items-center py-12">
-            <ActivityIndicator size="small" color="#D2FF57" />
+            <ActivityIndicator size="small" color={colors.accentFg} />
             <AppText className="mt-2 text-xs text-text-secondary">
               Cargando tus planes...
             </AppText>
@@ -296,9 +298,9 @@ export default function PlansScreen() {
         ) : (plansQuery.data?.length ?? 0) === 0 ? (
           <Card className="items-center py-10">
             <View className="mb-4 h-14 w-14 items-center justify-center rounded-full bg-lime-accent/15">
-              <ClipboardList size={26} color="#D2FF57" />
+              <ClipboardList size={26} color={colors.accentFg} />
             </View>
-            <AppText weight="bold" className="text-center text-lg text-white">
+            <AppText weight="bold" className="text-center text-lg text-text-primary">
               Aún no tienes planes de dieta
             </AppText>
             <AppText className="mt-2 px-4 text-center text-xs leading-5 text-text-secondary">
@@ -329,14 +331,14 @@ export default function PlansScreen() {
                     <View className="flex-row items-center gap-2">
                       <AppText
                         weight="bold"
-                        className="flex-shrink text-base text-white"
+                        className="flex-shrink text-base text-text-primary"
                         numberOfLines={1}
                       >
                         {plan.name}
                       </AppText>
                       {plan.is_active ? (
                         <View className="rounded-full bg-lime-accent px-2.5 py-0.5">
-                          <AppText weight="bold" className="text-[10px] text-obsidian">
+                          <AppText weight="bold" className="text-[10px] text-on-accent">
                             Activo
                           </AppText>
                         </View>
@@ -359,7 +361,7 @@ export default function PlansScreen() {
                   </View>
 
                   <View className="h-9 w-9 items-center justify-center rounded-full bg-surface-elevated">
-                    <ChevronRight size={17} color="#FFFFFF" />
+                    <ChevronRight size={17} color={colors.textPrimary} />
                   </View>
                 </Pressable>
 
@@ -375,12 +377,12 @@ export default function PlansScreen() {
                   >
                     <Sparkles
                       size={14}
-                      color={plan.items.length === 0 ? '#8E929B' : '#0D0E10'}
+                      color={plan.items.length === 0 ? colors.textSecondary : colors.onAccent}
                     />
                     <AppText
                       weight="bold"
                       className={`text-xs ${
-                        plan.items.length === 0 ? 'text-text-secondary' : 'text-obsidian'
+                        plan.items.length === 0 ? 'text-text-secondary' : 'text-on-accent'
                       }`}
                     >
                       Aplicar a hoy
@@ -393,9 +395,9 @@ export default function PlansScreen() {
                     className="flex-row items-center justify-center gap-1.5 rounded-full border border-border-subtle bg-surface-elevated px-4 py-2.5 active:bg-border-subtle"
                   >
                     {plan.is_active ? (
-                      <Check size={14} color="#D2FF57" />
+                      <Check size={14} color={colors.accentFg} />
                     ) : null}
-                    <AppText weight="semibold" className="text-xs text-white">
+                    <AppText weight="semibold" className="text-xs text-text-primary">
                       {plan.is_active ? 'Desactivar' : 'Marcar activo'}
                     </AppText>
                   </Pressable>
@@ -411,7 +413,7 @@ export default function PlansScreen() {
       {activeTab === 'meals' ? (
         mealsQuery.isLoading ? (
           <View className="items-center py-12">
-            <ActivityIndicator size="small" color="#D2FF57" />
+            <ActivityIndicator size="small" color={colors.accentFg} />
             <AppText className="mt-2 text-xs text-text-secondary">
               Cargando tus platos frecuentes...
             </AppText>
@@ -419,9 +421,9 @@ export default function PlansScreen() {
         ) : (mealsQuery.data?.length ?? 0) === 0 ? (
           <Card className="items-center py-10">
             <View className="mb-4 h-14 w-14 items-center justify-center rounded-full bg-lime-accent/15">
-              <Utensils size={26} color="#D2FF57" />
+              <Utensils size={26} color={colors.accentFg} />
             </View>
-            <AppText weight="bold" className="text-center text-lg text-white">
+            <AppText weight="bold" className="text-center text-lg text-text-primary">
               Aún no tienes platos frecuentes
             </AppText>
             <AppText className="mt-2 px-4 text-center text-xs leading-5 text-text-secondary">
@@ -446,7 +448,7 @@ export default function PlansScreen() {
                   className="flex-row items-start justify-between gap-3"
                 >
                   <View className="flex-1">
-                    <AppText weight="bold" className="text-base text-white">
+                    <AppText weight="bold" className="text-base text-text-primary">
                       {meal.name}
                     </AppText>
                     {meal.description ? (
@@ -465,7 +467,7 @@ export default function PlansScreen() {
                     </AppText>
                   </View>
                   <View className="h-9 w-9 items-center justify-center rounded-full bg-surface-elevated">
-                    <ChevronRight size={17} color="#FFFFFF" />
+                    <ChevronRight size={17} color={colors.textPrimary} />
                   </View>
                 </Pressable>
 
@@ -485,12 +487,12 @@ export default function PlansScreen() {
                   >
                     <Plus
                       size={15}
-                      color={meal.items.length === 0 ? '#8E929B' : '#0D0E10'}
+                      color={meal.items.length === 0 ? colors.textSecondary : colors.onAccent}
                     />
                     <AppText
                       weight="bold"
                       className={`text-xs ${
-                        meal.items.length === 0 ? 'text-text-secondary' : 'text-obsidian'
+                        meal.items.length === 0 ? 'text-text-secondary' : 'text-on-accent'
                       }`}
                     >
                       Registrar hoy
@@ -503,7 +505,7 @@ export default function PlansScreen() {
                     }
                     className="items-center justify-center rounded-full border border-border-subtle bg-surface-elevated px-4 py-2.5 active:bg-border-subtle"
                   >
-                    <AppText weight="semibold" className="text-xs text-white">
+                    <AppText weight="semibold" className="text-xs text-text-primary">
                       Editar ingredientes
                     </AppText>
                   </Pressable>
@@ -521,7 +523,7 @@ export default function PlansScreen() {
         onClose={() => setCreateVisible(false)}
       >
         <View className="mb-4 flex-row items-center justify-between">
-          <AppText weight="bold" className="text-xl text-white">
+          <AppText weight="bold" className="text-xl text-text-primary">
             {activeTab === 'plans'
               ? 'Nuevo plan de dieta'
               : 'Nuevo plato frecuente'}
@@ -530,7 +532,7 @@ export default function PlansScreen() {
             onPress={() => setCreateVisible(false)}
             className="h-9 w-9 items-center justify-center rounded-full bg-surface-elevated"
           >
-            <X size={18} color="#FFFFFF" />
+            <X size={18} color={colors.textPrimary} />
           </ScalePressable>
         </View>
 
@@ -560,7 +562,7 @@ export default function PlansScreen() {
               }}
               className="flex-row items-center justify-between rounded-2xl border border-border-subtle bg-surface-elevated px-4 py-3"
             >
-              <AppText weight="medium" className="text-sm text-white">
+              <AppText weight="medium" className="text-sm text-text-primary">
                 Marcar como plan activo
               </AppText>
               <View
@@ -571,7 +573,7 @@ export default function PlansScreen() {
                 }`}
               >
                 {setAsActive ? (
-                  <Check size={14} color="#0D0E10" strokeWidth={3} />
+                  <Check size={14} color={colors.onAccent} strokeWidth={3} />
                 ) : null}
               </View>
             </Pressable>
@@ -596,7 +598,7 @@ export default function PlansScreen() {
       >
         <View className="mb-4 flex-row items-start justify-between gap-3">
           <View className="flex-1">
-            <AppText weight="bold" className="text-lg text-white">
+            <AppText weight="bold" className="text-lg text-text-primary">
               {loggingMeal?.name}
             </AppText>
             <AppText className="mt-0.5 text-xs text-text-secondary">
@@ -607,7 +609,7 @@ export default function PlansScreen() {
             onPress={() => setLoggingMeal(null)}
             className="h-9 w-9 items-center justify-center rounded-full bg-surface-elevated"
           >
-            <X size={18} color="#FFFFFF" />
+            <X size={18} color={colors.textPrimary} />
           </ScalePressable>
         </View>
 
@@ -628,7 +630,7 @@ export default function PlansScreen() {
                 <AppText
                   weight={active ? 'bold' : 'medium'}
                   className={`text-xs ${
-                    active ? 'text-lime-accent' : 'text-text-secondary'
+                    active ? 'text-accent-fg' : 'text-text-secondary'
                   }`}
                 >
                   {MEAL_TYPE_LABELS[type].split(' / ')[0]}
@@ -664,7 +666,7 @@ export default function PlansScreen() {
                   weight="semibold"
                   tabular
                   className={`text-xs ${
-                    active ? 'text-lime-accent' : 'text-text-secondary'
+                    active ? 'text-accent-fg' : 'text-text-secondary'
                   }`}
                 >
                   {preset}x
@@ -677,25 +679,25 @@ export default function PlansScreen() {
         {scaledMealPreview ? (
           <View className="mt-4 flex-row justify-between rounded-2xl border border-border-subtle bg-surface-elevated p-4">
             <View className="items-center">
-              <AppText weight="extrabold" tabular className="text-lg text-lime-accent">
+              <AppText weight="extrabold" tabular className="text-lg text-accent-fg">
                 {Math.round(scaledMealPreview.kcal)}
               </AppText>
               <AppText className="text-[11px] text-text-secondary">kcal</AppText>
             </View>
             <View className="items-center">
-              <AppText weight="bold" tabular className="text-lg text-white">
+              <AppText weight="bold" tabular className="text-lg text-text-primary">
                 {scaledMealPreview.protein_g}g
               </AppText>
               <AppText className="text-[11px] text-sky-400">Proteína</AppText>
             </View>
             <View className="items-center">
-              <AppText weight="bold" tabular className="text-lg text-white">
+              <AppText weight="bold" tabular className="text-lg text-text-primary">
                 {scaledMealPreview.carbs_g}g
               </AppText>
               <AppText className="text-[11px] text-amber-400">Carbs</AppText>
             </View>
             <View className="items-center">
-              <AppText weight="bold" tabular className="text-lg text-white">
+              <AppText weight="bold" tabular className="text-lg text-text-primary">
                 {scaledMealPreview.fat_g}g
               </AppText>
               <AppText className="text-[11px] text-rose-400">Grasas</AppText>

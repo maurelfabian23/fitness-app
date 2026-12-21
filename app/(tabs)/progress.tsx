@@ -1,9 +1,20 @@
-import { useLocalSearchParams } from 'expo-router';
-import { Award, Flame, Plus, Scale, Trash2, TrendingDown, TrendingUp, X } from 'lucide-react-native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import {
+  Award,
+  Flame,
+  Plus,
+  Scale,
+  SlidersHorizontal,
+  Trash2,
+  TrendingDown,
+  TrendingUp,
+  X,
+} from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 
 import { AppText } from '@/src/components/AppText';
+import { BentoGrid } from '@/src/components/BentoGrid';
 import { BentoModal } from '@/src/components/BentoModal';
 import { Button } from '@/src/components/Button';
 import { Card } from '@/src/components/Card';
@@ -28,10 +39,14 @@ import {
   summarizeWeightTrend,
   type WeightRange,
 } from '@/src/features/goals/progressMath';
+import type { CardSpan } from '@/src/features/settings/types';
 import { hapticLight, hapticSelection, hapticSuccess } from '@/src/lib/haptics';
+import { useAppTheme } from '@/src/theme/ThemeProvider';
 
 export default function ProgressScreen() {
   const { profile } = useAuth();
+  const { colors, layouts } = useAppTheme();
+  const router = useRouter();
   const params = useLocalSearchParams<{ openWeight?: string }>();
 
   const [range, setRange] = useState<WeightRange>('30d');
@@ -127,12 +142,265 @@ export default function ProgressScreen() {
         ? '0.0 kg'
         : `${weightTrend.deltaKg > 0 ? '+' : ''}${weightTrend.deltaKg.toFixed(1)} kg`;
 
+  const renderProgressCard = (id: string, resolvedSpan: CardSpan) => {
+    const isFull = resolvedSpan === 'full';
+
+    switch (id) {
+      case 'current_weight':
+        return (
+          <Card className={isFull ? '' : 'flex-grow justify-between'}>
+            <View className="mb-4 flex-row items-center justify-between">
+              <View className="flex-row items-center gap-2.5">
+                <View className="h-9 w-9 items-center justify-center rounded-full bg-sky-500/15">
+                  <Scale size={18} color={colors.protein} />
+                </View>
+                {isFull ? (
+                  <AppText weight="bold" className="text-base text-text-primary">
+                    Peso actual
+                  </AppText>
+                ) : null}
+              </View>
+              <View className="flex-row items-center gap-1 rounded-full bg-surface-elevated px-2.5 py-1">
+                {weightTrend.deltaKg !== null && weightTrend.deltaKg < 0 ? (
+                  <TrendingDown size={11} color={colors.accentFg} />
+                ) : (
+                  <TrendingUp size={11} color={colors.textSecondary} />
+                )}
+                <AppText weight="semibold" tabular className="text-[10px] text-accent-fg">
+                  {deltaText}
+                </AppText>
+              </View>
+            </View>
+            <Pressable
+              onPress={openWeightModal}
+              className={isFull ? 'flex-row items-end justify-between' : undefined}
+            >
+              <AppText weight="extrabold" tabular className="text-3xl text-text-primary">
+                {weightTrend.latestKg !== null ? weightTrend.latestKg.toFixed(1) : '--'}
+                <AppText weight="medium" className="text-sm text-text-secondary">
+                  {' '}
+                  kg
+                </AppText>
+              </AppText>
+              <AppText className="mt-1 text-xs text-text-secondary">
+                {isFull ? 'Toca para registrar hoy' : 'Peso actual · Toca para actualizar'}
+              </AppText>
+            </Pressable>
+          </Card>
+        );
+
+      case 'daily_goal':
+        return (
+          <Card className={isFull ? '' : 'flex-grow justify-between'}>
+            <View className="mb-4 flex-row items-center justify-between">
+              <View className="flex-row items-center gap-2.5">
+                <View className="h-9 w-9 items-center justify-center rounded-full bg-lime-accent/15">
+                  <Flame size={18} color={colors.accentFg} />
+                </View>
+                {isFull ? (
+                  <AppText weight="bold" className="text-base text-text-primary">
+                    Meta diaria
+                  </AppText>
+                ) : null}
+              </View>
+              <View className="rounded-full bg-surface-elevated px-2.5 py-1">
+                <AppText weight="semibold" className="text-[10px] text-text-secondary">
+                  {profile?.goal_type
+                    ? GOAL_LABELS[profile.goal_type].split(' ')[0]
+                    : 'Meta'}
+                </AppText>
+              </View>
+            </View>
+            <View className={isFull ? 'flex-row items-end justify-between' : undefined}>
+              <AppText weight="extrabold" tabular className="text-3xl text-text-primary">
+                {kcalTarget}
+                <AppText weight="medium" className="text-sm text-text-secondary">
+                  {' '}
+                  kcal
+                </AppText>
+              </AppText>
+              <AppText className="mt-1 text-xs text-text-secondary">
+                {isFull
+                  ? `Promedio semanal: ${weeklySummary.averageKcal} kcal`
+                  : `Meta diaria · Prom. ${weeklySummary.averageKcal} kcal`}
+              </AppText>
+            </View>
+          </Card>
+        );
+
+      case 'weight_chart':
+        return (
+          <Card className="gap-4">
+            <View className="flex-row items-center justify-between gap-2">
+              <View>
+                <AppText weight="bold" className="text-base text-text-primary">
+                  Evolución de peso
+                </AppText>
+                <AppText tabular className="mt-0.5 text-xs text-text-secondary">
+                  {weightTrend.minKg !== null && weightTrend.maxKg !== null
+                    ? `Mín ${weightTrend.minKg.toFixed(1)} kg · Máx ${weightTrend.maxKg.toFixed(1)} kg`
+                    : 'Registra tu peso periódicamente'}
+                </AppText>
+              </View>
+
+              <View className="flex-row rounded-full border border-border-subtle bg-surface-elevated p-0.5">
+                {(
+                  [
+                    { key: '7d', label: '7D' },
+                    { key: '30d', label: '30D' },
+                    { key: 'all', label: 'Todo' },
+                  ] as const
+                ).map((opt) => {
+                  const active = range === opt.key;
+                  return (
+                    <Pressable
+                      key={opt.key}
+                      onPress={() => {
+                        hapticSelection();
+                        setRange(opt.key);
+                      }}
+                      className={`rounded-full px-3 py-1 ${
+                        active ? 'bg-lime-accent' : ''
+                      }`}
+                    >
+                      <AppText
+                        weight="bold"
+                        className={`text-[11px] ${
+                          active ? 'text-on-accent' : 'text-text-secondary'
+                        }`}
+                      >
+                        {opt.label}
+                      </AppText>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </View>
+
+            {weightLogsQuery.isLoading ? (
+              <View className="items-center py-10">
+                <ActivityIndicator size="small" color={colors.accentFg} />
+              </View>
+            ) : (
+              <WeightChart points={weightTrend.points} />
+            )}
+
+            {weightLogs.length > 0 ? (
+              <View className="gap-2 border-t border-border-subtle pt-3">
+                <AppText weight="semibold" className="text-xs text-text-secondary">
+                  Últimos registros
+                </AppText>
+                {weightLogs.slice(0, 4).map((log) => (
+                  <View
+                    key={log.id}
+                    className="flex-row items-center justify-between rounded-2xl bg-surface-elevated px-3.5 py-2.5"
+                  >
+                    <View>
+                      <AppText weight="bold" tabular className="text-sm text-text-primary">
+                        {Number(log.weight_kg).toFixed(1)} kg
+                      </AppText>
+                      <AppText tabular className="text-[11px] text-text-secondary">
+                        {log.log_date}
+                        {log.notes ? ` · ${log.notes}` : ''}
+                      </AppText>
+                    </View>
+                    <ScalePressable
+                      accessibilityRole="button"
+                      accessibilityLabel="Eliminar registro de peso"
+                      disabled={deleteWeightMutation.isPending}
+                      onPress={() => {
+                        hapticLight();
+                        deleteWeightMutation.mutate(log.id);
+                      }}
+                      className="h-8 w-8 items-center justify-center rounded-full bg-surface active:bg-rose-500/20"
+                    >
+                      <Trash2 size={14} color={colors.danger} />
+                    </ScalePressable>
+                  </View>
+                ))}
+              </View>
+            ) : null}
+          </Card>
+        );
+
+      case 'consistency_calendar':
+        return (
+          <Card className="gap-4">
+            <View className="flex-row items-center justify-between">
+              <View className="flex-1 pr-2">
+                <AppText weight="bold" className="text-base text-text-primary">
+                  Constancia mensual
+                </AppText>
+                <AppText className="mt-0.5 text-xs text-text-secondary">
+                  Sólido: registrado · Acento: dentro de meta (±15%)
+                </AppText>
+              </View>
+              <View className="rounded-full bg-surface-elevated px-3 py-1">
+                <AppText weight="semibold" tabular className="text-[11px] text-accent-fg">
+                  {totalActiveDays} días
+                </AppText>
+              </View>
+            </View>
+            <DotCalendar months={calendarMonths} />
+          </Card>
+        );
+
+      case 'weekly_summary':
+        return (
+          <Card className="gap-4">
+            <View className="flex-row items-center justify-between">
+              <View>
+                <AppText weight="bold" className="text-base text-text-primary">
+                  Resumen semanal
+                </AppText>
+                <AppText className="mt-0.5 text-xs text-text-secondary">
+                  Adherencia calórica · Lun a Dom
+                </AppText>
+              </View>
+              <View className="rounded-full bg-surface-elevated px-3 py-1">
+                <AppText weight="semibold" tabular className="text-[11px] text-text-primary">
+                  {weeklySummary.daysOnTarget}/7 en meta
+                </AppText>
+              </View>
+            </View>
+
+            <WeeklyBars data={weeklySummary.bars} />
+
+            <View className="mt-1 flex-row items-center gap-3 rounded-2xl border border-border-subtle bg-surface-elevated p-3.5">
+              <View className="h-10 w-10 items-center justify-center rounded-full bg-amber-500/15">
+                <Award size={20} color={colors.carbs} />
+              </View>
+              <View className="flex-1">
+                <AppText weight="bold" className="text-sm text-text-primary">
+                  {weeklySummary.daysLogged === 0
+                    ? 'Empieza tu racha semanal'
+                    : weeklySummary.daysOnTarget >= 4
+                      ? '¡Excelente constancia esta semana!'
+                      : 'Sigue sumando días consistentes'}
+                </AppText>
+                <AppText tabular className="mt-0.5 text-xs leading-4 text-text-secondary">
+                  {weeklySummary.daysLogged === 0
+                    ? 'Registra tus comidas en Hoy para ver tu cumplimiento calórico diario.'
+                    : `Has registrado ${weeklySummary.daysLogged} ${
+                        weeklySummary.daysLogged === 1 ? 'día' : 'días'
+                      } esta semana con promedio de ${weeklySummary.averageKcal} kcal/día.`}
+                </AppText>
+              </View>
+            </View>
+          </Card>
+        );
+
+      default:
+        return null;
+    }
+  };
+
   return (
     <Screen>
       <BentoReveal index={0}>
         <View className="mb-5 flex-row items-center justify-between gap-3">
           <View className="flex-1">
-            <AppText weight="extrabold" className="text-3xl text-white">
+            <AppText weight="extrabold" className="text-3xl text-text-primary">
               Progreso
             </AppText>
             <AppText className="mt-1 text-sm text-text-secondary">
@@ -140,242 +408,36 @@ export default function ProgressScreen() {
             </AppText>
           </View>
 
-          <ScalePressable
-            accessibilityRole="button"
-            onPress={openWeightModal}
-            className="h-11 flex-row items-center gap-1.5 rounded-full bg-lime-accent px-4 active:bg-lime-pressed"
-          >
-            <Plus size={17} color="#0D0E10" strokeWidth={2.5} />
-            <AppText weight="bold" className="text-xs text-obsidian">
-              Peso
-            </AppText>
-          </ScalePressable>
-        </View>
-      </BentoReveal>
-
-      {/* 2-Column Bento Row */}
-      <BentoReveal index={1}>
-      <View className="mb-4 flex-row gap-3">
-        <Card className="flex-1 justify-between">
-          <View className="mb-4 flex-row items-center justify-between">
-            <View className="h-9 w-9 items-center justify-center rounded-full bg-sky-500/15">
-              <Scale size={18} color="#38BDF8" />
-            </View>
-            <View className="flex-row items-center gap-1 rounded-full bg-surface-elevated px-2.5 py-1">
-              {weightTrend.deltaKg !== null && weightTrend.deltaKg < 0 ? (
-                <TrendingDown size={11} color="#D2FF57" />
-              ) : (
-                <TrendingUp size={11} color="#8E929B" />
-              )}
-              <AppText weight="semibold" tabular className="text-[10px] text-lime-accent">
-                {deltaText}
+          <View className="flex-row items-center gap-2">
+            <ScalePressable
+              accessibilityRole="button"
+              accessibilityLabel="Personalizar tarjetas"
+              onPress={() =>
+                router.push({ pathname: '/settings', params: { tab: 'progress' } })
+              }
+              className="h-11 w-11 items-center justify-center rounded-full border border-border-subtle bg-surface"
+            >
+              <SlidersHorizontal size={18} color={colors.textSecondary} />
+            </ScalePressable>
+            <ScalePressable
+              accessibilityRole="button"
+              onPress={openWeightModal}
+              className="h-11 flex-row items-center gap-1.5 rounded-full bg-lime-accent px-4 active:bg-lime-pressed"
+            >
+              <Plus size={17} color={colors.onAccent} strokeWidth={2.5} />
+              <AppText weight="bold" className="text-xs text-on-accent">
+                Peso
               </AppText>
-            </View>
-          </View>
-          <Pressable onPress={openWeightModal}>
-            <AppText weight="extrabold" tabular className="text-3xl text-white">
-              {weightTrend.latestKg !== null ? weightTrend.latestKg.toFixed(1) : '--'}
-              <AppText weight="medium" className="text-sm text-text-secondary">
-                {' '}
-                kg
-              </AppText>
-            </AppText>
-            <AppText className="mt-1 text-xs text-text-secondary">
-              Peso actual · Toca para actualizar
-            </AppText>
-          </Pressable>
-        </Card>
-
-        <Card className="flex-1 justify-between">
-          <View className="mb-4 flex-row items-center justify-between">
-            <View className="h-9 w-9 items-center justify-center rounded-full bg-lime-accent/15">
-              <Flame size={18} color="#D2FF57" />
-            </View>
-            <View className="rounded-full bg-surface-elevated px-2.5 py-1">
-              <AppText weight="semibold" className="text-[10px] text-text-secondary">
-                {profile?.goal_type
-                  ? GOAL_LABELS[profile.goal_type].split(' ')[0]
-                  : 'Meta'}
-              </AppText>
-            </View>
-          </View>
-          <View>
-            <AppText weight="extrabold" tabular className="text-3xl text-white">
-              {kcalTarget}
-              <AppText weight="medium" className="text-sm text-text-secondary">
-                {' '}
-                kcal
-              </AppText>
-            </AppText>
-            <AppText className="mt-1 text-xs text-text-secondary">
-              Meta diaria · Prom. {weeklySummary.averageKcal} kcal
-            </AppText>
-          </View>
-        </Card>
-      </View>
-      </BentoReveal>
-
-      {/* Weight Evolution Card */}
-      <BentoReveal index={2}>
-      <Card className="mb-4 gap-4">
-        <View className="flex-row items-center justify-between gap-2">
-          <View>
-            <AppText weight="bold" className="text-base text-white">
-              Evolución de peso
-            </AppText>
-            <AppText tabular className="mt-0.5 text-xs text-text-secondary">
-              {weightTrend.minKg !== null && weightTrend.maxKg !== null
-                ? `Mín ${weightTrend.minKg.toFixed(1)} kg · Máx ${weightTrend.maxKg.toFixed(1)} kg`
-                : 'Registra tu peso periódicamente'}
-            </AppText>
-          </View>
-
-          <View className="flex-row rounded-full border border-border-subtle bg-surface-elevated p-0.5">
-            {(
-              [
-                { key: '7d', label: '7D' },
-                { key: '30d', label: '30D' },
-                { key: 'all', label: 'Todo' },
-              ] as const
-            ).map((opt) => {
-              const active = range === opt.key;
-              return (
-                <Pressable
-                  key={opt.key}
-                  onPress={() => {
-                    hapticSelection();
-                    setRange(opt.key);
-                  }}
-                  className={`rounded-full px-3 py-1 ${
-                    active ? 'bg-lime-accent' : ''
-                  }`}
-                >
-                  <AppText
-                    weight="bold"
-                    className={`text-[11px] ${
-                      active ? 'text-obsidian' : 'text-text-secondary'
-                    }`}
-                  >
-                    {opt.label}
-                  </AppText>
-                </Pressable>
-              );
-            })}
+            </ScalePressable>
           </View>
         </View>
-
-        {weightLogsQuery.isLoading ? (
-          <View className="items-center py-10">
-            <ActivityIndicator size="small" color="#D2FF57" />
-          </View>
-        ) : (
-          <WeightChart points={weightTrend.points} />
-        )}
-
-        {weightLogs.length > 0 ? (
-          <View className="gap-2 border-t border-border-subtle pt-3">
-            <AppText weight="semibold" className="text-xs text-text-secondary">
-              Últimos registros
-            </AppText>
-            {weightLogs.slice(0, 4).map((log) => (
-              <View
-                key={log.id}
-                className="flex-row items-center justify-between rounded-2xl bg-surface-elevated px-3.5 py-2.5"
-              >
-                <View>
-                  <AppText weight="bold" tabular className="text-sm text-white">
-                    {Number(log.weight_kg).toFixed(1)} kg
-                  </AppText>
-                  <AppText tabular className="text-[11px] text-text-secondary">
-                    {log.log_date}
-                    {log.notes ? ` · ${log.notes}` : ''}
-                  </AppText>
-                </View>
-                <ScalePressable
-                  accessibilityRole="button"
-                  accessibilityLabel="Eliminar registro de peso"
-                  disabled={deleteWeightMutation.isPending}
-                  onPress={() => {
-                    hapticLight();
-                    deleteWeightMutation.mutate(log.id);
-                  }}
-                  className="h-8 w-8 items-center justify-center rounded-full bg-surface active:bg-rose-500/20"
-                >
-                  <Trash2 size={14} color="#FB7185" />
-                </ScalePressable>
-              </View>
-            ))}
-          </View>
-        ) : null}
-      </Card>
       </BentoReveal>
 
-      {/* Dot-matrix Consistency Calendar */}
-      <BentoReveal index={3}>
-      <Card className="mb-4 gap-4">
-        <View className="flex-row items-center justify-between">
-          <View>
-            <AppText weight="bold" className="text-base text-white">
-              Constancia mensual
-            </AppText>
-            <AppText className="mt-0.5 text-xs text-text-secondary">
-              Blanco: registrado · Verde lima: dentro de meta (±15%)
-            </AppText>
-          </View>
-          <View className="rounded-full bg-surface-elevated px-3 py-1">
-            <AppText weight="semibold" tabular className="text-[11px] text-lime-accent">
-              {totalActiveDays} días
-            </AppText>
-          </View>
-        </View>
-        <DotCalendar months={calendarMonths} />
-      </Card>
-      </BentoReveal>
-
-      {/* Weekly Bars Card */}
-      <BentoReveal index={4}>
-      <Card className="mb-4 gap-4">
-        <View className="flex-row items-center justify-between">
-          <View>
-            <AppText weight="bold" className="text-base text-white">
-              Resumen semanal
-            </AppText>
-            <AppText className="mt-0.5 text-xs text-text-secondary">
-              Adherencia calórica · Lun a Dom
-            </AppText>
-          </View>
-          <View className="rounded-full bg-surface-elevated px-3 py-1">
-            <AppText weight="semibold" tabular className="text-[11px] text-white">
-              {weeklySummary.daysOnTarget}/7 en meta
-            </AppText>
-          </View>
-        </View>
-
-        <WeeklyBars data={weeklySummary.bars} />
-
-        <View className="mt-1 flex-row items-center gap-3 rounded-2xl border border-border-subtle bg-surface-elevated p-3.5">
-          <View className="h-10 w-10 items-center justify-center rounded-full bg-amber-500/15">
-            <Award size={20} color="#FBBF24" />
-          </View>
-          <View className="flex-1">
-            <AppText weight="bold" className="text-sm text-white">
-              {weeklySummary.daysLogged === 0
-                ? 'Empieza tu racha semanal'
-                : weeklySummary.daysOnTarget >= 4
-                  ? '¡Excelente constancia esta semana!'
-                  : 'Sigue sumando días consistentes'}
-            </AppText>
-            <AppText tabular className="mt-0.5 text-xs leading-4 text-text-secondary">
-              {weeklySummary.daysLogged === 0
-                ? 'Registra tus comidas en Hoy para ver tu cumplimiento calórico diario.'
-                : `Has registrado ${weeklySummary.daysLogged} ${
-                    weeklySummary.daysLogged === 1 ? 'día' : 'días'
-                  } esta semana con promedio de ${weeklySummary.averageKcal} kcal/día.`}
-            </AppText>
-          </View>
-        </View>
-      </Card>
-      </BentoReveal>
+      <BentoGrid
+        cards={layouts.progress}
+        renderCard={renderProgressCard}
+        startRevealIndex={1}
+      />
 
       {/* Log Weight Bottom Sheet */}
       <BentoModal
@@ -384,7 +446,7 @@ export default function ProgressScreen() {
       >
         <View className="mb-4 flex-row items-center justify-between">
           <View>
-            <AppText weight="bold" className="text-xl text-white">
+            <AppText weight="bold" className="text-xl text-text-primary">
               Registrar peso de hoy
             </AppText>
             <AppText tabular className="mt-0.5 text-xs text-text-secondary">
@@ -395,7 +457,7 @@ export default function ProgressScreen() {
             onPress={closeWeightModal}
             className="h-9 w-9 items-center justify-center rounded-full bg-surface-elevated"
           >
-            <X size={18} color="#FFFFFF" />
+            <X size={18} color={colors.textPrimary} />
           </ScalePressable>
         </View>
 
@@ -416,7 +478,9 @@ export default function ProgressScreen() {
           />
 
           {weightError ? (
-            <AppText className="text-xs text-rose-400">{weightError}</AppText>
+            <AppText className="text-xs text-rose-500 dark:text-rose-400">
+              {weightError}
+            </AppText>
           ) : null}
 
           <Button

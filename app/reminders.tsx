@@ -29,6 +29,7 @@ import {
 } from '@/src/features/reminders/hooks';
 import { REMINDER_TYPE_LABELS } from '@/src/features/reminders/types';
 import { hapticSuccess } from '@/src/lib/haptics';
+import { useAppTheme } from '@/src/theme/ThemeProvider';
 import type { ReminderType } from '@/src/types/database';
 
 const TYPE_OPTIONS: { type: ReminderType; defaultTitle: string }[] = [
@@ -50,10 +51,10 @@ const WEEKDAYS = [
 
 const TIME_PRESETS = ['08:00', '13:00', '16:00', '20:00'] as const;
 
-function renderTypeIcon(type: ReminderType) {
+function renderTypeIcon(type: ReminderType, accentFg: string) {
   switch (type) {
     case 'meal':
-      return <Utensils size={18} color="#D2FF57" />;
+      return <Utensils size={18} color={accentFg} />;
     case 'water':
       return <Droplets size={18} color="#60A5FA" />;
     case 'weight':
@@ -64,6 +65,7 @@ function renderTypeIcon(type: ReminderType) {
 }
 
 export default function RemindersScreen() {
+  const { colors } = useAppTheme();
   const router = useRouter();
 
   const remindersQuery = useReminders();
@@ -136,10 +138,10 @@ export default function RemindersScreen() {
           onPress={() => router.back()}
           className="h-11 w-11 items-center justify-center rounded-full border border-border-subtle bg-surface"
         >
-          <ArrowLeft size={20} color="#FFFFFF" />
+          <ArrowLeft size={20} color={colors.textPrimary} />
         </ScalePressable>
         <View className="flex-1">
-          <AppText weight="extrabold" className="text-xl text-white">
+          <AppText weight="extrabold" className="text-xl text-text-primary">
             Recordatorios
           </AppText>
           <AppText className="text-xs text-text-secondary">
@@ -151,8 +153,8 @@ export default function RemindersScreen() {
           onPress={openNewModal}
           className="h-11 flex-row items-center gap-1.5 rounded-full bg-lime-accent px-4 active:bg-lime-pressed"
         >
-          <Plus size={17} color="#0D0E10" strokeWidth={2.5} />
-          <AppText weight="bold" className="text-xs text-obsidian">
+          <Plus size={17} color={colors.onAccent} strokeWidth={2.5} />
+          <AppText weight="bold" className="text-xs text-on-accent">
             Nuevo
           </AppText>
         </ScalePressable>
@@ -163,7 +165,7 @@ export default function RemindersScreen() {
           <Bell size={17} color="#FBBF24" />
         </View>
         <View className="flex-1">
-          <AppText weight="semibold" className="text-xs text-white">
+          <AppText weight="semibold" className="text-xs text-text-primary">
             Notificaciones locales
           </AppText>
           <AppText className="mt-0.5 text-[11px] leading-4 text-text-secondary">
@@ -175,14 +177,14 @@ export default function RemindersScreen() {
 
       {remindersQuery.isLoading ? (
         <View className="items-center py-12">
-          <ActivityIndicator size="small" color="#D2FF57" />
+          <ActivityIndicator size="small" color={colors.accentFg} />
         </View>
       ) : (remindersQuery.data?.length ?? 0) === 0 ? (
         <Card className="items-center py-10">
           <View className="mb-4 h-14 w-14 items-center justify-center rounded-full bg-lime-accent/15">
-            <Clock size={26} color="#D2FF57" />
+            <Clock size={26} color={colors.accentFg} />
           </View>
-          <AppText weight="bold" className="text-center text-lg text-white">
+          <AppText weight="bold" className="text-center text-lg text-text-primary">
             Sin recordatorios configurados
           </AppText>
           <AppText className="mt-2 px-4 text-center text-xs leading-5 text-text-secondary">
@@ -202,14 +204,14 @@ export default function RemindersScreen() {
               <View className="flex-row items-center justify-between gap-3">
                 <View className="flex-row flex-1 items-center gap-3">
                   <View className="h-11 w-11 items-center justify-center rounded-2xl bg-surface-elevated">
-                    {renderTypeIcon(reminder.type)}
+                    {renderTypeIcon(reminder.type, colors.accentFg)}
                   </View>
                   <View className="flex-1">
                     <AppText
                       weight="bold"
                       numberOfLines={1}
                       className={`text-sm ${
-                        reminder.is_enabled ? 'text-white' : 'text-text-muted'
+                        reminder.is_enabled ? 'text-text-primary' : 'text-text-muted'
                       }`}
                     >
                       {reminder.title}
@@ -228,8 +230,8 @@ export default function RemindersScreen() {
                     onValueChange={(next) =>
                       toggleMutation.mutate({ reminder, nextEnabled: next })
                     }
-                    trackColor={{ false: '#2A2C34', true: '#D2FF57' }}
-                    thumbColor={reminder.is_enabled ? '#0D0E10' : '#8E929B'}
+                    trackColor={{ false: colors.borderSubtle, true: colors.accent }}
+                    thumbColor={reminder.is_enabled ? colors.onAccent : colors.textSecondary}
                   />
                   <Pressable
                     accessibilityRole="button"
@@ -253,14 +255,14 @@ export default function RemindersScreen() {
         onClose={() => setModalVisible(false)}
       >
         <View className="mb-4 flex-row items-center justify-between">
-          <AppText weight="bold" className="text-xl text-white">
+          <AppText weight="bold" className="text-xl text-text-primary">
             Nuevo recordatorio
           </AppText>
           <ScalePressable
             onPress={() => setModalVisible(false)}
             className="h-9 w-9 items-center justify-center rounded-full bg-surface-elevated"
           >
-            <X size={18} color="#FFFFFF" />
+            <X size={18} color={colors.textPrimary} />
           </ScalePressable>
         </View>
 
@@ -282,7 +284,7 @@ export default function RemindersScreen() {
                   <AppText
                     weight={active ? 'bold' : 'medium'}
                     className={`text-xs ${
-                      active ? 'text-lime-accent' : 'text-text-secondary'
+                      active ? 'text-accent-fg' : 'text-text-secondary'
                     }`}
                   >
                     {REMINDER_TYPE_LABELS[opt.type]}
@@ -326,7 +328,7 @@ export default function RemindersScreen() {
                       weight="semibold"
                       tabular
                       className={`text-xs ${
-                        active ? 'text-lime-accent' : 'text-text-secondary'
+                        active ? 'text-accent-fg' : 'text-text-secondary'
                       }`}
                     >
                       {preset}
@@ -359,7 +361,7 @@ export default function RemindersScreen() {
                     <AppText
                       weight="bold"
                       className={`text-xs ${
-                        active ? 'text-obsidian' : 'text-text-secondary'
+                        active ? 'text-on-accent' : 'text-text-secondary'
                       }`}
                     >
                       {day.short}

@@ -34,6 +34,7 @@ import { useCustomMeals, useLogCustomMeal } from '@/src/features/diet/plansHooks
 import { scaleCustomMealTotals } from '@/src/features/diet/plansMath';
 import { MEAL_TYPE_LABELS, MEAL_TYPE_ORDER } from '@/src/features/diet/types';
 import { hapticSelection, hapticSuccess } from '@/src/lib/haptics';
+import { useAppTheme } from '@/src/theme/ThemeProvider';
 import type { MealType } from '@/src/types/database';
 
 type AddFoodTab = 'catalog' | 'meals' | 'off' | 'create';
@@ -51,6 +52,7 @@ function normalizeMealType(raw?: string): MealType {
 }
 
 export default function AddFoodScreen() {
+  const { colors } = useAppTheme();
   const router = useRouter();
   const { user } = useAuth();
   const params = useLocalSearchParams<{ mealType?: string; date?: string }>();
@@ -238,10 +240,10 @@ export default function AddFoodScreen() {
           onPress={() => router.back()}
           className="h-11 w-11 items-center justify-center rounded-full border border-border-subtle bg-surface"
         >
-          <ArrowLeft size={20} color="#FFFFFF" />
+          <ArrowLeft size={20} color={colors.textPrimary} />
         </ScalePressable>
         <View className="flex-1 items-center px-3">
-          <AppText weight="bold" className="text-lg text-white">
+          <AppText weight="bold" className="text-lg text-text-primary">
             Agregar alimento
           </AppText>
           <AppText tabular className="text-xs text-text-secondary">
@@ -263,10 +265,10 @@ export default function AddFoodScreen() {
       >
         <View className="flex-1 flex-row items-center gap-3 pr-2">
           <View className="h-10 w-10 items-center justify-center rounded-2xl bg-lime-accent/15">
-            <Camera size={20} color="#D2FF57" />
+            <Camera size={20} color={colors.accentFg} />
           </View>
           <View className="flex-1">
-            <AppText weight="bold" className="text-sm text-white">
+            <AppText weight="bold" className="text-sm text-text-primary">
               Escanear plato con IA
             </AppText>
             <AppText className="mt-0.5 text-xs text-text-secondary">
@@ -275,7 +277,7 @@ export default function AddFoodScreen() {
           </View>
         </View>
         <View className="rounded-full bg-lime-accent px-3 py-1">
-          <AppText weight="bold" className="text-[11px] text-obsidian">
+          <AppText weight="bold" className="text-[11px] text-on-accent">
             Foto IA
           </AppText>
         </View>
@@ -300,7 +302,7 @@ export default function AddFoodScreen() {
             >
               <AppText
                 weight={active ? 'bold' : 'medium'}
-                className={`text-xs ${active ? 'text-lime-accent' : 'text-text-secondary'}`}
+                className={`text-xs ${active ? 'text-accent-fg' : 'text-text-secondary'}`}
               >
                 {MEAL_TYPE_LABELS[type].split(' / ')[0]}
               </AppText>
@@ -333,7 +335,7 @@ export default function AddFoodScreen() {
             >
               <AppText
                 weight={active ? 'bold' : 'medium'}
-                className={`text-xs ${active ? 'text-obsidian' : 'text-text-secondary'}`}
+                className={`text-xs ${active ? 'text-on-accent' : 'text-text-secondary'}`}
               >
                 {tab.label}
               </AppText>
@@ -354,7 +356,7 @@ export default function AddFoodScreen() {
 
           {foodsQuery.isLoading ? (
             <View className="items-center py-10">
-              <ActivityIndicator size="small" color="#D2FF57" />
+              <ActivityIndicator size="small" color={colors.accentFg} />
               <AppText className="mt-2 text-xs text-text-secondary">
                 Cargando catálogo...
               </AppText>
@@ -367,8 +369,8 @@ export default function AddFoodScreen() {
             </Card>
           ) : (foodsQuery.data?.length ?? 0) === 0 ? (
             <Card className="items-center py-8">
-              <Utensils size={24} color="#D2FF57" />
-              <AppText weight="bold" className="mt-3 text-base text-white">
+              <Utensils size={24} color={colors.accentFg} />
+              <AppText weight="bold" className="mt-3 text-base text-text-primary">
                 Sin resultados en tu catálogo
               </AppText>
               <AppText className="mt-1 text-center text-xs text-text-secondary">
@@ -388,7 +390,7 @@ export default function AddFoodScreen() {
                       <View className="flex-row items-center gap-2">
                         <AppText
                           weight="bold"
-                          className="flex-shrink text-sm text-white"
+                          className="flex-shrink text-sm text-text-primary"
                           numberOfLines={1}
                         >
                           {food.name}
@@ -401,7 +403,7 @@ export default function AddFoodScreen() {
                           <AppText
                             weight="semibold"
                             className={`text-[10px] ${
-                              isOwn ? 'text-lime-accent' : 'text-text-secondary'
+                              isOwn ? 'text-accent-fg' : 'text-text-secondary'
                             }`}
                           >
                             {isOwn ? 'Propio' : 'Base'}
@@ -429,7 +431,7 @@ export default function AddFoodScreen() {
                         onPress={() => openFoodSheet(food)}
                         className="h-9 w-9 items-center justify-center rounded-full bg-lime-accent/15 active:bg-lime-accent/30"
                       >
-                        <Plus size={17} color="#D2FF57" />
+                        <Plus size={17} color={colors.accentFg} />
                       </Pressable>
                     </View>
                   </View>
@@ -445,15 +447,15 @@ export default function AddFoodScreen() {
         <View className="gap-3">
           {customMealsQuery.isLoading ? (
             <View className="items-center py-10">
-              <ActivityIndicator size="small" color="#D2FF57" />
+              <ActivityIndicator size="small" color={colors.accentFg} />
               <AppText className="mt-2 text-xs text-text-secondary">
                 Cargando tus platos frecuentes...
               </AppText>
             </View>
           ) : (customMealsQuery.data?.length ?? 0) === 0 ? (
             <Card className="items-center py-8">
-              <Utensils size={24} color="#D2FF57" />
-              <AppText weight="bold" className="mt-3 text-base text-white">
+              <Utensils size={24} color={colors.accentFg} />
+              <AppText weight="bold" className="mt-3 text-base text-text-primary">
                 Sin platos frecuentes todavía
               </AppText>
               <AppText className="mt-1 px-4 text-center text-xs text-text-secondary">
@@ -482,7 +484,7 @@ export default function AddFoodScreen() {
                   }`}
                 >
                   <View className="flex-1">
-                    <AppText weight="bold" className="text-sm text-white" numberOfLines={1}>
+                    <AppText weight="bold" className="text-sm text-text-primary" numberOfLines={1}>
                       {meal.name}
                     </AppText>
                     <AppText tabular className="mt-1 text-xs text-text-secondary">
@@ -492,7 +494,7 @@ export default function AddFoodScreen() {
                     </AppText>
                   </View>
                   <View className="h-9 w-9 items-center justify-center rounded-full bg-lime-accent/15">
-                    <Plus size={17} color="#D2FF57" />
+                    <Plus size={17} color={colors.accentFg} />
                   </View>
                 </Pressable>
               </Card>
@@ -519,16 +521,16 @@ export default function AddFoodScreen() {
               onPress={() => setOffSubmitted(offInput.trim())}
               className="h-[52px] w-[52px] items-center justify-center rounded-2xl bg-lime-accent active:bg-lime-pressed"
             >
-              <Search size={20} color="#0D0E10" />
+              <Search size={20} color={colors.onAccent} />
             </Pressable>
           </View>
 
           {offSubmitted.length < 2 ? (
             <Card className="items-center py-8">
               <View className="mb-3 h-12 w-12 items-center justify-center rounded-2xl bg-lime-accent/15">
-                <Globe size={22} color="#D2FF57" />
+                <Globe size={22} color={colors.accentFg} />
               </View>
-              <AppText weight="bold" className="text-base text-white">
+              <AppText weight="bold" className="text-base text-text-primary">
                 Busca en Open Food Facts
               </AppText>
               <AppText className="mt-1 px-4 text-center text-xs text-text-secondary">
@@ -538,7 +540,7 @@ export default function AddFoodScreen() {
             </Card>
           ) : offQuery.isFetching ? (
             <View className="items-center py-10">
-              <ActivityIndicator size="small" color="#D2FF57" />
+              <ActivityIndicator size="small" color={colors.accentFg} />
               <AppText className="mt-2 text-xs text-text-secondary">
                 Buscando en Open Food Facts...
               </AppText>
@@ -553,7 +555,7 @@ export default function AddFoodScreen() {
             </Card>
           ) : (offQuery.data?.length ?? 0) === 0 ? (
             <Card className="items-center py-8">
-              <AppText weight="bold" className="text-base text-white">
+              <AppText weight="bold" className="text-base text-text-primary">
                 Sin coincidencias
               </AppText>
               <AppText className="mt-1 text-center text-xs text-text-secondary">
@@ -570,7 +572,7 @@ export default function AddFoodScreen() {
                   <View className="flex-1">
                     <AppText
                       weight="bold"
-                      className="text-sm text-white"
+                      className="text-sm text-text-primary"
                       numberOfLines={1}
                     >
                       {candidate.name}
@@ -590,7 +592,7 @@ export default function AddFoodScreen() {
                     </AppText>
                   </View>
                   <View className="h-9 w-9 items-center justify-center rounded-full bg-lime-accent/15">
-                    <Plus size={17} color="#D2FF57" />
+                    <Plus size={17} color={colors.accentFg} />
                   </View>
                 </Pressable>
               </Card>
@@ -602,7 +604,7 @@ export default function AddFoodScreen() {
       {/* Tab 3: Create Custom Food */}
       {activeTab === 'create' ? (
         <Card className="gap-4">
-          <AppText weight="bold" className="text-base text-white">
+          <AppText weight="bold" className="text-base text-text-primary">
             Nuevo alimento propio
           </AppText>
 
@@ -696,7 +698,7 @@ export default function AddFoodScreen() {
       >
         <View className="mb-4 flex-row items-start justify-between gap-3">
           <View className="flex-1">
-            <AppText weight="bold" className="text-lg text-white">
+            <AppText weight="bold" className="text-lg text-text-primary">
               {selectedFood?.name}
             </AppText>
             <AppText className="mt-0.5 text-xs text-text-secondary">
@@ -707,7 +709,7 @@ export default function AddFoodScreen() {
             onPress={() => setSelectedFood(null)}
             className="h-9 w-9 items-center justify-center rounded-full bg-surface-elevated"
           >
-            <X size={18} color="#FFFFFF" />
+            <X size={18} color={colors.textPrimary} />
           </ScalePressable>
         </View>
 
@@ -737,7 +739,7 @@ export default function AddFoodScreen() {
                   weight="semibold"
                   tabular
                   className={`text-xs ${
-                    isSelected ? 'text-lime-accent' : 'text-text-secondary'
+                    isSelected ? 'text-accent-fg' : 'text-text-secondary'
                   }`}
                 >
                   {g} g
@@ -750,25 +752,25 @@ export default function AddFoodScreen() {
         {scaledPreview ? (
           <View className="mt-4 flex-row justify-between rounded-2xl border border-border-subtle bg-surface-elevated p-4">
             <View className="items-center">
-              <AppText weight="extrabold" tabular className="text-lg text-lime-accent">
+              <AppText weight="extrabold" tabular className="text-lg text-accent-fg">
                 {Math.round(scaledPreview.kcal)}
               </AppText>
               <AppText className="text-[11px] text-text-secondary">kcal</AppText>
             </View>
             <View className="items-center">
-              <AppText weight="bold" tabular className="text-lg text-white">
+              <AppText weight="bold" tabular className="text-lg text-text-primary">
                 {scaledPreview.protein_g}g
               </AppText>
               <AppText className="text-[11px] text-sky-400">Proteína</AppText>
             </View>
             <View className="items-center">
-              <AppText weight="bold" tabular className="text-lg text-white">
+              <AppText weight="bold" tabular className="text-lg text-text-primary">
                 {scaledPreview.carbs_g}g
               </AppText>
               <AppText className="text-[11px] text-amber-400">Carbs</AppText>
             </View>
             <View className="items-center">
-              <AppText weight="bold" tabular className="text-lg text-white">
+              <AppText weight="bold" tabular className="text-lg text-text-primary">
                 {scaledPreview.fat_g}g
               </AppText>
               <AppText className="text-[11px] text-rose-400">Grasas</AppText>
@@ -795,7 +797,7 @@ export default function AddFoodScreen() {
       >
         <View className="mb-4 flex-row items-start justify-between gap-3">
           <View className="flex-1">
-            <AppText weight="bold" className="text-lg text-white">
+            <AppText weight="bold" className="text-lg text-text-primary">
               {selectedMeal?.name}
             </AppText>
             <AppText className="mt-0.5 text-xs text-text-secondary">
@@ -806,7 +808,7 @@ export default function AddFoodScreen() {
             onPress={() => setSelectedMeal(null)}
             className="h-9 w-9 items-center justify-center rounded-full bg-surface-elevated"
           >
-            <X size={18} color="#FFFFFF" />
+            <X size={18} color={colors.textPrimary} />
           </ScalePressable>
         </View>
 
@@ -836,7 +838,7 @@ export default function AddFoodScreen() {
                   weight="semibold"
                   tabular
                   className={`text-xs ${
-                    isSelected ? 'text-lime-accent' : 'text-text-secondary'
+                    isSelected ? 'text-accent-fg' : 'text-text-secondary'
                   }`}
                 >
                   {preset}x
@@ -849,25 +851,25 @@ export default function AddFoodScreen() {
         {scaledMealPreview ? (
           <View className="mt-4 flex-row justify-between rounded-2xl border border-border-subtle bg-surface-elevated p-4">
             <View className="items-center">
-              <AppText weight="extrabold" tabular className="text-lg text-lime-accent">
+              <AppText weight="extrabold" tabular className="text-lg text-accent-fg">
                 {Math.round(scaledMealPreview.kcal)}
               </AppText>
               <AppText className="text-[11px] text-text-secondary">kcal</AppText>
             </View>
             <View className="items-center">
-              <AppText weight="bold" tabular className="text-lg text-white">
+              <AppText weight="bold" tabular className="text-lg text-text-primary">
                 {scaledMealPreview.protein_g}g
               </AppText>
               <AppText className="text-[11px] text-sky-400">Proteína</AppText>
             </View>
             <View className="items-center">
-              <AppText weight="bold" tabular className="text-lg text-white">
+              <AppText weight="bold" tabular className="text-lg text-text-primary">
                 {scaledMealPreview.carbs_g}g
               </AppText>
               <AppText className="text-[11px] text-amber-400">Carbs</AppText>
             </View>
             <View className="items-center">
-              <AppText weight="bold" tabular className="text-lg text-white">
+              <AppText weight="bold" tabular className="text-lg text-text-primary">
                 {scaledMealPreview.fat_g}g
               </AppText>
               <AppText className="text-[11px] text-rose-400">Grasas</AppText>

@@ -1,3 +1,17 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+:root {
+  --color-canvas: 13 14 16;
+  --color-surface: 25 26 31;
+  --color-surface-elevated: 34 36 42;
+  --color-border-subtle: 42 44 52;
+  --color-accent: 210 255 87;
+  --color-accent-pressed: 188 235 63;
+  --color-accent-fg: 210 255 87;
+  --color-on-accent: 13 14 16;
+  --color-text-primary: 255 255 255;
+  --color-text-secondary: 142 146 155;
+  --color-text-muted: 99 103 112;
+}

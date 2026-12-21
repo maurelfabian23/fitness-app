@@ -22,6 +22,7 @@ import Svg, {
 import { AppText } from '@/src/components/AppText';
 import type { WeightPoint } from '@/src/features/goals/progressMath';
 import { EASE_OUT_ORGANIC, MOTION_DURATIONS, SPRING_ORGANIC } from '@/src/lib/motion';
+import { useAppTheme } from '@/src/theme/ThemeProvider';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
@@ -36,6 +37,7 @@ function formatShortDate(iso: string): string {
 }
 
 export function WeightChart({ points, height = 148 }: WeightChartProps) {
+  const { colors } = useAppTheme();
   const [width, setWidth] = useState(0);
   const reducedMotion = useReducedMotion();
   const chartProgress = useSharedValue(reducedMotion ? 1 : 0);
@@ -85,7 +87,7 @@ export function WeightChart({ points, height = 148 }: WeightChartProps) {
         style={{ height }}
         className="items-center justify-center rounded-2xl border border-dashed border-border-subtle bg-surface-elevated/50 px-4"
       >
-        <AppText weight="semibold" className="text-sm text-white">
+        <AppText weight="semibold" className="text-sm text-text-primary">
           Sin registros en este rango
         </AppText>
         <AppText className="mt-1 text-center text-xs text-text-secondary">
@@ -140,8 +142,8 @@ export function WeightChart({ points, height = 148 }: WeightChartProps) {
             <Svg width={width} height={height}>
               <Defs>
                 <LinearGradient id="weightAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                  <Stop offset="0" stopColor="#D2FF57" stopOpacity="0.28" />
-                  <Stop offset="1" stopColor="#D2FF57" stopOpacity="0.0" />
+                  <Stop offset="0" stopColor={colors.accent} stopOpacity="0.28" />
+                  <Stop offset="1" stopColor={colors.accent} stopOpacity="0.0" />
                 </LinearGradient>
               </Defs>
 
@@ -155,7 +157,7 @@ export function WeightChart({ points, height = 148 }: WeightChartProps) {
                     y1={y}
                     x2={width - padX}
                     y2={y}
-                    stroke="#2A2C34"
+                    stroke={colors.borderSubtle}
                     strokeWidth={1}
                     strokeDasharray="3 4"
                   />
@@ -167,7 +169,7 @@ export function WeightChart({ points, height = 148 }: WeightChartProps) {
                 <Path
                   d={linePath}
                   fill="none"
-                  stroke="#D2FF57"
+                  stroke={colors.accent}
                   strokeWidth={2.5}
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -182,8 +184,8 @@ export function WeightChart({ points, height = 148 }: WeightChartProps) {
                       key={c.log_date}
                       cx={c.x}
                       cy={c.y}
-                      fill="#D2FF57"
-                      stroke="#D2FF57"
+                      fill={colors.accent}
+                      stroke={colors.accent}
                       strokeWidth={2}
                       animatedProps={lastDotProps}
                     />
@@ -195,8 +197,8 @@ export function WeightChart({ points, height = 148 }: WeightChartProps) {
                     cx={c.x}
                     cy={c.y}
                     r={3.2}
-                    fill="#191A1F"
-                    stroke="#D2FF57"
+                    fill={colors.surface}
+                    stroke={colors.accent}
                     strokeWidth={2}
                   />
                 );
@@ -211,7 +213,7 @@ export function WeightChart({ points, height = 148 }: WeightChartProps) {
           {formatShortDate(first.log_date)} · {first.weight_kg.toFixed(1)} kg
         </AppText>
         {points.length > 1 ? (
-          <AppText tabular className="text-[11px] text-lime-accent">
+          <AppText tabular className="text-[11px] text-accent-fg">
             {formatShortDate(last.log_date)} · {last.weight_kg.toFixed(1)} kg
           </AppText>
         ) : null}

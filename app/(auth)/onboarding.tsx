@@ -14,6 +14,7 @@ import {
   GOAL_LABELS,
 } from '@/src/features/goals/calculator';
 import { supabase } from '@/src/lib/supabase';
+import { useAppTheme } from '@/src/theme/ThemeProvider';
 import type { ActivityLevel, GoalType, Sex } from '@/src/types/database';
 
 const ACTIVITY_OPTIONS: ActivityLevel[] = [
@@ -34,6 +35,7 @@ function toLocalISODate(date: Date): string {
 }
 
 export default function OnboardingScreen() {
+  const { colors } = useAppTheme();
   const { user, profile, updateProfile, signOut } = useAuth();
 
   const [fullName, setFullName] = useState(profile?.full_name ?? '');
@@ -162,11 +164,11 @@ export default function OnboardingScreen() {
     <Screen keyboardAvoiding animateEntrance contentClassName="pb-10">
       <View className="mb-5">
         <View className="mb-2 self-start rounded-full bg-lime-accent/15 px-3 py-1">
-          <AppText weight="bold" className="text-[11px] text-lime-accent">
+          <AppText weight="bold" className="text-[11px] text-accent-fg">
             PASO INICIAL
           </AppText>
         </View>
-        <AppText weight="extrabold" className="text-3xl text-white">
+        <AppText weight="extrabold" className="text-3xl text-text-primary">
           Configura tus metas
         </AppText>
         <AppText className="mt-1 text-sm text-text-secondary">
@@ -206,7 +208,7 @@ export default function OnboardingScreen() {
                 >
                   <AppText
                     weight="bold"
-                    className={`text-sm ${active ? 'text-obsidian' : 'text-white'}`}
+                    className={`text-sm ${active ? 'text-on-accent' : 'text-text-primary'}`}
                   >
                     {opt.label}
                   </AppText>
@@ -263,14 +265,14 @@ export default function OnboardingScreen() {
                   <AppText
                     weight={active ? 'bold' : 'medium'}
                     className={`flex-1 pr-2 text-sm ${
-                      active ? 'text-lime-accent' : 'text-white'
+                      active ? 'text-accent-fg' : 'text-text-primary'
                     }`}
                   >
                     {ACTIVITY_LABELS[level]}
                   </AppText>
                   {active ? (
                     <View className="h-5 w-5 items-center justify-center rounded-full bg-lime-accent">
-                      <Check size={12} color="#0D0E10" strokeWidth={3} />
+                      <Check size={12} color={colors.onAccent} strokeWidth={3} />
                     </View>
                   ) : null}
                 </Pressable>
@@ -299,7 +301,7 @@ export default function OnboardingScreen() {
                   <AppText
                     weight="bold"
                     className={`text-center text-xs ${
-                      active ? 'text-obsidian' : 'text-white'
+                      active ? 'text-on-accent' : 'text-text-primary'
                     }`}
                   >
                     {GOAL_LABELS[goal]}
@@ -314,7 +316,7 @@ export default function OnboardingScreen() {
       <Card className="mb-5 gap-3.5">
         <View className="flex-row items-center justify-between">
           <View className="flex-1 pr-2">
-            <AppText weight="bold" className="text-base text-white">
+            <AppText weight="bold" className="text-base text-text-primary">
               Tus metas diarias
             </AppText>
             <AppText tabular className="mt-0.5 text-xs text-text-secondary">
@@ -326,7 +328,7 @@ export default function OnboardingScreen() {
               onPress={() => setManualOverrides({})}
               className="rounded-full bg-lime-accent/15 px-3 py-1"
             >
-              <AppText weight="bold" className="text-xs text-lime-accent">
+              <AppText weight="bold" className="text-xs text-accent-fg">
                 Recalcular
               </AppText>
             </Pressable>

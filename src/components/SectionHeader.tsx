@@ -13,7 +13,7 @@ export function SectionHeader({ title, subtitle, rightSlot }: SectionHeaderProps
   return (
     <View className="mb-3 flex-row items-center justify-between">
       <View className="flex-1 pr-2">
-        <AppText weight="bold" className="text-lg text-white">
+        <AppText weight="bold" className="text-lg text-text-primary">
           {title}
         </AppText>
         {subtitle ? (

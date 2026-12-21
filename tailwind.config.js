@@ -6,15 +6,17 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        obsidian: '#0D0E10',
-        surface: '#191A1F',
-        'surface-elevated': '#22242A',
-        'border-subtle': '#2A2C34',
-        'lime-accent': '#D2FF57',
-        'lime-pressed': '#BCEB3F',
-        'text-primary': '#FFFFFF',
-        'text-secondary': '#8E929B',
-        'text-muted': '#636770',
+        obsidian: 'rgb(var(--color-canvas) / <alpha-value>)',
+        surface: 'rgb(var(--color-surface) / <alpha-value>)',
+        'surface-elevated': 'rgb(var(--color-surface-elevated) / <alpha-value>)',
+        'border-subtle': 'rgb(var(--color-border-subtle) / <alpha-value>)',
+        'lime-accent': 'rgb(var(--color-accent) / <alpha-value>)',
+        'lime-pressed': 'rgb(var(--color-accent-pressed) / <alpha-value>)',
+        'accent-fg': 'rgb(var(--color-accent-fg) / <alpha-value>)',
+        'on-accent': 'rgb(var(--color-on-accent) / <alpha-value>)',
+        'text-primary': 'rgb(var(--color-text-primary) / <alpha-value>)',
+        'text-secondary': 'rgb(var(--color-text-secondary) / <alpha-value>)',
+        'text-muted': 'rgb(var(--color-text-muted) / <alpha-value>)',
       },
       fontFamily: {
         sans: ['PlusJakartaSans-Regular'],

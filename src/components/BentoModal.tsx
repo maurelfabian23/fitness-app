@@ -24,6 +24,7 @@ import {
   MOTION_DURATIONS,
   SPRING_ORGANIC,
 } from '@/src/lib/motion';
+import { useAppTheme } from '@/src/theme/ThemeProvider';
 
 interface BentoModalProps {
   visible: boolean;
@@ -44,6 +45,7 @@ export function BentoModal({
   contentClassName = '',
   contentStyle,
 }: BentoModalProps) {
+  const { themeVars } = useAppTheme();
   const insets = useSafeAreaInsets();
   const reducedMotion = useReducedMotion();
   const [rendered, setRendered] = useState(visible);
@@ -140,6 +142,7 @@ export function BentoModal({
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         <View
+          style={themeVars}
           className={`flex-1 ${
             position === 'bottom' ? 'justify-end' : 'justify-center px-5'
           }`}

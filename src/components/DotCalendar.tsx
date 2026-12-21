@@ -66,7 +66,7 @@ function AnimatedMonthColumn({ month, index }: AnimatedMonthColumnProps) {
 
   return (
     <Animated.View style={colStyle} className="flex-1 items-center">
-      <AppText weight="semibold" className="mb-2.5 text-xs text-white">
+      <AppText weight="semibold" className="mb-2.5 text-xs text-text-primary">
         {month.label}
       </AppText>
       <View className="gap-1.5">
@@ -87,7 +87,7 @@ function AnimatedMonthColumn({ month, index }: AnimatedMonthColumnProps) {
                     isHighlight
                       ? 'bg-lime-accent'
                       : isActive
-                        ? 'bg-white'
+                        ? 'bg-text-primary'
                         : 'bg-border-subtle'
                   }`}
                 />

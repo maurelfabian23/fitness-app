@@ -53,7 +53,7 @@ export function ProgressBar({
         <AppText weight="medium" className="text-xs text-text-secondary">
           {label}
         </AppText>
-        <AppText weight="semibold" tabular className="text-xs text-white">
+        <AppText weight="semibold" tabular className="text-xs text-text-primary">
           {Math.round(current)}{' '}
           <AppText weight="regular" tabular className="text-xs text-text-secondary">
             / {Math.round(target)} {unit}
