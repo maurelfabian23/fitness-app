@@ -11,7 +11,7 @@ import {
   X,
 } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, View } from 'react-native';
+import { ActivityIndicator, Pressable, RefreshControl, View } from 'react-native';
 
 import { AppText } from '@/src/components/AppText';
 import { BentoGrid } from '@/src/components/BentoGrid';
@@ -150,10 +150,8 @@ export default function ProgressScreen() {
         return (
           <Card className={isFull ? '' : 'flex-grow justify-between'}>
             <View className="mb-4 flex-row items-center justify-between">
-              <View className="flex-row items-center gap-2.5">
-                <View className="h-9 w-9 items-center justify-center rounded-full bg-sky-500/15">
-                  <Scale size={18} color={colors.protein} />
-                </View>
+              <View className="flex-row items-center gap-2">
+                <Scale size={19} color={colors.protein} />
                 {isFull ? (
                   <AppText weight="bold" className="text-base text-text-primary">
                     Peso actual
@@ -172,6 +170,8 @@ export default function ProgressScreen() {
               </View>
             </View>
             <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Registrar peso actual"
               onPress={openWeightModal}
               className={isFull ? 'flex-row items-end justify-between' : undefined}
             >
@@ -183,7 +183,7 @@ export default function ProgressScreen() {
                 </AppText>
               </AppText>
               <AppText className="mt-1 text-xs text-text-secondary">
-                {isFull ? 'Toca para registrar hoy' : 'Peso actual · Toca para actualizar'}
+                {isFull ? 'Toca para registrar hoy' : 'Peso actual (toca para actualizar)'}
               </AppText>
             </Pressable>
           </Card>
@@ -193,10 +193,8 @@ export default function ProgressScreen() {
         return (
           <Card className={isFull ? '' : 'flex-grow justify-between'}>
             <View className="mb-4 flex-row items-center justify-between">
-              <View className="flex-row items-center gap-2.5">
-                <View className="h-9 w-9 items-center justify-center rounded-full bg-lime-accent/15">
-                  <Flame size={18} color={colors.accentFg} />
-                </View>
+              <View className="flex-row items-center gap-2">
+                <Flame size={19} color={colors.accentFg} />
                 {isFull ? (
                   <AppText weight="bold" className="text-base text-text-primary">
                     Meta diaria
@@ -222,7 +220,7 @@ export default function ProgressScreen() {
               <AppText className="mt-1 text-xs text-text-secondary">
                 {isFull
                   ? `Promedio semanal: ${weeklySummary.averageKcal} kcal`
-                  : `Meta diaria · Prom. ${weeklySummary.averageKcal} kcal`}
+                  : `Prom. semanal: ${weeklySummary.averageKcal} kcal`}
               </AppText>
             </View>
           </Card>
@@ -238,7 +236,7 @@ export default function ProgressScreen() {
                 </AppText>
                 <AppText tabular className="mt-0.5 text-xs text-text-secondary">
                   {weightTrend.minKg !== null && weightTrend.maxKg !== null
-                    ? `Mín ${weightTrend.minKg.toFixed(1)} kg · Máx ${weightTrend.maxKg.toFixed(1)} kg`
+                    ? `Mín ${weightTrend.minKg.toFixed(1)} kg / Máx ${weightTrend.maxKg.toFixed(1)} kg`
                     : 'Registra tu peso periódicamente'}
                 </AppText>
               </View>
@@ -306,15 +304,16 @@ export default function ProgressScreen() {
                     </View>
                     <ScalePressable
                       accessibilityRole="button"
-                      accessibilityLabel="Eliminar registro de peso"
+                      accessibilityLabel={`Eliminar registro de peso del ${log.log_date}`}
+                      hitSlop={10}
                       disabled={deleteWeightMutation.isPending}
                       onPress={() => {
                         hapticLight();
                         deleteWeightMutation.mutate(log.id);
                       }}
-                      className="h-8 w-8 items-center justify-center rounded-full bg-surface active:bg-rose-500/20"
+                      className="h-9 w-9 items-center justify-center rounded-full active:bg-rose-500/15"
                     >
-                      <Trash2 size={14} color={colors.danger} />
+                      <Trash2 size={15} color={colors.danger} />
                     </ScalePressable>
                   </View>
                 ))}
@@ -332,7 +331,7 @@ export default function ProgressScreen() {
                   Constancia mensual
                 </AppText>
                 <AppText className="mt-0.5 text-xs text-text-secondary">
-                  Sólido: registrado · Acento: dentro de meta (±15%)
+                  Sólido: registrado. Acento: en meta (±15%).
                 </AppText>
               </View>
               <View className="rounded-full bg-surface-elevated px-3 py-1">
@@ -354,7 +353,7 @@ export default function ProgressScreen() {
                   Resumen semanal
                 </AppText>
                 <AppText className="mt-0.5 text-xs text-text-secondary">
-                  Adherencia calórica · Lun a Dom
+                  Adherencia calórica (Lun a Dom)
                 </AppText>
               </View>
               <View className="rounded-full bg-surface-elevated px-3 py-1">
@@ -367,15 +366,13 @@ export default function ProgressScreen() {
             <WeeklyBars data={weeklySummary.bars} />
 
             <View className="mt-1 flex-row items-center gap-3 rounded-2xl border border-border-subtle bg-surface-elevated p-3.5">
-              <View className="h-10 w-10 items-center justify-center rounded-full bg-amber-500/15">
-                <Award size={20} color={colors.carbs} />
-              </View>
+              <Award size={22} color={colors.carbs} />
               <View className="flex-1">
                 <AppText weight="bold" className="text-sm text-text-primary">
                   {weeklySummary.daysLogged === 0
                     ? 'Empieza tu racha semanal'
                     : weeklySummary.daysOnTarget >= 4
-                      ? '¡Excelente constancia esta semana!'
+                      ? 'Buena constancia esta semana'
                       : 'Sigue sumando días consistentes'}
                 </AppText>
                 <AppText tabular className="mt-0.5 text-xs leading-4 text-text-secondary">
@@ -396,7 +393,19 @@ export default function ProgressScreen() {
   };
 
   return (
-    <Screen>
+    <Screen
+      refreshControl={
+        <RefreshControl
+          refreshing={weightLogsQuery.isRefetching || adherenceQuery.isRefetching}
+          onRefresh={() => {
+            weightLogsQuery.refetch();
+            adherenceQuery.refetch();
+          }}
+          tintColor={colors.accentFg}
+          colors={[colors.accentFg]}
+        />
+      }
+    >
       <BentoReveal index={0}>
         <View className="mb-5 flex-row items-center justify-between gap-3">
           <View className="flex-1">
@@ -433,6 +442,22 @@ export default function ProgressScreen() {
         </View>
       </BentoReveal>
 
+      {weightLogsQuery.isError || adherenceQuery.isError ? (
+        <Card className="mb-4 gap-3 border-rose-500/30 bg-rose-500/10">
+          <AppText className="text-xs text-rose-600 dark:text-rose-400">
+            No pudimos cargar tu historial de progreso. Revisa tu conexión e intenta de nuevo.
+          </AppText>
+          <Button
+            title="Reintentar"
+            variant="secondary"
+            onPress={() => {
+              weightLogsQuery.refetch();
+              adherenceQuery.refetch();
+            }}
+          />
+        </Card>
+      ) : null}
+
       <BentoGrid
         cards={layouts.progress}
         renderCard={renderProgressCard}
@@ -454,6 +479,9 @@ export default function ProgressScreen() {
             </AppText>
           </View>
           <ScalePressable
+            accessibilityRole="button"
+            accessibilityLabel="Cerrar registro de peso"
+            hitSlop={8}
             onPress={closeWeightModal}
             className="h-9 w-9 items-center justify-center rounded-full bg-surface-elevated"
           >

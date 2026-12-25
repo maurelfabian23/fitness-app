@@ -1,5 +1,11 @@
 import React, { useEffect } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  type RefreshControlProps,
+  ScrollView,
+  View,
+} from 'react-native';
 import Animated, {
   interpolate,
   useAnimatedStyle,
@@ -17,6 +23,7 @@ interface ScreenProps {
   scrollable?: boolean;
   keyboardAvoiding?: boolean;
   animateEntrance?: boolean;
+  refreshControl?: React.ReactElement<RefreshControlProps>;
   className?: string;
   contentClassName?: string;
 }
@@ -26,6 +33,7 @@ export function Screen({
   scrollable = true,
   keyboardAvoiding = false,
   animateEntrance = false,
+  refreshControl,
   className = '',
   contentClassName = '',
 }: ScreenProps) {
@@ -59,6 +67,7 @@ export function Screen({
       contentContainerClassName={`px-5 pb-28 pt-3 ${className} ${contentClassName}`}
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}
+      refreshControl={refreshControl}
     >
       {children}
     </ScrollView>

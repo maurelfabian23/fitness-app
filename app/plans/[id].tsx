@@ -3,13 +3,13 @@ import {
   ArrowLeft,
   Camera,
   Check,
+  ClipboardList,
   Plus,
-  Sparkles,
   Trash2,
   X,
 } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, View } from 'react-native';
 
 import { AppText } from '@/src/components/AppText';
 import { BentoModal } from '@/src/components/BentoModal';
@@ -57,6 +57,7 @@ export default function DietPlanDetailScreen() {
   const [draftDescription, setDraftDescription] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [confirmDeleteVisible, setConfirmDeleteVisible] = useState(false);
 
   // Add item modal state
   const [pickerVisible, setPickerVisible] = useState(false);
@@ -147,8 +148,10 @@ export default function DietPlanDetailScreen() {
   const handleDeletePlan = async () => {
     try {
       await deletePlanMutation.mutateAsync(planId);
+      setConfirmDeleteVisible(false);
       router.back();
     } catch (err) {
+      setConfirmDeleteVisible(false);
       setErrorMsg(err instanceof Error ? err.message : 'No se pudo eliminar.');
     }
   };
@@ -200,11 +203,12 @@ export default function DietPlanDetailScreen() {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Eliminar plan"
+          hitSlop={6}
           disabled={deletePlanMutation.isPending}
-          onPress={handleDeletePlan}
-          className="h-11 w-11 items-center justify-center rounded-full border border-rose-500/30 bg-rose-500/10"
+          onPress={() => setConfirmDeleteVisible(true)}
+          className="h-11 w-11 items-center justify-center rounded-full border border-border-subtle bg-surface active:bg-rose-500/15"
         >
-          <Trash2 size={18} color="#FB7185" />
+          <Trash2 size={18} color={colors.danger} />
         </Pressable>
       </View>
 
@@ -212,6 +216,21 @@ export default function DietPlanDetailScreen() {
         <View className="items-center py-12">
           <ActivityIndicator size="small" color={colors.accentFg} />
         </View>
+      ) : planQuery.isError ? (
+        <Card className="items-center gap-3 py-8">
+          <AppText weight="bold" className="text-base text-text-primary">
+            No pudimos cargar este plan
+          </AppText>
+          <AppText className="text-center text-xs text-rose-600 dark:text-rose-400">
+            Revisa tu conexión e intenta de nuevo.
+          </AppText>
+          <Button
+            className="w-full"
+            variant="secondary"
+            title="Reintentar"
+            onPress={() => planQuery.refetch()}
+          />
+        </Card>
       ) : !plan ? (
         <Card className="items-center py-8">
           <AppText weight="bold" className="text-base text-text-primary">
@@ -254,19 +273,19 @@ export default function DietPlanDetailScreen() {
                 <AppText className="text-[11px] text-text-secondary">kcal</AppText>
               </View>
               <View className="items-end">
-                <AppText weight="bold" tabular className="text-lg text-sky-400">
+                <AppText weight="bold" tabular className="text-lg text-sky-600 dark:text-sky-400">
                   {plan.totals.protein_g}g
                 </AppText>
                 <AppText className="text-[11px] text-text-secondary">Proteína</AppText>
               </View>
               <View className="items-end">
-                <AppText weight="bold" tabular className="text-lg text-amber-400">
+                <AppText weight="bold" tabular className="text-lg text-amber-600 dark:text-amber-400">
                   {plan.totals.carbs_g}g
                 </AppText>
                 <AppText className="text-[11px] text-text-secondary">Carbs</AppText>
               </View>
               <View className="items-end">
-                <AppText weight="bold" tabular className="text-lg text-rose-400">
+                <AppText weight="bold" tabular className="text-lg text-rose-600 dark:text-rose-400">
                   {plan.totals.fat_g}g
                 </AppText>
                 <AppText className="text-[11px] text-text-secondary">Grasas</AppText>
@@ -289,7 +308,9 @@ export default function DietPlanDetailScreen() {
               placeholder="Notas rápidas"
             />
             {errorMsg ? (
-              <AppText className="text-xs text-rose-400">{errorMsg}</AppText>
+              <AppText className="text-xs text-rose-600 dark:text-rose-400">
+                {errorMsg}
+              </AppText>
             ) : null}
             {feedback ? (
               <AppText className="text-xs text-accent-fg">{feedback}</AppText>
@@ -312,7 +333,7 @@ export default function DietPlanDetailScreen() {
                     : 'bg-lime-accent active:bg-lime-pressed'
                 }`}
               >
-                <Sparkles
+                <ClipboardList
                   size={16}
                   color={plan.items.length === 0 ? colors.textSecondary : colors.onAccent}
                 />
@@ -386,6 +407,8 @@ export default function DietPlanDetailScreen() {
                       </View>
                       <Pressable
                         accessibilityRole="button"
+                        accessibilityLabel={`Agregar a ${MEAL_TYPE_LABELS[mealType]}`}
+                        hitSlop={8}
                         onPress={() => openPicker(mealType)}
                         className="h-9 w-9 items-center justify-center rounded-full bg-lime-accent/15 active:bg-lime-accent/30"
                       >
@@ -424,19 +447,31 @@ export default function DietPlanDetailScreen() {
                               >
                                 {title}
                               </AppText>
-                              <AppText tabular className="mt-0.5 text-[11px] text-text-secondary">
-                                {qtyLabel}
-                                {macros
-                                  ? ` · ${Math.round(macros.kcal)} kcal · P ${macros.protein_g}g`
-                                  : ''}
-                              </AppText>
+                              <View className="mt-0.5 flex-row flex-wrap gap-x-2">
+                                <AppText tabular className="text-[11px] text-text-secondary">
+                                  {qtyLabel}
+                                </AppText>
+                                {macros ? (
+                                  <>
+                                    <AppText weight="semibold" tabular className="text-[11px] text-text-primary">
+                                      {Math.round(macros.kcal)} kcal
+                                    </AppText>
+                                    <AppText tabular className="text-[11px] text-text-secondary">
+                                      P {macros.protein_g}g
+                                    </AppText>
+                                  </>
+                                ) : null}
+                              </View>
                             </View>
                             <Pressable
+                              accessibilityRole="button"
+                              accessibilityLabel={`Quitar ${title}`}
+                              hitSlop={10}
                               disabled={deletePlanItemMutation.isPending}
                               onPress={() => deletePlanItemMutation.mutate(item.id)}
-                              className="h-8 w-8 items-center justify-center rounded-full bg-surface active:bg-rose-500/20"
+                              className="h-9 w-9 items-center justify-center rounded-full active:bg-rose-500/15"
                             >
-                              <Trash2 size={14} color="#FB7185" />
+                              <Trash2 size={15} color={colors.danger} />
                             </Pressable>
                           </View>
                         );
@@ -468,6 +503,9 @@ export default function DietPlanDetailScreen() {
             </AppText>
           </View>
           <ScalePressable
+            accessibilityRole="button"
+            accessibilityLabel="Cerrar selector"
+            hitSlop={8}
             onPress={() => setPickerVisible(false)}
             className="h-9 w-9 items-center justify-center rounded-full bg-surface-elevated"
           >
@@ -513,75 +551,96 @@ export default function DietPlanDetailScreen() {
             {pickerSource === 'foods' ? (
               <>
                 <Input
-                  placeholder="Buscar alimento..."
+                  label="Buscar alimento"
+                  accessibilityLabel="Buscar alimento para el plan"
+                  placeholder="Nombre del alimento..."
                   value={foodSearch}
                   onChangeText={setFoodSearch}
                   containerClassName="mb-3"
                 />
-                <ScrollView className="max-h-80" showsVerticalScrollIndicator={false}>
-                  <View className="gap-2 pb-4">
-                    {foodsQuery.isLoading ? (
-                      <ActivityIndicator size="small" color={colors.accentFg} />
-                    ) : (
-                      foodsQuery.data?.map((food) => (
-                        <Pressable
-                          key={food.id}
-                          onPress={() => {
-                            hapticSelection();
-                            setSelectedFood(food);
-                            setAmountInput(
-                              String(Math.round(food.serving_size_g || 100))
-                            );
-                          }}
-                          className="rounded-2xl border border-border-subtle bg-surface-elevated p-3.5 active:bg-border-subtle"
-                        >
-                          <AppText weight="semibold" className="text-sm text-text-primary">
-                            {food.name}
-                          </AppText>
-                          <AppText tabular className="mt-0.5 text-xs text-text-secondary">
-                            {food.serving_label} · {Math.round(food.kcal)} kcal · P{' '}
-                            {food.protein_g}g
-                          </AppText>
-                        </Pressable>
-                      ))
-                    )}
-                  </View>
-                </ScrollView>
-              </>
-            ) : (
-              <ScrollView className="max-h-80" showsVerticalScrollIndicator={false}>
-                <View className="gap-2 pb-4">
-                  {customMealsQuery.isLoading ? (
+                {foodsQuery.isLoading ? (
+                  <View className="items-center py-6">
                     <ActivityIndicator size="small" color={colors.accentFg} />
-                  ) : (customMealsQuery.data?.length ?? 0) === 0 ? (
-                    <AppText className="py-6 text-center text-xs text-text-secondary">
-                      Aún no tienes platos frecuentes con ingredientes.
+                  </View>
+                ) : (
+                  <FlatList
+                    data={foodsQuery.data ?? []}
+                    keyExtractor={(food) => food.id}
+                    className="max-h-80"
+                    showsVerticalScrollIndicator={false}
+                    contentContainerClassName="gap-2 pb-4"
+                    renderItem={({ item: food }) => (
+                      <Pressable
+                        onPress={() => {
+                          hapticSelection();
+                          setSelectedFood(food);
+                          setAmountInput(
+                            String(Math.round(food.serving_size_g || 100))
+                          );
+                        }}
+                        className="rounded-2xl border border-border-subtle bg-surface-elevated p-3.5 active:bg-border-subtle"
+                      >
+                        <AppText weight="semibold" className="text-sm text-text-primary">
+                          {food.name}
+                        </AppText>
+                        <View className="mt-0.5 flex-row flex-wrap gap-x-2">
+                          <AppText tabular className="text-xs text-text-secondary">
+                            {food.serving_label}
+                          </AppText>
+                          <AppText weight="semibold" tabular className="text-xs text-text-primary">
+                            {Math.round(food.kcal)} kcal
+                          </AppText>
+                          <AppText tabular className="text-xs text-text-secondary">
+                            P {food.protein_g}g
+                          </AppText>
+                        </View>
+                      </Pressable>
+                    )}
+                  />
+                )}
+              </>
+            ) : customMealsQuery.isLoading ? (
+              <View className="items-center py-6">
+                <ActivityIndicator size="small" color={colors.accentFg} />
+              </View>
+            ) : (customMealsQuery.data?.filter((m) => m.items.length > 0).length ?? 0) ===
+              0 ? (
+              <AppText className="py-6 text-center text-xs text-text-secondary">
+                Aún no tienes platos frecuentes con ingredientes.
+              </AppText>
+            ) : (
+              <FlatList
+                data={customMealsQuery.data?.filter((m) => m.items.length > 0) ?? []}
+                keyExtractor={(meal) => meal.id}
+                className="max-h-80"
+                showsVerticalScrollIndicator={false}
+                contentContainerClassName="gap-2 pb-4"
+                renderItem={({ item: meal }) => (
+                  <Pressable
+                    onPress={() => {
+                      hapticSelection();
+                      setSelectedMeal(meal);
+                      setAmountInput('1');
+                    }}
+                    className="rounded-2xl border border-border-subtle bg-surface-elevated p-3.5 active:bg-border-subtle"
+                  >
+                    <AppText weight="semibold" className="text-sm text-text-primary">
+                      {meal.name}
                     </AppText>
-                  ) : (
-                    customMealsQuery.data
-                      ?.filter((m) => m.items.length > 0)
-                      .map((meal) => (
-                        <Pressable
-                          key={meal.id}
-                          onPress={() => {
-                            hapticSelection();
-                            setSelectedMeal(meal);
-                            setAmountInput('1');
-                          }}
-                          className="rounded-2xl border border-border-subtle bg-surface-elevated p-3.5 active:bg-border-subtle"
-                        >
-                          <AppText weight="semibold" className="text-sm text-text-primary">
-                            {meal.name}
-                          </AppText>
-                          <AppText tabular className="mt-0.5 text-xs text-text-secondary">
-                            1x · {Math.round(meal.totals.kcal)} kcal · P{' '}
-                            {meal.totals.protein_g}g
-                          </AppText>
-                        </Pressable>
-                      ))
-                  )}
-                </View>
-              </ScrollView>
+                    <View className="mt-0.5 flex-row flex-wrap gap-x-2">
+                      <AppText tabular className="text-xs text-text-secondary">
+                        1x
+                      </AppText>
+                      <AppText weight="semibold" tabular className="text-xs text-text-primary">
+                        {Math.round(meal.totals.kcal)} kcal
+                      </AppText>
+                      <AppText tabular className="text-xs text-text-secondary">
+                        P {meal.totals.protein_g}g
+                      </AppText>
+                    </View>
+                  </Pressable>
+                )}
+              />
             )}
           </>
         ) : (
@@ -636,25 +695,27 @@ export default function DietPlanDetailScreen() {
                   <AppText weight="bold" tabular className="text-lg text-text-primary">
                     {pickerPreview.protein_g}g
                   </AppText>
-                  <AppText className="text-[11px] text-sky-400">Proteína</AppText>
+                  <AppText className="text-[11px] text-sky-600 dark:text-sky-400">Proteína</AppText>
                 </View>
                 <View className="items-center">
                   <AppText weight="bold" tabular className="text-lg text-text-primary">
                     {pickerPreview.carbs_g}g
                   </AppText>
-                  <AppText className="text-[11px] text-amber-400">Carbs</AppText>
+                  <AppText className="text-[11px] text-amber-600 dark:text-amber-400">Carbs</AppText>
                 </View>
                 <View className="items-center">
                   <AppText weight="bold" tabular className="text-lg text-text-primary">
                     {pickerPreview.fat_g}g
                   </AppText>
-                  <AppText className="text-[11px] text-rose-400">Grasas</AppText>
+                  <AppText className="text-[11px] text-rose-600 dark:text-rose-400">Grasas</AppText>
                 </View>
               </View>
             ) : null}
 
             {pickerError ? (
-              <AppText className="text-xs text-rose-400">{pickerError}</AppText>
+              <AppText className="text-xs text-rose-600 dark:text-rose-400">
+                {pickerError}
+              </AppText>
             ) : null}
 
             <View className="flex-row gap-2.5 pt-2">
@@ -676,6 +737,35 @@ export default function DietPlanDetailScreen() {
             </View>
           </View>
         )}
+      </BentoModal>
+
+      {/* Confirm Delete Diet Plan Modal */}
+      <BentoModal
+        visible={confirmDeleteVisible}
+        onClose={() => setConfirmDeleteVisible(false)}
+      >
+        <AppText weight="bold" className="text-lg text-text-primary">
+          ¿Eliminar este plan de dieta?
+        </AppText>
+        <AppText className="mt-1.5 text-sm leading-5 text-text-secondary">
+          Se borrará &ldquo;{plan?.name}&rdquo; y sus comidas configuradas. Tus
+          registros diarios ya guardados no se verán afectados.
+        </AppText>
+        <View className="mt-5 flex-row gap-2.5">
+          <Button
+            className="flex-1"
+            variant="secondary"
+            title="Cancelar"
+            onPress={() => setConfirmDeleteVisible(false)}
+          />
+          <Button
+            className="flex-1"
+            variant="danger"
+            title="Eliminar"
+            loading={deletePlanMutation.isPending}
+            onPress={handleDeletePlan}
+          />
+        </View>
       </BentoModal>
     </Screen>
   );

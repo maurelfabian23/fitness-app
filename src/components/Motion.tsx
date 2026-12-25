@@ -114,7 +114,7 @@ interface BentoRevealProps {
 export function BentoReveal({
   children,
   index = 0,
-  replayOnFocus = true,
+  replayOnFocus = false,
   className,
   style,
 }: BentoRevealProps) {

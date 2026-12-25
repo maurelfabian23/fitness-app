@@ -1,0 +1,1725 @@
+{
+  "version": 1,
+  "targets": [
+    "app",
+    "src/components"
+  ],
+  "items": [
+    {
+      "kind": "file",
+      "value": "app/(auth)/login.tsx",
+      "file": "app/(auth)/login.tsx",
+      "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "/(auth)/register",
+      "line": 97,
+      "file": "app/(auth)/login.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChangeText setEmail",
+      "line": 66,
+      "file": "app/(auth)/login.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChangeText setPassword",
+      "line": 74,
+      "file": "app/(auth)/login.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress handleLogin",
+      "line": 87,
+      "file": "app/(auth)/login.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "app/(auth)/onboarding.tsx",
+      "file": "app/(auth)/onboarding.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onChangeText setFullName",
+      "line": 184,
+      "file": "app/(auth)/onboarding.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress setSex",
+      "line": 202,
+      "file": "app/(auth)/onboarding.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChangeText setAgeInput",
+      "line": 228,
+      "file": "app/(auth)/onboarding.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChangeText setWeightInput",
+      "line": 236,
+      "file": "app/(auth)/onboarding.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChangeText setHeightInput",
+      "line": 244,
+      "file": "app/(auth)/onboarding.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress setActivityLevel",
+      "line": 258,
+      "file": "app/(auth)/onboarding.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress setGoalType",
+      "line": 294,
+      "file": "app/(auth)/onboarding.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress setManualOverrides",
+      "line": 328,
+      "file": "app/(auth)/onboarding.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChangeText setManualOverrides",
+      "line": 345,
+      "file": "app/(auth)/onboarding.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChangeText setManualOverrides",
+      "line": 353,
+      "file": "app/(auth)/onboarding.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChangeText setManualOverrides",
+      "line": 364,
+      "file": "app/(auth)/onboarding.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChangeText setManualOverrides",
+      "line": 372,
+      "file": "app/(auth)/onboarding.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChangeText setManualOverrides",
+      "line": 380,
+      "file": "app/(auth)/onboarding.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress handleSave",
+      "line": 393,
+      "file": "app/(auth)/onboarding.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress signOut",
+      "line": 395,
+      "file": "app/(auth)/onboarding.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "app/(auth)/register.tsx",
+      "file": "app/(auth)/register.tsx",
+      "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "/(auth)/login",
+      "line": 140,
+      "file": "app/(auth)/register.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChangeText setFullName",
+      "line": 85,
+      "file": "app/(auth)/register.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChangeText setEmail",
+      "line": 95,
+      "file": "app/(auth)/register.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChangeText setPassword",
+      "line": 103,
+      "file": "app/(auth)/register.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChangeText setConfirmPassword",
+      "line": 111,
+      "file": "app/(auth)/register.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress handleRegister",
+      "line": 132,
+      "file": "app/(auth)/register.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "app/(auth)/_layout.tsx",
+      "file": "app/(auth)/_layout.tsx",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "app/(tabs)/index.tsx",
+      "file": "app/(tabs)/index.tsx",
+      "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "/(tabs)/progress",
+      "line": 245,
+      "file": "app/(tabs)/index.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "/(tabs)/profile",
+      "line": 753,
+      "file": "app/(tabs)/index.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "/(tabs)/progress",
+      "line": 782,
+      "file": "app/(tabs)/index.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "/(tabs)/plans",
+      "line": 974,
+      "file": "app/(tabs)/index.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress router.push",
+      "line": 245,
+      "file": "app/(tabs)/index.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress updateWaterMutation.mutate",
+      "line": 417,
+      "file": "app/(tabs)/index.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress hapticSuccess",
+      "line": 445,
+      "file": "app/(tabs)/index.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress hapticSuccess",
+      "line": 463,
+      "file": "app/(tabs)/index.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress hapticSuccess",
+      "line": 494,
+      "file": "app/(tabs)/index.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress hapticSuccess",
+      "line": 513,
+      "file": "app/(tabs)/index.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress setApplyModalVisible",
+      "line": 571,
+      "file": "app/(tabs)/index.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress handleCopyYesterday",
+      "line": 582,
+      "file": "app/(tabs)/index.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress setBannerMsg",
+      "line": 615,
+      "file": "app/(tabs)/index.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress router.push",
+      "line": 657,
+      "file": "app/(tabs)/index.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress hapticSelection",
+      "line": 680,
+      "file": "app/(tabs)/index.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress openEditModal",
+      "line": 699,
+      "file": "app/(tabs)/index.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress openEditModal",
+      "line": 719,
+      "file": "app/(tabs)/index.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress router.push",
+      "line": 753,
+      "file": "app/(tabs)/index.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress router.push",
+      "line": 774,
+      "file": "app/(tabs)/index.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress router.push",
+      "line": 782,
+      "file": "app/(tabs)/index.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress setBannerMsg",
+      "line": 798,
+      "file": "app/(tabs)/index.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress setBannerMsg",
+      "line": 814,
+      "file": "app/(tabs)/index.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress setBannerMsg",
+      "line": 831,
+      "file": "app/(tabs)/index.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClose setEditingItem",
+      "line": 852,
+      "file": "app/(tabs)/index.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress setEditingItem",
+      "line": 864,
+      "file": "app/(tabs)/index.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChangeText setEditQtyInput",
+      "line": 876,
+      "file": "app/(tabs)/index.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress handleSaveEditQty",
+      "line": 915,
+      "file": "app/(tabs)/index.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress handleDeleteEditingItem",
+      "line": 920,
+      "file": "app/(tabs)/index.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClose setApplyModalVisible",
+      "line": 934,
+      "file": "app/(tabs)/index.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress setApplyModalVisible",
+      "line": 947,
+      "file": "app/(tabs)/index.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress setApplyModalVisible",
+      "line": 972,
+      "file": "app/(tabs)/index.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress handleApplyPlan",
+      "line": 985,
+      "file": "app/(tabs)/index.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "app/(tabs)/plans.tsx",
+      "file": "app/(tabs)/plans.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onPress router.push",
+      "line": 203,
+      "file": "app/(tabs)/plans.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress openCreateModal",
+      "line": 219,
+      "file": "app/(tabs)/plans.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress setBanner",
+      "line": 246,
+      "file": "app/(tabs)/plans.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress setBanner",
+      "line": 283,
+      "file": "app/(tabs)/plans.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress openCreateModal",
+      "line": 313,
+      "file": "app/(tabs)/plans.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress router.push",
+      "line": 325,
+      "file": "app/(tabs)/plans.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress handleApplyPlan",
+      "line": 371,
+      "file": "app/(tabs)/plans.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress handleToggleActive",
+      "line": 394,
+      "file": "app/(tabs)/plans.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress openCreateModal",
+      "line": 436,
+      "file": "app/(tabs)/plans.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress router.push",
+      "line": 445,
+      "file": "app/(tabs)/plans.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress setLogError",
+      "line": 477,
+      "file": "app/(tabs)/plans.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress router.push",
+      "line": 503,
+      "file": "app/(tabs)/plans.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClose setCreateVisible",
+      "line": 523,
+      "file": "app/(tabs)/plans.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress setCreateVisible",
+      "line": 532,
+      "file": "app/(tabs)/plans.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChangeText setNewName",
+      "line": 548,
+      "file": "app/(tabs)/plans.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChangeText setNewDesc",
+      "line": 554,
+      "file": "app/(tabs)/plans.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress hapticSelection",
+      "line": 559,
+      "file": "app/(tabs)/plans.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress handleCreate",
+      "line": 588,
+      "file": "app/(tabs)/plans.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClose setLoggingMeal",
+      "line": 597,
+      "file": "app/(tabs)/plans.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress setLoggingMeal",
+      "line": 609,
+      "file": "app/(tabs)/plans.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress setLogMealType",
+      "line": 623,
+      "file": "app/(tabs)/plans.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChangeText setServingsInput",
+      "line": 648,
+      "file": "app/(tabs)/plans.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress setServingsInput",
+      "line": 658,
+      "file": "app/(tabs)/plans.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress handleConfirmLogMeal",
+      "line": 715,
+      "file": "app/(tabs)/plans.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "app/(tabs)/profile.tsx",
+      "file": "app/(tabs)/profile.tsx",
+      "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "/settings",
+      "line": 154,
+      "file": "app/(tabs)/profile.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "/settings",
+      "line": 268,
+      "file": "app/(tabs)/profile.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "/reminders",
+      "line": 296,
+      "file": "app/(tabs)/profile.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress router.push",
+      "line": 154,
+      "file": "app/(tabs)/profile.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress handleRecalculate",
+      "line": 189,
+      "file": "app/(tabs)/profile.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChangeText setDraft",
+      "line": 208,
+      "file": "app/(tabs)/profile.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChangeText setDraft",
+      "line": 216,
+      "file": "app/(tabs)/profile.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChangeText setDraft",
+      "line": 227,
+      "file": "app/(tabs)/profile.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChangeText setDraft",
+      "line": 235,
+      "file": "app/(tabs)/profile.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChangeText setDraft",
+      "line": 243,
+      "file": "app/(tabs)/profile.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress handleSaveTargets",
+      "line": 262,
+      "file": "app/(tabs)/profile.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress router.push",
+      "line": 268,
+      "file": "app/(tabs)/profile.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress router.push",
+      "line": 296,
+      "file": "app/(tabs)/profile.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress signOut",
+      "line": 323,
+      "file": "app/(tabs)/profile.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "app/(tabs)/progress.tsx",
+      "file": "app/(tabs)/progress.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onPress openWeightModal",
+      "line": 175,
+      "file": "app/(tabs)/progress.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress hapticSelection",
+      "line": 258,
+      "file": "app/(tabs)/progress.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress hapticLight",
+      "line": 311,
+      "file": "app/(tabs)/progress.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress router.push",
+      "line": 415,
+      "file": "app/(tabs)/progress.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress openWeightModal",
+      "line": 424,
+      "file": "app/(tabs)/progress.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClose closeWeightModal",
+      "line": 445,
+      "file": "app/(tabs)/progress.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress closeWeightModal",
+      "line": 457,
+      "file": "app/(tabs)/progress.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChangeText setWeightInput",
+      "line": 471,
+      "file": "app/(tabs)/progress.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChangeText setNotesInput",
+      "line": 477,
+      "file": "app/(tabs)/progress.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress handleSaveWeight",
+      "line": 488,
+      "file": "app/(tabs)/progress.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "app/(tabs)/_layout.tsx",
+      "file": "app/(tabs)/_layout.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onPress if",
+      "line": 100,
+      "file": "app/(tabs)/_layout.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPressIn if",
+      "line": 106,
+      "file": "app/(tabs)/_layout.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPressOut if",
+      "line": 111,
+      "file": "app/(tabs)/_layout.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onLongPress onLongPress",
+      "line": 116,
+      "file": "app/(tabs)/_layout.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress onPress",
+      "line": 209,
+      "file": "app/(tabs)/_layout.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onLongPress onLongPress",
+      "line": 210,
+      "file": "app/(tabs)/_layout.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress hapticMedium",
+      "line": 234,
+      "file": "app/(tabs)/_layout.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPressIn if",
+      "line": 238,
+      "file": "app/(tabs)/_layout.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPressOut if",
+      "line": 243,
+      "file": "app/(tabs)/_layout.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress onSelect",
+      "line": 282,
+      "file": "app/(tabs)/_layout.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onRequestClose onClose",
+      "line": 442,
+      "file": "app/(tabs)/_layout.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress onClose",
+      "line": 449,
+      "file": "app/(tabs)/_layout.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSelect onSelect",
+      "line": 463,
+      "file": "app/(tabs)/_layout.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress onClose",
+      "line": 474,
+      "file": "app/(tabs)/_layout.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onOpenQuickAdd setQuickAddVisible",
+      "line": 566,
+      "file": "app/(tabs)/_layout.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClose setQuickAddVisible",
+      "line": 605,
+      "file": "app/(tabs)/_layout.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSelect handleQuickAction",
+      "line": 606,
+      "file": "app/(tabs)/_layout.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "app/+html.tsx",
+      "file": "app/+html.tsx",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "app/+not-found.tsx",
+      "file": "app/+not-found.tsx",
+      "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "/(tabs)",
+      "line": 29,
+      "file": "app/+not-found.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "app/food/add.tsx",
+      "file": "app/food/add.tsx",
+      "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "/(tabs)/plans",
+      "line": 469,
+      "file": "app/food/add.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress router.back",
+      "line": 240,
+      "file": "app/food/add.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress router.push",
+      "line": 258,
+      "file": "app/food/add.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress hapticSelection",
+      "line": 293,
+      "file": "app/food/add.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress hapticSelection",
+      "line": 328,
+      "file": "app/food/add.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChangeText setCatalogSearch",
+      "line": 353,
+      "file": "app/food/add.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress openFoodSheet",
+      "line": 387,
+      "file": "app/food/add.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress deleteFoodMutation.mutate",
+      "line": 423,
+      "file": "app/food/add.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress openFoodSheet",
+      "line": 431,
+      "file": "app/food/add.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress router.replace",
+      "line": 469,
+      "file": "app/food/add.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress setMealLogError",
+      "line": 477,
+      "file": "app/food/add.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChangeText setOffInput",
+      "line": 514,
+      "file": "app/food/add.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onSubmitEditing setOffSubmitted",
+      "line": 516,
+      "file": "app/food/add.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress setOffSubmitted",
+      "line": 521,
+      "file": "app/food/add.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress openFoodSheet",
+      "line": 569,
+      "file": "app/food/add.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChangeText setName",
+      "line": 615,
+      "file": "app/food/add.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChangeText setBrand",
+      "line": 622,
+      "file": "app/food/add.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChangeText setServingG",
+      "line": 632,
+      "file": "app/food/add.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChangeText setKcal",
+      "line": 641,
+      "file": "app/food/add.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChangeText setProtein",
+      "line": 652,
+      "file": "app/food/add.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChangeText setCarbs",
+      "line": 660,
+      "file": "app/food/add.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChangeText setFat",
+      "line": 668,
+      "file": "app/food/add.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress handleCreateFood",
+      "line": 681,
+      "file": "app/food/add.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress handleCreateFood",
+      "line": 687,
+      "file": "app/food/add.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClose setSelectedFood",
+      "line": 697,
+      "file": "app/food/add.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress setSelectedFood",
+      "line": 709,
+      "file": "app/food/add.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChangeText setQuantityInput",
+      "line": 721,
+      "file": "app/food/add.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress setQuantityInput",
+      "line": 731,
+      "file": "app/food/add.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress handleConfirmLog",
+      "line": 788,
+      "file": "app/food/add.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClose setSelectedMeal",
+      "line": 796,
+      "file": "app/food/add.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress setSelectedMeal",
+      "line": 808,
+      "file": "app/food/add.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChangeText setServingsInput",
+      "line": 820,
+      "file": "app/food/add.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress setServingsInput",
+      "line": 830,
+      "file": "app/food/add.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress handleConfirmLogMeal",
+      "line": 887,
+      "file": "app/food/add.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "app/food/scan.tsx",
+      "file": "app/food/scan.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onPress router.back",
+      "line": 419,
+      "file": "app/food/scan.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress pickImage",
+      "line": 457,
+      "file": "app/food/scan.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress pickImage",
+      "line": 468,
+      "file": "app/food/scan.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress pickImage",
+      "line": 514,
+      "file": "app/food/scan.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress pickImage",
+      "line": 521,
+      "file": "app/food/scan.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChangeText setUserContext",
+      "line": 531,
+      "file": "app/food/scan.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress handleAnalyze",
+      "line": 550,
+      "file": "app/food/scan.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress setScanResult",
+      "line": 583,
+      "file": "app/food/scan.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChangeText setMealName",
+      "line": 604,
+      "file": "app/food/scan.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress handleApplyMultiplier",
+      "line": 647,
+      "file": "app/food/scan.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress openAddManualModal",
+      "line": 682,
+      "file": "app/food/scan.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress openEditItemModal",
+      "line": 706,
+      "file": "app/food/scan.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress handleDeleteItem",
+      "line": 728,
+      "file": "app/food/scan.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress hapticSelection",
+      "line": 757,
+      "file": "app/food/scan.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress hapticSelection",
+      "line": 797,
+      "file": "app/food/scan.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress hapticSelection",
+      "line": 831,
+      "file": "app/food/scan.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress hapticSelection",
+      "line": 852,
+      "file": "app/food/scan.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress hapticSelection",
+      "line": 875,
+      "file": "app/food/scan.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChangeText setMealDescription",
+      "line": 909,
+      "file": "app/food/scan.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress hapticSelection",
+      "line": 923,
+      "file": "app/food/scan.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChangeText setNewPlanName",
+      "line": 939,
+      "file": "app/food/scan.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress hapticSelection",
+      "line": 949,
+      "file": "app/food/scan.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress handleSave",
+      "line": 988,
+      "file": "app/food/scan.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClose setEditingItem",
+      "line": 997,
+      "file": "app/food/scan.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress setEditingItem",
+      "line": 1007,
+      "file": "app/food/scan.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChangeText setDraftItemName",
+      "line": 1021,
+      "file": "app/food/scan.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChangeText handleDraftGramsChange",
+      "line": 1028,
+      "file": "app/food/scan.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChangeText setDraftKcal",
+      "line": 1038,
+      "file": "app/food/scan.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChangeText setDraftProtein",
+      "line": 1047,
+      "file": "app/food/scan.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChangeText setDraftCarbs",
+      "line": 1059,
+      "file": "app/food/scan.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChangeText setDraftFat",
+      "line": 1068,
+      "file": "app/food/scan.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress handleConfirmItemModal",
+      "line": 1081,
+      "file": "app/food/scan.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "app/meals/[id].tsx",
+      "file": "app/meals/[id].tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onPress router.back",
+      "line": 122,
+      "file": "app/meals/[id].tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress handleDeleteMeal",
+      "line": 134,
+      "file": "app/meals/[id].tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChangeText setDraftName",
+      "line": 191,
+      "file": "app/meals/[id].tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChangeText setDraftDescription",
+      "line": 197,
+      "file": "app/meals/[id].tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress handleSaveDetails",
+      "line": 209,
+      "file": "app/meals/[id].tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress setSelectedFood",
+      "line": 220,
+      "file": "app/meals/[id].tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress deleteItemMutation.mutate",
+      "line": 268,
+      "file": "app/meals/[id].tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClose setPickerVisible",
+      "line": 285,
+      "file": "app/meals/[id].tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress setPickerVisible",
+      "line": 293,
+      "file": "app/meals/[id].tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChangeText setFoodSearch",
+      "line": 305,
+      "file": "app/meals/[id].tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress hapticSelection",
+      "line": 316,
+      "file": "app/meals/[id].tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChangeText setGramsInput",
+      "line": 343,
+      "file": "app/meals/[id].tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress setSelectedFood",
+      "line": 383,
+      "file": "app/meals/[id].tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress handleAddIngredient",
+      "line": 388,
+      "file": "app/meals/[id].tsx"
+    },
+    {
+      "kind": "file",
+      "value": "app/plans/[id].tsx",
+      "file": "app/plans/[id].tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onPress router.back",
+      "line": 192,
+      "file": "app/plans/[id].tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress handleDeletePlan",
+      "line": 204,
+      "file": "app/plans/[id].tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress handleToggleActive",
+      "line": 230,
+      "file": "app/plans/[id].tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChangeText setDraftName",
+      "line": 282,
+      "file": "app/plans/[id].tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChangeText setDraftDescription",
+      "line": 288,
+      "file": "app/plans/[id].tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress handleSaveDetails",
+      "line": 303,
+      "file": "app/plans/[id].tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress handleApplyToday",
+      "line": 308,
+      "file": "app/plans/[id].tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress router.push",
+      "line": 336,
+      "file": "app/plans/[id].tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress openPicker",
+      "line": 389,
+      "file": "app/plans/[id].tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress deletePlanItemMutation.mutate",
+      "line": 436,
+      "file": "app/plans/[id].tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClose setPickerVisible",
+      "line": 456,
+      "file": "app/plans/[id].tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress setPickerVisible",
+      "line": 471,
+      "file": "app/plans/[id].tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress setPickerSource",
+      "line": 493,
+      "file": "app/plans/[id].tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChangeText setFoodSearch",
+      "line": 518,
+      "file": "app/plans/[id].tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress hapticSelection",
+      "line": 529,
+      "file": "app/plans/[id].tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress hapticSelection",
+      "line": 566,
+      "file": "app/plans/[id].tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChangeText setAmountInput",
+      "line": 594,
+      "file": "app/plans/[id].tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress setAmountInput",
+      "line": 605,
+      "file": "app/plans/[id].tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress setSelectedFood",
+      "line": 665,
+      "file": "app/plans/[id].tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress handleConfirmAddItem",
+      "line": 673,
+      "file": "app/plans/[id].tsx"
+    },
+    {
+      "kind": "file",
+      "value": "app/reminders.tsx",
+      "file": "app/reminders.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onPress router.back",
+      "line": 138,
+      "file": "app/reminders.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress openNewModal",
+      "line": 153,
+      "file": "app/reminders.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress openNewModal",
+      "line": 197,
+      "file": "app/reminders.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onValueChange toggleMutation.mutate",
+      "line": 230,
+      "file": "app/reminders.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress deleteMutation.mutate",
+      "line": 240,
+      "file": "app/reminders.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onClose setModalVisible",
+      "line": 255,
+      "file": "app/reminders.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress setModalVisible",
+      "line": 262,
+      "file": "app/reminders.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress handleSelectType",
+      "line": 277,
+      "file": "app/reminders.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChangeText setTitle",
+      "line": 300,
+      "file": "app/reminders.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onChangeText setTimeLocal",
+      "line": 309,
+      "file": "app/reminders.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress setTimeLocal",
+      "line": 320,
+      "file": "app/reminders.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress toggleDay",
+      "line": 354,
+      "file": "app/reminders.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress handleCreate",
+      "line": 381,
+      "file": "app/reminders.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "app/settings.tsx",
+      "file": "app/settings.tsx",
+      "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "/reminders",
+      "line": 97,
+      "file": "app/settings.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "/(tabs)/profile",
+      "line": 114,
+      "file": "app/settings.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress hapticLight",
+      "line": 50,
+      "file": "app/settings.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress router.push",
+      "line": 97,
+      "file": "app/settings.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress router.push",
+      "line": 114,
+      "file": "app/settings.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress handleResetAll",
+      "line": 144,
+      "file": "app/settings.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "app/_layout.tsx",
+      "file": "app/_layout.tsx",
+      "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "/(auth)/login",
+      "line": 124,
+      "file": "app/_layout.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "/(auth)/onboarding",
+      "line": 136,
+      "file": "app/_layout.tsx"
+    },
+    {
+      "kind": "link",
+      "value": "/(tabs)",
+      "line": 142,
+      "file": "app/_layout.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/components/ActivityRings.tsx",
+      "file": "src/components/ActivityRings.tsx",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/components/AppText.tsx",
+      "file": "src/components/AppText.tsx",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/components/BentoGrid.tsx",
+      "file": "src/components/BentoGrid.tsx",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/components/BentoModal.tsx",
+      "file": "src/components/BentoModal.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onRequestClose onClose",
+      "line": 138,
+      "file": "src/components/BentoModal.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPress onClose",
+      "line": 154,
+      "file": "src/components/BentoModal.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/components/Button.tsx",
+      "file": "src/components/Button.tsx",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/components/Card.tsx",
+      "file": "src/components/Card.tsx",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/components/DotCalendar.tsx",
+      "file": "src/components/DotCalendar.tsx",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/components/Input.tsx",
+      "file": "src/components/Input.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onFocus setFocused",
+      "line": 45,
+      "file": "src/components/Input.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onBlur setFocused",
+      "line": 49,
+      "file": "src/components/Input.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/components/Motion.tsx",
+      "file": "src/components/Motion.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onPressIn handlePressIn",
+      "line": 95,
+      "file": "src/components/Motion.tsx"
+    },
+    {
+      "kind": "handler",
+      "value": "onPressOut handlePressOut",
+      "line": 96,
+      "file": "src/components/Motion.tsx"
+    },
+    {
+      "kind": "file",
+      "value": "src/components/ProgressBar.tsx",
+      "file": "src/components/ProgressBar.tsx",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/components/Screen.tsx",
+      "file": "src/components/Screen.tsx",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/components/SectionHeader.tsx",
+      "file": "src/components/SectionHeader.tsx",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/components/SetupBanner.tsx",
+      "file": "src/components/SetupBanner.tsx",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/components/WeeklyBars.tsx",
+      "file": "src/components/WeeklyBars.tsx",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "src/components/WeightChart.tsx",
+      "file": "src/components/WeightChart.tsx",
+      "line": 1
+    },
+    {
+      "kind": "handler",
+      "value": "onLayout handleLayout",
+      "line": 138,
+      "file": "src/components/WeightChart.tsx"
+    },
+    {
+      "kind": "id",
+      "value": "weightAreaGrad",
+      "line": 144,
+      "file": "src/components/WeightChart.tsx"
+    }
+  ]
+}

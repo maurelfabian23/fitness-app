@@ -348,7 +348,9 @@ export default function AddFoodScreen() {
       {activeTab === 'catalog' ? (
         <View className="gap-3">
           <Input
-            placeholder="Buscar en tus alimentos y catálogo base..."
+            label="Buscar alimento"
+            accessibilityLabel="Buscar en tu catálogo de alimentos"
+            placeholder="Nombre o marca en tu catálogo..."
             value={catalogSearch}
             onChangeText={setCatalogSearch}
             autoCorrect={false}
@@ -362,10 +364,16 @@ export default function AddFoodScreen() {
               </AppText>
             </View>
           ) : foodsQuery.isError ? (
-            <Card className="items-center py-6">
-              <AppText className="text-center text-sm text-rose-400">
+            <Card className="items-center gap-3 py-6">
+              <AppText className="text-center text-sm text-rose-600 dark:text-rose-400">
                 No se pudo cargar el catálogo de alimentos.
               </AppText>
+              <Button
+                className="w-full"
+                variant="secondary"
+                title="Reintentar"
+                onPress={() => foodsQuery.refetch()}
+              />
             </Card>
           ) : (foodsQuery.data?.length ?? 0) === 0 ? (
             <Card className="items-center py-8">
@@ -410,24 +418,41 @@ export default function AddFoodScreen() {
                           </AppText>
                         </View>
                       </View>
-                      <AppText tabular className="mt-1 text-xs text-text-secondary">
-                        {food.serving_label} · {Math.round(food.kcal)} kcal · P{' '}
-                        {food.protein_g}g · C {food.carbs_g}g · G {food.fat_g}g
-                      </AppText>
+                      <View className="mt-1 flex-row flex-wrap gap-x-2">
+                        <AppText tabular className="text-xs text-text-secondary">
+                          {food.serving_label}
+                        </AppText>
+                        <AppText weight="semibold" tabular className="text-xs text-text-primary">
+                          {Math.round(food.kcal)} kcal
+                        </AppText>
+                        <AppText tabular className="text-xs text-text-secondary">
+                          P {food.protein_g}g
+                        </AppText>
+                        <AppText tabular className="text-xs text-text-secondary">
+                          C {food.carbs_g}g
+                        </AppText>
+                        <AppText tabular className="text-xs text-text-secondary">
+                          G {food.fat_g}g
+                        </AppText>
+                      </View>
                     </Pressable>
 
                     <View className="flex-row items-center gap-2">
                       {isOwn ? (
                         <Pressable
-                          accessibilityLabel="Eliminar alimento propio"
+                          accessibilityRole="button"
+                          accessibilityLabel={`Eliminar ${food.name}`}
+                          hitSlop={8}
                           onPress={() => deleteFoodMutation.mutate(food.id)}
-                          className="h-9 w-9 items-center justify-center rounded-full bg-surface-elevated active:bg-rose-500/20"
+                          className="h-9 w-9 items-center justify-center rounded-full active:bg-rose-500/15"
                         >
-                          <Trash2 size={15} color="#FB7185" />
+                          <Trash2 size={15} color={colors.danger} />
                         </Pressable>
                       ) : null}
                       <Pressable
+                        accessibilityRole="button"
                         accessibilityLabel={`Agregar ${food.name}`}
+                        hitSlop={8}
                         onPress={() => openFoodSheet(food)}
                         className="h-9 w-9 items-center justify-center rounded-full bg-lime-accent/15 active:bg-lime-accent/30"
                       >
@@ -452,6 +477,18 @@ export default function AddFoodScreen() {
                 Cargando tus platos frecuentes...
               </AppText>
             </View>
+          ) : customMealsQuery.isError ? (
+            <Card className="items-center gap-3 py-6">
+              <AppText className="text-center text-sm text-rose-600 dark:text-rose-400">
+                No pudimos cargar tus platos frecuentes.
+              </AppText>
+              <Button
+                className="w-full"
+                variant="secondary"
+                title="Reintentar"
+                onPress={() => customMealsQuery.refetch()}
+              />
+            </Card>
           ) : (customMealsQuery.data?.length ?? 0) === 0 ? (
             <Card className="items-center py-8">
               <Utensils size={24} color={colors.accentFg} />
@@ -487,11 +524,29 @@ export default function AddFoodScreen() {
                     <AppText weight="bold" className="text-sm text-text-primary" numberOfLines={1}>
                       {meal.name}
                     </AppText>
-                    <AppText tabular className="mt-1 text-xs text-text-secondary">
-                      {meal.items.length === 0
-                        ? 'Sin ingredientes cargados'
-                        : `1x (${Math.round(meal.totals.total_g)}g) · ${Math.round(meal.totals.kcal)} kcal · P ${meal.totals.protein_g}g · C ${meal.totals.carbs_g}g · G ${meal.totals.fat_g}g`}
-                    </AppText>
+                    {meal.items.length === 0 ? (
+                      <AppText className="mt-1 text-xs text-text-secondary">
+                        Sin ingredientes cargados
+                      </AppText>
+                    ) : (
+                      <View className="mt-1 flex-row flex-wrap gap-x-2">
+                        <AppText tabular className="text-xs text-text-secondary">
+                          1x ({Math.round(meal.totals.total_g)}g)
+                        </AppText>
+                        <AppText weight="semibold" tabular className="text-xs text-text-primary">
+                          {Math.round(meal.totals.kcal)} kcal
+                        </AppText>
+                        <AppText tabular className="text-xs text-text-secondary">
+                          P {meal.totals.protein_g}g
+                        </AppText>
+                        <AppText tabular className="text-xs text-text-secondary">
+                          C {meal.totals.carbs_g}g
+                        </AppText>
+                        <AppText tabular className="text-xs text-text-secondary">
+                          G {meal.totals.fat_g}g
+                        </AppText>
+                      </View>
+                    )}
                   </View>
                   <View className="h-9 w-9 items-center justify-center rounded-full bg-lime-accent/15">
                     <Plus size={17} color={colors.accentFg} />
@@ -506,9 +561,11 @@ export default function AddFoodScreen() {
       {/* Tab 3: Open Food Facts */}
       {activeTab === 'off' ? (
         <View className="gap-3">
-          <View className="flex-row items-center gap-2">
+          <View className="flex-row items-end gap-2">
             <Input
               containerClassName="flex-1"
+              label="Buscar producto"
+              accessibilityLabel="Buscar producto en Open Food Facts"
               placeholder="Ej. avena, yogur griego, atún..."
               value={offInput}
               onChangeText={setOffInput}
@@ -546,12 +603,18 @@ export default function AddFoodScreen() {
               </AppText>
             </View>
           ) : offQuery.isError ? (
-            <Card className="items-center py-6">
-              <AppText className="text-center text-sm text-rose-400">
+            <Card className="items-center gap-3 py-6">
+              <AppText className="text-center text-sm text-rose-600 dark:text-rose-400">
                 {offQuery.error instanceof Error
                   ? offQuery.error.message
                   : 'No pudimos completar la búsqueda.'}
               </AppText>
+              <Button
+                className="w-full"
+                variant="secondary"
+                title="Reintentar"
+                onPress={() => offQuery.refetch()}
+              />
             </Card>
           ) : (offQuery.data?.length ?? 0) === 0 ? (
             <Card className="items-center py-8">
@@ -585,11 +648,23 @@ export default function AddFoodScreen() {
                         {candidate.brand}
                       </AppText>
                     ) : null}
-                    <AppText tabular className="mt-1 text-xs text-text-secondary">
-                      100g · {Math.round(candidate.kcal)} kcal · P{' '}
-                      {candidate.protein_g}g · C {candidate.carbs_g}g · G{' '}
-                      {candidate.fat_g}g
-                    </AppText>
+                    <View className="mt-1 flex-row flex-wrap gap-x-2">
+                      <AppText tabular className="text-xs text-text-secondary">
+                        100g
+                      </AppText>
+                      <AppText weight="semibold" tabular className="text-xs text-text-primary">
+                        {Math.round(candidate.kcal)} kcal
+                      </AppText>
+                      <AppText tabular className="text-xs text-text-secondary">
+                        P {candidate.protein_g}g
+                      </AppText>
+                      <AppText tabular className="text-xs text-text-secondary">
+                        C {candidate.carbs_g}g
+                      </AppText>
+                      <AppText tabular className="text-xs text-text-secondary">
+                        G {candidate.fat_g}g
+                      </AppText>
+                    </View>
                   </View>
                   <View className="h-9 w-9 items-center justify-center rounded-full bg-lime-accent/15">
                     <Plus size={17} color={colors.accentFg} />
@@ -671,7 +746,9 @@ export default function AddFoodScreen() {
 
           {createError ? (
             <View className="rounded-2xl border border-rose-500/30 bg-rose-500/10 p-3">
-              <AppText className="text-xs text-rose-400">{createError}</AppText>
+              <AppText className="text-xs text-rose-600 dark:text-rose-400">
+                {createError}
+              </AppText>
             </View>
           ) : null}
 
@@ -706,6 +783,9 @@ export default function AddFoodScreen() {
             </AppText>
           </View>
           <ScalePressable
+            accessibilityRole="button"
+            accessibilityLabel="Cerrar selector de cantidad"
+            hitSlop={8}
             onPress={() => setSelectedFood(null)}
             className="h-9 w-9 items-center justify-center rounded-full bg-surface-elevated"
           >
@@ -761,25 +841,25 @@ export default function AddFoodScreen() {
               <AppText weight="bold" tabular className="text-lg text-text-primary">
                 {scaledPreview.protein_g}g
               </AppText>
-              <AppText className="text-[11px] text-sky-400">Proteína</AppText>
+              <AppText className="text-[11px] text-sky-600 dark:text-sky-400">Proteína</AppText>
             </View>
             <View className="items-center">
               <AppText weight="bold" tabular className="text-lg text-text-primary">
                 {scaledPreview.carbs_g}g
               </AppText>
-              <AppText className="text-[11px] text-amber-400">Carbs</AppText>
+              <AppText className="text-[11px] text-amber-600 dark:text-amber-400">Carbs</AppText>
             </View>
             <View className="items-center">
               <AppText weight="bold" tabular className="text-lg text-text-primary">
                 {scaledPreview.fat_g}g
               </AppText>
-              <AppText className="text-[11px] text-rose-400">Grasas</AppText>
+              <AppText className="text-[11px] text-rose-600 dark:text-rose-400">Grasas</AppText>
             </View>
           </View>
         ) : null}
 
         {logError ? (
-          <AppText className="mt-3 text-xs text-rose-400">{logError}</AppText>
+          <AppText className="mt-3 text-xs text-rose-600 dark:text-rose-400">{logError}</AppText>
         ) : null}
 
         <Button
@@ -805,6 +885,9 @@ export default function AddFoodScreen() {
             </AppText>
           </View>
           <ScalePressable
+            accessibilityRole="button"
+            accessibilityLabel="Cerrar selector de porciones"
+            hitSlop={8}
             onPress={() => setSelectedMeal(null)}
             className="h-9 w-9 items-center justify-center rounded-full bg-surface-elevated"
           >
@@ -860,25 +943,27 @@ export default function AddFoodScreen() {
               <AppText weight="bold" tabular className="text-lg text-text-primary">
                 {scaledMealPreview.protein_g}g
               </AppText>
-              <AppText className="text-[11px] text-sky-400">Proteína</AppText>
+              <AppText className="text-[11px] text-sky-600 dark:text-sky-400">Proteína</AppText>
             </View>
             <View className="items-center">
               <AppText weight="bold" tabular className="text-lg text-text-primary">
                 {scaledMealPreview.carbs_g}g
               </AppText>
-              <AppText className="text-[11px] text-amber-400">Carbs</AppText>
+              <AppText className="text-[11px] text-amber-600 dark:text-amber-400">Carbs</AppText>
             </View>
             <View className="items-center">
               <AppText weight="bold" tabular className="text-lg text-text-primary">
                 {scaledMealPreview.fat_g}g
               </AppText>
-              <AppText className="text-[11px] text-rose-400">Grasas</AppText>
+              <AppText className="text-[11px] text-rose-600 dark:text-rose-400">Grasas</AppText>
             </View>
           </View>
         ) : null}
 
         {mealLogError ? (
-          <AppText className="mt-3 text-xs text-rose-400">{mealLogError}</AppText>
+          <AppText className="mt-3 text-xs text-rose-600 dark:text-rose-400">
+            {mealLogError}
+          </AppText>
         ) : null}
 
         <Button

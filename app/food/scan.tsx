@@ -7,7 +7,6 @@ import {
   Edit3,
   Image as ImageIcon,
   Plus,
-  Sparkles,
   Trash2,
   X,
 } from 'lucide-react-native';
@@ -60,13 +59,13 @@ const CONFIDENCE_BADGE: Record<
   },
   medium: {
     label: 'Confianza media',
-    containerClass: 'border-amber-400/30 bg-amber-400/15',
-    textClass: 'text-amber-300',
+    containerClass: 'border-amber-500/30 bg-amber-500/15',
+    textClass: 'text-amber-700 dark:text-amber-300',
   },
   low: {
     label: 'Confianza baja',
-    containerClass: 'border-rose-400/30 bg-rose-400/15',
-    textClass: 'text-rose-300',
+    containerClass: 'border-rose-500/30 bg-rose-500/15',
+    textClass: 'text-rose-700 dark:text-rose-300',
   },
 };
 
@@ -423,7 +422,7 @@ export default function ScanFoodScreen() {
         </ScalePressable>
         <View className="flex-1 items-center px-3">
           <View className="flex-row items-center gap-1.5">
-            <Sparkles size={16} color={colors.accentFg} />
+            <Camera size={16} color={colors.accentFg} />
             <AppText weight="bold" className="text-lg text-text-primary">
               Escáner IA
             </AppText>
@@ -477,7 +476,9 @@ export default function ScanFoodScreen() {
 
           {scanError ? (
             <Card className="border-rose-500/40 bg-rose-500/10">
-              <AppText className="text-xs text-rose-400">{scanError}</AppText>
+              <AppText className="text-xs text-rose-600 dark:text-rose-400">
+                {scanError}
+              </AppText>
             </Card>
           ) : null}
 
@@ -501,6 +502,8 @@ export default function ScanFoodScreen() {
             <View className="overflow-hidden rounded-2xl border border-border-subtle bg-surface-elevated">
               <Image
                 source={{ uri: imageUri }}
+                alt="Vista previa de la comida seleccionada"
+                accessibilityLabel="Vista previa de la comida seleccionada"
                 className="h-60 w-full"
                 resizeMode="cover"
               />
@@ -536,7 +539,9 @@ export default function ScanFoodScreen() {
 
             {scanError ? (
               <View className="rounded-2xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5">
-                <AppText className="text-xs text-rose-400">{scanError}</AppText>
+                <AppText className="text-xs text-rose-600 dark:text-rose-400">
+                  {scanError}
+                </AppText>
               </View>
             ) : null}
 
@@ -561,6 +566,8 @@ export default function ScanFoodScreen() {
             <View className="flex-row items-center gap-3">
               <Image
                 source={{ uri: imageUri }}
+                alt="Miniatura de la comida escaneada"
+                accessibilityLabel="Miniatura de la comida escaneada"
                 className="h-16 w-16 rounded-2xl border border-border-subtle"
                 resizeMode="cover"
               />
@@ -614,19 +621,19 @@ export default function ScanFoodScreen() {
                 <AppText className="text-[11px] text-text-secondary">kcal</AppText>
               </View>
               <View className="items-end">
-                <AppText weight="bold" tabular className="text-lg text-sky-400">
+                <AppText weight="bold" tabular className="text-lg text-sky-600 dark:text-sky-400">
                   {totals.protein_g}g
                 </AppText>
                 <AppText className="text-[11px] text-text-secondary">Proteína</AppText>
               </View>
               <View className="items-end">
-                <AppText weight="bold" tabular className="text-lg text-amber-400">
+                <AppText weight="bold" tabular className="text-lg text-amber-600 dark:text-amber-400">
                   {totals.carbs_g}g
                 </AppText>
                 <AppText className="text-[11px] text-text-secondary">Carbs</AppText>
               </View>
               <View className="items-end">
-                <AppText weight="bold" tabular className="text-lg text-rose-400">
+                <AppText weight="bold" tabular className="text-lg text-rose-600 dark:text-rose-400">
                   {totals.fat_g}g
                 </AppText>
                 <AppText className="text-[11px] text-text-secondary">Grasas</AppText>
@@ -716,19 +723,33 @@ export default function ScanFoodScreen() {
                         </AppText>
                         <Edit3 size={12} color={colors.textSecondary} />
                       </View>
-                      <AppText tabular className="mt-1 text-xs text-text-secondary">
-                        {item.estimated_grams}g · {Math.round(item.kcal)} kcal · P{' '}
-                        {item.protein_g}g · C {item.carbs_g}g · G {item.fat_g}g
-                      </AppText>
+                      <View className="mt-1 flex-row flex-wrap gap-x-2">
+                        <AppText tabular className="text-xs text-text-secondary">
+                          {item.estimated_grams}g
+                        </AppText>
+                        <AppText weight="semibold" tabular className="text-xs text-text-primary">
+                          {Math.round(item.kcal)} kcal
+                        </AppText>
+                        <AppText tabular className="text-xs text-text-secondary">
+                          P {item.protein_g}g
+                        </AppText>
+                        <AppText tabular className="text-xs text-text-secondary">
+                          C {item.carbs_g}g
+                        </AppText>
+                        <AppText tabular className="text-xs text-text-secondary">
+                          G {item.fat_g}g
+                        </AppText>
+                      </View>
                     </Pressable>
 
                     <Pressable
                       accessibilityRole="button"
                       accessibilityLabel={`Eliminar ${item.name}`}
+                      hitSlop={8}
                       onPress={() => handleDeleteItem(item.localId)}
-                      className="h-9 w-9 items-center justify-center rounded-full bg-rose-500/10"
+                      className="h-9 w-9 items-center justify-center rounded-full active:bg-rose-500/15"
                     >
-                      <Trash2 size={15} color="#FB7185" />
+                      <Trash2 size={15} color={colors.danger} />
                     </Pressable>
                   </View>
                 ))}
@@ -978,7 +999,9 @@ export default function ScanFoodScreen() {
 
             {saveError ? (
               <View className="rounded-2xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5">
-                <AppText className="text-xs text-rose-400">{saveError}</AppText>
+                <AppText className="text-xs text-rose-600 dark:text-rose-400">
+                  {saveError}
+                </AppText>
               </View>
             ) : null}
 
@@ -1004,6 +1027,9 @@ export default function ScanFoodScreen() {
             {isAddingManual ? 'Añadir alimento' : 'Ajustar alimento'}
           </AppText>
           <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Cerrar editor de alimento"
+            hitSlop={8}
             onPress={() => {
               setEditingItem(null);
               setIsAddingManual(false);
@@ -1073,7 +1099,9 @@ export default function ScanFoodScreen() {
           </View>
 
           {itemEditError ? (
-            <AppText className="text-xs text-rose-400">{itemEditError}</AppText>
+            <AppText className="text-xs text-rose-600 dark:text-rose-400">
+              {itemEditError}
+            </AppText>
           ) : null}
 
           <Button

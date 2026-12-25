@@ -12,7 +12,13 @@ import {
   X,
 } from 'lucide-react-native';
 import React, { useState } from 'react';
-import { ActivityIndicator, Pressable, Switch, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Pressable,
+  RefreshControl,
+  Switch,
+  View,
+} from 'react-native';
 
 import { AppText } from '@/src/components/AppText';
 import { BentoModal } from '@/src/components/BentoModal';
@@ -51,16 +57,19 @@ const WEEKDAYS = [
 
 const TIME_PRESETS = ['08:00', '13:00', '16:00', '20:00'] as const;
 
-function renderTypeIcon(type: ReminderType, accentFg: string) {
+function renderTypeIcon(
+  type: ReminderType,
+  palette: { accentFg: string; water: string; protein: string; carbs: string }
+) {
   switch (type) {
     case 'meal':
-      return <Utensils size={18} color={accentFg} />;
+      return <Utensils size={18} color={palette.accentFg} />;
     case 'water':
-      return <Droplets size={18} color="#60A5FA" />;
+      return <Droplets size={18} color={palette.water} />;
     case 'weight':
-      return <Scale size={18} color="#38BDF8" />;
+      return <Scale size={18} color={palette.protein} />;
     case 'workout':
-      return <Dumbbell size={18} color="#FBBF24" />;
+      return <Dumbbell size={18} color={palette.carbs} />;
   }
 }
 
@@ -130,7 +139,20 @@ export default function RemindersScreen() {
   };
 
   return (
-    <Screen animateEntrance contentClassName="pb-12">
+    <Screen
+      animateEntrance
+      contentClassName="pb-12"
+      refreshControl={
+        <RefreshControl
+          refreshing={remindersQuery.isRefetching}
+          onRefresh={() => {
+            void remindersQuery.refetch();
+          }}
+          tintColor={colors.accentFg}
+          colors={[colors.accentFg]}
+        />
+      }
+    >
       <View className="mb-5 flex-row items-center justify-between gap-3">
         <ScalePressable
           accessibilityRole="button"
@@ -161,9 +183,7 @@ export default function RemindersScreen() {
       </View>
 
       <Card className="mb-5 flex-row items-start gap-3">
-        <View className="h-9 w-9 items-center justify-center rounded-full bg-amber-500/15">
-          <Bell size={17} color="#FBBF24" />
-        </View>
+        <Bell size={18} color={colors.carbs} />
         <View className="flex-1">
           <AppText weight="semibold" className="text-xs text-text-primary">
             Notificaciones locales
@@ -179,6 +199,21 @@ export default function RemindersScreen() {
         <View className="items-center py-12">
           <ActivityIndicator size="small" color={colors.accentFg} />
         </View>
+      ) : remindersQuery.isError ? (
+        <Card className="items-center gap-3 py-8">
+          <AppText weight="bold" className="text-center text-base text-text-primary">
+            No pudimos cargar tus recordatorios
+          </AppText>
+          <AppText className="text-center text-xs text-rose-600 dark:text-rose-400">
+            Revisa tu conexión e intenta de nuevo.
+          </AppText>
+          <Button
+            className="mt-1 w-full"
+            variant="secondary"
+            title="Reintentar"
+            onPress={() => remindersQuery.refetch()}
+          />
+        </Card>
       ) : (remindersQuery.data?.length ?? 0) === 0 ? (
         <Card className="items-center py-10">
           <View className="mb-4 h-14 w-14 items-center justify-center rounded-full bg-lime-accent/15">
@@ -204,7 +239,7 @@ export default function RemindersScreen() {
               <View className="flex-row items-center justify-between gap-3">
                 <View className="flex-row flex-1 items-center gap-3">
                   <View className="h-11 w-11 items-center justify-center rounded-2xl bg-surface-elevated">
-                    {renderTypeIcon(reminder.type, colors.accentFg)}
+                    {renderTypeIcon(reminder.type, colors)}
                   </View>
                   <View className="flex-1">
                     <AppText
@@ -235,12 +270,13 @@ export default function RemindersScreen() {
                   />
                   <Pressable
                     accessibilityRole="button"
-                    accessibilityLabel="Eliminar recordatorio"
+                    accessibilityLabel={`Eliminar recordatorio ${reminder.title}`}
+                    hitSlop={8}
                     disabled={deleteMutation.isPending}
                     onPress={() => deleteMutation.mutate(reminder)}
-                    className="h-9 w-9 items-center justify-center rounded-full bg-surface-elevated active:bg-rose-500/20"
+                    className="h-9 w-9 items-center justify-center rounded-full active:bg-rose-500/15"
                   >
-                    <Trash2 size={15} color="#FB7185" />
+                    <Trash2 size={15} color={colors.danger} />
                   </Pressable>
                 </View>
               </View>
@@ -259,6 +295,9 @@ export default function RemindersScreen() {
             Nuevo recordatorio
           </AppText>
           <ScalePressable
+            accessibilityRole="button"
+            accessibilityLabel="Cerrar modal de recordatorio"
+            hitSlop={8}
             onPress={() => setModalVisible(false)}
             className="h-9 w-9 items-center justify-center rounded-full bg-surface-elevated"
           >
@@ -373,7 +412,9 @@ export default function RemindersScreen() {
           </View>
 
           {formError ? (
-            <AppText className="text-xs text-rose-400">{formError}</AppText>
+            <AppText className="text-xs text-rose-600 dark:text-rose-400">
+              {formError}
+            </AppText>
           ) : null}
 
           <Button

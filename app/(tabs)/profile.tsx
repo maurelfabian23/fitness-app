@@ -246,7 +246,7 @@ export default function ProfileScreen() {
 
           {errorMsg ? (
             <View className="rounded-2xl border border-rose-500/30 bg-rose-500/10 p-3">
-              <AppText weight="medium" className="text-xs text-rose-500 dark:text-rose-400">
+              <AppText weight="medium" className="text-xs text-rose-600 dark:text-rose-400">
                 {errorMsg}
               </AppText>
             </View>
@@ -267,15 +267,13 @@ export default function ProfileScreen() {
         <SectionHeader title="Personalización" />
         <ScalePressable onPress={() => router.push('/settings')}>
           <Card className="mb-4 flex-row items-center gap-3.5 active:bg-surface-elevated">
-            <View className="h-11 w-11 items-center justify-center rounded-full bg-lime-accent/15">
-              <Palette size={20} color={colors.accentFg} />
-            </View>
+            <Palette size={20} color={colors.accentFg} />
             <View className="flex-1">
               <AppText weight="bold" className="text-sm text-text-primary">
                 Ajustes y apariencia
               </AppText>
               <AppText className="mt-0.5 text-xs text-text-secondary">
-                Tema {themeModeLabel} · Color de acento · Diseño de tarjetas
+                Tema {themeModeLabel}, color de acento y tarjetas
               </AppText>
             </View>
             <View className="flex-row items-center gap-2">
@@ -283,9 +281,7 @@ export default function ProfileScreen() {
                 className="h-4 w-4 rounded-full border border-border-subtle"
                 style={{ backgroundColor: accentHex }}
               />
-              <View className="h-9 w-9 items-center justify-center rounded-full bg-surface-elevated">
-                <ChevronRight size={17} color={colors.textPrimary} />
-              </View>
+              <ChevronRight size={18} color={colors.textSecondary} />
             </View>
           </Card>
         </ScalePressable>
@@ -295,9 +291,7 @@ export default function ProfileScreen() {
         <SectionHeader title="Recordatorios" />
         <ScalePressable onPress={() => router.push('/reminders')}>
           <Card className="mb-6 flex-row items-center gap-3.5 active:bg-surface-elevated">
-            <View className="h-11 w-11 items-center justify-center rounded-full bg-amber-500/15">
-              <Bell size={20} color={colors.carbs} />
-            </View>
+            <Bell size={20} color={colors.carbs} />
             <View className="flex-1">
               <AppText weight="bold" className="text-sm text-text-primary">
                 Comidas, agua y pesaje
@@ -312,9 +306,7 @@ export default function ProfileScreen() {
                     }`}
               </AppText>
             </View>
-            <View className="h-9 w-9 items-center justify-center rounded-full bg-surface-elevated">
-              <ChevronRight size={17} color={colors.textPrimary} />
-            </View>
+            <ChevronRight size={18} color={colors.textSecondary} />
           </Card>
         </ScalePressable>
       </BentoReveal>

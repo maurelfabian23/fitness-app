@@ -26,7 +26,7 @@ const VARIANT_TEXT: Record<ButtonVariant, string> = {
   primary: 'text-on-accent',
   secondary: 'text-text-primary',
   outline: 'text-text-primary',
-  danger: 'text-rose-500 dark:text-rose-400',
+  danger: 'text-rose-600 dark:text-rose-400',
 };
 
 export function Button({

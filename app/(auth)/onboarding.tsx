@@ -163,11 +163,6 @@ export default function OnboardingScreen() {
   return (
     <Screen keyboardAvoiding animateEntrance contentClassName="pb-10">
       <View className="mb-5">
-        <View className="mb-2 self-start rounded-full bg-lime-accent/15 px-3 py-1">
-          <AppText weight="bold" className="text-[11px] text-accent-fg">
-            PASO INICIAL
-          </AppText>
-        </View>
         <AppText weight="extrabold" className="text-3xl text-text-primary">
           Configura tus metas
         </AppText>
@@ -320,7 +315,7 @@ export default function OnboardingScreen() {
               Tus metas diarias
             </AppText>
             <AppText tabular className="mt-0.5 text-xs text-text-secondary">
-              TDEE estimado: {autoTargets.tdee} kcal · Editable a mano
+              TDEE estimado: {autoTargets.tdee} kcal (editable a mano)
             </AppText>
           </View>
           {Object.keys(manualOverrides).length > 0 ? (
@@ -384,7 +379,7 @@ export default function OnboardingScreen() {
 
       {errorMsg ? (
         <View className="mb-4 rounded-2xl border border-rose-500/30 bg-rose-500/10 p-3">
-          <AppText weight="medium" className="text-xs text-rose-400">
+          <AppText weight="medium" className="text-xs text-rose-600 dark:text-rose-400">
             {errorMsg}
           </AppText>
         </View>

@@ -19,6 +19,8 @@ export function Input({
   containerClassName = '',
   className = '',
   tabular = false,
+  accessibilityLabel,
+  placeholder,
   onFocus,
   onBlur,
   ...props
@@ -41,6 +43,8 @@ export function Input({
       ) : null}
       <AppTextInput
         tabular={tabular}
+        accessibilityLabel={accessibilityLabel ?? label ?? placeholder}
+        placeholder={placeholder}
         placeholderTextColor={colors.textMuted}
         onFocus={(e) => {
           setFocused(true);
@@ -54,7 +58,7 @@ export function Input({
         {...props}
       />
       {error ? (
-        <AppText className="text-xs text-rose-500 dark:text-rose-400">{error}</AppText>
+        <AppText className="text-xs text-rose-600 dark:text-rose-400">{error}</AppText>
       ) : helperText ? (
         <AppText className="text-xs text-text-muted">{helperText}</AppText>
       ) : null}

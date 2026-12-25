@@ -10,6 +10,7 @@ import React, { useState } from 'react';
 import { View } from 'react-native';
 
 import { AppText } from '@/src/components/AppText';
+import { BentoModal } from '@/src/components/BentoModal';
 import { Button } from '@/src/components/Button';
 import { Card } from '@/src/components/Card';
 import { BentoReveal, ScalePressable } from '@/src/components/Motion';
@@ -27,12 +28,14 @@ export default function SettingsScreen() {
   const params = useLocalSearchParams<{ tab?: string }>();
   const { colors, resetAllPreferences } = useAppTheme();
   const [resetNotice, setResetNotice] = useState(false);
+  const [confirmResetVisible, setConfirmResetVisible] = useState(false);
 
   const initialScreen: DashboardScreenKey =
     params.tab === 'progress' ? 'progress' : 'today';
 
   const handleResetAll = async () => {
     await resetAllPreferences();
+    setConfirmResetVisible(false);
     hapticSuccess();
     setResetNotice(true);
     setTimeout(() => setResetNotice(false), 3000);
@@ -96,9 +99,7 @@ export default function SettingsScreen() {
         <View className="mb-6 gap-3">
           <ScalePressable onPress={() => router.push('/reminders')}>
             <Card className="flex-row items-center gap-3.5 py-4 active:bg-surface-elevated">
-              <View className="h-10 w-10 items-center justify-center rounded-full bg-amber-500/15">
-                <Bell size={18} color={colors.carbs} />
-              </View>
+              <Bell size={20} color={colors.carbs} />
               <View className="flex-1">
                 <AppText weight="bold" className="text-sm text-text-primary">
                   Recordatorios
@@ -113,9 +114,7 @@ export default function SettingsScreen() {
 
           <ScalePressable onPress={() => router.push('/(tabs)/profile')}>
             <Card className="flex-row items-center gap-3.5 py-4 active:bg-surface-elevated">
-              <View className="h-10 w-10 items-center justify-center rounded-full bg-lime-accent/15">
-                <Target size={18} color={colors.accentFg} />
-              </View>
+              <Target size={20} color={colors.accentFg} />
               <View className="flex-1">
                 <AppText weight="bold" className="text-sm text-text-primary">
                   Metas nutricionales
@@ -141,13 +140,40 @@ export default function SettingsScreen() {
         <Button
           title="Restablecer todos los ajustes"
           variant="danger"
-          onPress={handleResetAll}
+          onPress={() => setConfirmResetVisible(true)}
         />
 
         <AppText className="mt-4 text-center text-[11px] text-text-muted">
           Los cambios se guardan al instante y se sincronizan con tu cuenta.
         </AppText>
       </BentoReveal>
+
+      <BentoModal
+        visible={confirmResetVisible}
+        onClose={() => setConfirmResetVisible(false)}
+      >
+        <AppText weight="bold" className="text-lg text-text-primary">
+          ¿Restablecer todos los ajustes?
+        </AppText>
+        <AppText className="mt-1.5 text-sm leading-5 text-text-secondary">
+          El tema, el color de acento y el orden de tus tarjetas en Hoy y Progreso
+          volverán a sus valores iniciales.
+        </AppText>
+        <View className="mt-5 flex-row gap-2.5">
+          <Button
+            className="flex-1"
+            variant="secondary"
+            title="Cancelar"
+            onPress={() => setConfirmResetVisible(false)}
+          />
+          <Button
+            className="flex-1"
+            variant="danger"
+            title="Restablecer"
+            onPress={handleResetAll}
+          />
+        </View>
+      </BentoModal>
     </Screen>
   );
 }

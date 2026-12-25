@@ -46,7 +46,7 @@ export default function LoginScreen() {
           <Flame size={30} color={colors.onAccent} />
         </View>
         <AppText weight="extrabold" className="text-3xl text-text-primary">
-          Bienvenido de nuevo
+          Inicia sesión
         </AppText>
         <AppText className="mt-1.5 text-center text-sm text-text-secondary">
           Controla tus dietas, macros y metas diarias
@@ -76,7 +76,7 @@ export default function LoginScreen() {
 
         {errorMsg ? (
           <View className="rounded-2xl border border-rose-500/30 bg-rose-500/10 p-3">
-            <AppText weight="medium" className="text-xs text-rose-400">
+            <AppText weight="medium" className="text-xs text-rose-600 dark:text-rose-400">
               {errorMsg}
             </AppText>
           </View>

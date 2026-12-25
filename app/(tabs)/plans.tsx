@@ -5,12 +5,11 @@ import {
   ChevronRight,
   ClipboardList,
   Plus,
-  Sparkles,
   Utensils,
   X,
 } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, View } from 'react-native';
+import { ActivityIndicator, Pressable, RefreshControl, View } from 'react-native';
 
 import { AppText } from '@/src/components/AppText';
 import { BentoModal } from '@/src/components/BentoModal';
@@ -183,7 +182,19 @@ export default function PlansScreen() {
   };
 
   return (
-    <Screen>
+    <Screen
+      refreshControl={
+        <RefreshControl
+          refreshing={plansQuery.isRefetching || mealsQuery.isRefetching}
+          onRefresh={() => {
+            plansQuery.refetch();
+            mealsQuery.refetch();
+          }}
+          tintColor={colors.accentFg}
+          colors={[colors.accentFg]}
+        />
+      }
+    >
       {/* Header */}
       <BentoReveal index={0}>
         <View className="mb-5 flex-row items-center justify-between gap-3">
@@ -275,12 +286,19 @@ export default function PlansScreen() {
         >
           <AppText
             className={`flex-1 pr-2 text-xs ${
-              banner.type === 'success' ? 'text-accent-fg' : 'text-rose-400'
+              banner.type === 'success'
+                ? 'text-accent-fg'
+                : 'text-rose-600 dark:text-rose-400'
             }`}
           >
             {banner.text}
           </AppText>
-          <Pressable onPress={() => setBanner(null)}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Cerrar aviso"
+            hitSlop={12}
+            onPress={() => setBanner(null)}
+          >
             <X size={14} color={colors.textSecondary} />
           </Pressable>
         </View>
@@ -295,6 +313,21 @@ export default function PlansScreen() {
               Cargando tus planes...
             </AppText>
           </View>
+        ) : plansQuery.isError ? (
+          <Card className="items-center gap-3 py-8">
+            <AppText weight="bold" className="text-center text-base text-text-primary">
+              No pudimos cargar tus planes
+            </AppText>
+            <AppText className="text-center text-xs text-rose-600 dark:text-rose-400">
+              Revisa tu conexión e intenta de nuevo.
+            </AppText>
+            <Button
+              className="mt-1 w-full"
+              variant="secondary"
+              title="Reintentar"
+              onPress={() => plansQuery.refetch()}
+            />
+          </Card>
         ) : (plansQuery.data?.length ?? 0) === 0 ? (
           <Card className="items-center py-10">
             <View className="mb-4 h-14 w-14 items-center justify-center rounded-full bg-lime-accent/15">
@@ -352,12 +385,24 @@ export default function PlansScreen() {
                         {plan.description}
                       </AppText>
                     ) : null}
-                    <AppText tabular className="mt-2 text-xs text-text-secondary">
-                      {Math.round(plan.totals.kcal)} kcal · P {plan.totals.protein_g}g · C{' '}
-                      {plan.totals.carbs_g}g · G {plan.totals.fat_g}g ·{' '}
-                      {plan.totals.itemCount}{' '}
-                      {plan.totals.itemCount === 1 ? 'elemento' : 'elementos'}
-                    </AppText>
+                    <View className="mt-2 flex-row flex-wrap gap-x-2.5">
+                      <AppText weight="semibold" tabular className="text-xs text-text-primary">
+                        {Math.round(plan.totals.kcal)} kcal
+                      </AppText>
+                      <AppText tabular className="text-xs text-text-secondary">
+                        P {plan.totals.protein_g}g
+                      </AppText>
+                      <AppText tabular className="text-xs text-text-secondary">
+                        C {plan.totals.carbs_g}g
+                      </AppText>
+                      <AppText tabular className="text-xs text-text-secondary">
+                        G {plan.totals.fat_g}g
+                      </AppText>
+                      <AppText tabular className="text-xs text-text-muted">
+                        {plan.totals.itemCount}{' '}
+                        {plan.totals.itemCount === 1 ? 'elemento' : 'elementos'}
+                      </AppText>
+                    </View>
                   </View>
 
                   <View className="h-9 w-9 items-center justify-center rounded-full bg-surface-elevated">
@@ -375,7 +420,7 @@ export default function PlansScreen() {
                         : 'bg-lime-accent active:bg-lime-pressed'
                     }`}
                   >
-                    <Sparkles
+                    <ClipboardList
                       size={14}
                       color={plan.items.length === 0 ? colors.textSecondary : colors.onAccent}
                     />
@@ -418,6 +463,21 @@ export default function PlansScreen() {
               Cargando tus platos frecuentes...
             </AppText>
           </View>
+        ) : mealsQuery.isError ? (
+          <Card className="items-center gap-3 py-8">
+            <AppText weight="bold" className="text-center text-base text-text-primary">
+              No pudimos cargar tus platos frecuentes
+            </AppText>
+            <AppText className="text-center text-xs text-rose-600 dark:text-rose-400">
+              Revisa tu conexión e intenta de nuevo.
+            </AppText>
+            <Button
+              className="mt-1 w-full"
+              variant="secondary"
+              title="Reintentar"
+              onPress={() => mealsQuery.refetch()}
+            />
+          </Card>
         ) : (mealsQuery.data?.length ?? 0) === 0 ? (
           <Card className="items-center py-10">
             <View className="mb-4 h-14 w-14 items-center justify-center rounded-full bg-lime-accent/15">
@@ -459,12 +519,24 @@ export default function PlansScreen() {
                         {meal.description}
                       </AppText>
                     ) : null}
-                    <AppText tabular className="mt-2 text-xs text-text-secondary">
-                      {Math.round(meal.totals.kcal)} kcal · P {meal.totals.protein_g}g · C{' '}
-                      {meal.totals.carbs_g}g · G {meal.totals.fat_g}g ·{' '}
-                      {meal.items.length}{' '}
-                      {meal.items.length === 1 ? 'ingrediente' : 'ingredientes'}
-                    </AppText>
+                    <View className="mt-2 flex-row flex-wrap gap-x-2.5">
+                      <AppText weight="semibold" tabular className="text-xs text-text-primary">
+                        {Math.round(meal.totals.kcal)} kcal
+                      </AppText>
+                      <AppText tabular className="text-xs text-text-secondary">
+                        P {meal.totals.protein_g}g
+                      </AppText>
+                      <AppText tabular className="text-xs text-text-secondary">
+                        C {meal.totals.carbs_g}g
+                      </AppText>
+                      <AppText tabular className="text-xs text-text-secondary">
+                        G {meal.totals.fat_g}g
+                      </AppText>
+                      <AppText tabular className="text-xs text-text-muted">
+                        {meal.items.length}{' '}
+                        {meal.items.length === 1 ? 'ingrediente' : 'ingredientes'}
+                      </AppText>
+                    </View>
                   </View>
                   <View className="h-9 w-9 items-center justify-center rounded-full bg-surface-elevated">
                     <ChevronRight size={17} color={colors.textPrimary} />
@@ -529,6 +601,9 @@ export default function PlansScreen() {
               : 'Nuevo plato frecuente'}
           </AppText>
           <ScalePressable
+            accessibilityRole="button"
+            accessibilityLabel="Cerrar modal"
+            hitSlop={8}
             onPress={() => setCreateVisible(false)}
             className="h-9 w-9 items-center justify-center rounded-full bg-surface-elevated"
           >
@@ -580,7 +655,9 @@ export default function PlansScreen() {
           ) : null}
 
           {createError ? (
-            <AppText className="text-xs text-rose-400">{createError}</AppText>
+            <AppText className="text-xs text-rose-600 dark:text-rose-400">
+              {createError}
+            </AppText>
           ) : null}
 
           <Button
@@ -606,6 +683,9 @@ export default function PlansScreen() {
             </AppText>
           </View>
           <ScalePressable
+            accessibilityRole="button"
+            accessibilityLabel="Cerrar modal"
+            hitSlop={8}
             onPress={() => setLoggingMeal(null)}
             className="h-9 w-9 items-center justify-center rounded-full bg-surface-elevated"
           >
@@ -688,25 +768,25 @@ export default function PlansScreen() {
               <AppText weight="bold" tabular className="text-lg text-text-primary">
                 {scaledMealPreview.protein_g}g
               </AppText>
-              <AppText className="text-[11px] text-sky-400">Proteína</AppText>
+              <AppText className="text-[11px] text-sky-600 dark:text-sky-400">Proteína</AppText>
             </View>
             <View className="items-center">
               <AppText weight="bold" tabular className="text-lg text-text-primary">
                 {scaledMealPreview.carbs_g}g
               </AppText>
-              <AppText className="text-[11px] text-amber-400">Carbs</AppText>
+              <AppText className="text-[11px] text-amber-600 dark:text-amber-400">Carbs</AppText>
             </View>
             <View className="items-center">
               <AppText weight="bold" tabular className="text-lg text-text-primary">
                 {scaledMealPreview.fat_g}g
               </AppText>
-              <AppText className="text-[11px] text-rose-400">Grasas</AppText>
+              <AppText className="text-[11px] text-rose-600 dark:text-rose-400">Grasas</AppText>
             </View>
           </View>
         ) : null}
 
         {logError ? (
-          <AppText className="mt-3 text-xs text-rose-400">{logError}</AppText>
+          <AppText className="mt-3 text-xs text-rose-600 dark:text-rose-400">{logError}</AppText>
         ) : null}
 
         <Button

@@ -49,7 +49,7 @@ export default function RegisterScreen() {
       const result = await signUp(email, password, fullName);
       if (result.needsEmailConfirmation) {
         setInfoMsg(
-          '¡Cuenta creada! Revisa tu correo para confirmar tu cuenta y luego inicia sesión.'
+          'Cuenta creada. Revisa tu correo para confirmarla y luego inicia sesión.'
         );
       }
     } catch (err) {
@@ -113,7 +113,7 @@ export default function RegisterScreen() {
 
         {errorMsg ? (
           <View className="rounded-2xl border border-rose-500/30 bg-rose-500/10 p-3">
-            <AppText weight="medium" className="text-xs text-rose-400">
+            <AppText weight="medium" className="text-xs text-rose-600 dark:text-rose-400">
               {errorMsg}
             </AppText>
           </View>
